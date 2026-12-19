@@ -264,6 +264,25 @@ main{
 .cat-pill:hover{border-color:var(--outline);color:var(--ink)}
 .cat-pill.on{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
 
+.lamp-picker{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:5px 11px;border-radius:99px;
+  background:var(--surf);border:1px solid var(--line);
+  font:600 12px/16px var(--font-body);color:var(--mut);
+}
+.lamp-swatches{display:inline-flex;align-items:center;gap:5px}
+.lamp-sw{
+  width:18px;height:18px;border-radius:50%;padding:0;
+  border:2px solid transparent;cursor:pointer;
+  transition:transform 120ms ease,box-shadow 120ms ease;
+}
+.lamp-sw:hover{transform:scale(1.15)}
+.lamp-sw.on{border-color:var(--ink);transform:scale(1.15);box-shadow:0 0 0 2px var(--surf),0 0 10px var(--sw)}
+.lamp-custom{
+  width:20px;height:20px;padding:0;border:1px solid var(--line);
+  border-radius:50%;overflow:hidden;cursor:pointer;background:transparent;
+}
+
 /* Opsi C Editorial Book Table */
 .table-shell{
   width:100%;
@@ -807,10 +826,24 @@ dialog.book-modal::backdrop{
 
       <div class="filter-bar">
         <div class="cat-pills" id="catPills"></div>
-        <div class="seg-nav" id="availFilter" role="group" aria-label="Filter status ketersediaan">
-          <button data-f="all" type="button" class="seg-btn active">Semua</button>
-          <button data-f="avail" type="button" class="seg-btn">Tersedia</button>
-          <button data-f="out" type="button" class="seg-btn">Dipinjam</button>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+          <div class="lamp-picker" title="Pilih warna lampu LED rak saat mencari buku">
+            <span>Warna Lampu:</span>
+            <div class="lamp-swatches" id="lampSwatches">
+              <button type="button" class="lamp-sw on" data-lcol="#F59E0B" style="background:#F59E0B;--sw:#F59E0B" title="Kuning Hangat"></button>
+              <button type="button" class="lamp-sw" data-lcol="#0EA5E9" style="background:#0EA5E9;--sw:#0EA5E9" title="Biru Langit"></button>
+              <button type="button" class="lamp-sw" data-lcol="#A855F7" style="background:#A855F7;--sw:#A855F7" title="Ungu Lavender"></button>
+              <button type="button" class="lamp-sw" data-lcol="#EC4899" style="background:#EC4899;--sw:#EC4899" title="Merah Muda"></button>
+              <button type="button" class="lamp-sw" data-lcol="#10B981" style="background:#10B981;--sw:#10B981" title="Hijau Mint"></button>
+              <button type="button" class="lamp-sw" data-lcol="#FFE8B3" style="background:#FFE8B3;--sw:#FFE8B3;border-color:var(--line)" title="Putih Hangat"></button>
+              <input id="lampCustomColor" type="color" class="lamp-custom" value="#F59E0B" title="Pilih warna lampu bebas">
+            </div>
+          </div>
+          <div class="seg-nav" id="availFilter" role="group" aria-label="Filter status ketersediaan">
+            <button data-f="all" type="button" class="seg-btn active">Semua</button>
+            <button data-f="avail" type="button" class="seg-btn">Tersedia</button>
+            <button data-f="out" type="button" class="seg-btn">Dipinjam</button>
+          </div>
         </div>
       </div>
 
@@ -1176,7 +1209,44 @@ dialog.book-modal::backdrop{
     unknownUid: null,
     unknownReader: null,
     dirty3d: true,
+    ledColor: localStorage.getItem('libra_led_color') || '#F59E0B',
   };
+
+  function hexToRgba(hex, alpha) {
+    const h = (hex || '#F59E0B').replace('#', '');
+    if (h.length !== 6) return `rgba(245,158,11,${alpha})`;
+    const r = parseInt(h.slice(0, 2), 16), gr = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+    return `rgba(${r},${gr},${b},${alpha})`;
+  }
+
+  function syncLampColorUI() {
+    const cur = (S.ledColor || '#F59E0B').toUpperCase();
+    $('#lampCustomColor').value = cur;
+    $('#lampSwatches').querySelectorAll('.lamp-sw').forEach(btn => {
+      btn.classList.toggle('on', btn.dataset.lcol.toUpperCase() === cur);
+    });
+  }
+
+  function selectLampColor(hex) {
+    S.ledColor = hex.toUpperCase();
+    localStorage.setItem('libra_led_color', S.ledColor);
+    syncLampColorUI();
+    S.dirty3d = true;
+    renderGuideStrip();
+    if (S.tab === 'map') {
+      if (S.mapMode === '3d') build3d();
+      else drawV(performance.now());
+    }
+    // Jika lampu rak sedang menyala, langsung ubah warna LED fisik secara live!
+    if (S.book && (S.sess === 'led' || S.sess === 'wait') && S.online) {
+      apiPost(`/api/locate/${S.book.id}?color=${encodeURIComponent(S.ledColor)}`);
+    }
+  }
+  $('#lampSwatches').onclick = e => {
+    const sw = e.target.closest('.lamp-sw');
+    if (sw) selectLampColor(sw.dataset.lcol);
+  };
+  $('#lampCustomColor').oninput = e => selectLampColor(e.target.value);
 
   let ledResetTimer = null;
   let drawerOpen = false;
@@ -1306,6 +1376,11 @@ dialog.book-modal::backdrop{
     if (active) {
       strip.hidden = false;
       strip.className = S.cls === 'err' ? 'guide-strip err' : 'guide-strip';
+      const lampDot = strip.querySelector('.guide-lamp');
+      if (lampDot) {
+        lampDot.style.background = S.cls === 'err' ? '' : S.ledColor;
+        lampDot.style.boxShadow = S.cls === 'err' ? '' : `0 0 10px ${S.ledColor}`;
+      }
       $('#guideText').innerHTML = S.cls === 'err' && S.msg
         ? `${esc(S.msg)} · Lampu <b>RAK-${esc(S.book.comp)}</b> tetap menyala.`
         : `Lampu <b>RAK-${esc(S.book.comp)}</b> sedang menyala untuk <b>${esc(S.book.title)}</b> — Ikuti denah lalu tempelkan buku di titik pindai.`;
@@ -1459,7 +1534,7 @@ dialog.book-modal::backdrop{
     say(`Lampu panduan menyala di RAK-${b.comp} untuk ${b.title}`);
 
     if (S.online) {
-      apiPost('/api/locate/' + b.id);
+      apiPost(`/api/locate/${b.id}?color=${encodeURIComponent(S.ledColor)}`);
     } else {
       log(`cari <b>${esc(b.title)}</b> → ${esc(b.comp)}`);
       setTimeout(() => { if (S.book === b && S.sess === 'wait') { S.sess = 'led'; renderAll(); } }, 280);
@@ -1581,6 +1656,12 @@ dialog.book-modal::backdrop{
         const updated = BOOKS.find(x => x.id === S.book.id);
         S.book = updated || null;
       }
+      S.dirty3d = true;
+    }
+
+    if (data.led_color) {
+      S.ledColor = data.led_color;
+      syncLampColorUI();
       S.dirty3d = true;
     }
 
@@ -1749,7 +1830,7 @@ dialog.book-modal::backdrop{
     const tg = S.book && (S.sess === 'wait' || S.sess === 'led') ? S.book.comp[0] : null;
     if (tg) {
       const p = .5 + .5 * Math.sin(t / 280);
-      RR(fx(tg) - 36, SY - 5, SW + 10, SHH + 10, 7, `rgba(217,119,6,${(.18 + .22 * p).toFixed(2)})`);
+      RR(fx(tg) - 36, SY - 5, SW + 10, SHH + 10, 7, hexToRgba(S.ledColor, (.20 + .24 * p).toFixed(2)));
     }
 
     SH.forEach(s => {
@@ -1760,7 +1841,7 @@ dialog.book-modal::backdrop{
         const comp = s.c + n;
         const cx0 = s.x + (n - 1) * SW / 2;
         const isHit = S.book && S.book.comp === comp && (S.sess === 'led' || S.sess === 'wait');
-        RR(cx0 + 4, SY + 5, SW / 2 - 8, SHH - 14, 2.5, isHit ? 'rgba(245,158,11,.42)' : 'rgba(0,0,0,.08)');
+        RR(cx0 + 4, SY + 5, SW / 2 - 8, SHH - 14, 2.5, isHit ? hexToRgba(S.ledColor, '.44') : 'rgba(0,0,0,.08)');
         let x = cx0 + 6;
         BOOKS.filter(b => b.comp === comp && !b.borrowed).forEach(b => {
           const w = 3.2 + b.th * 10;
@@ -1788,7 +1869,7 @@ dialog.book-modal::backdrop{
     if (tg) {
       const f = fx(tg);
       g.save();
-      g.strokeStyle = '#B45309';
+      g.strokeStyle = S.ledColor || '#B45309';
       g.lineWidth = 2.2;
       g.lineCap = 'round';
       g.setLineDash([1.5, 4.5]);
@@ -1918,8 +1999,9 @@ dialog.book-modal::backdrop{
 
     [1, 2].forEach(n => {
       const code = S.shelf + n, cx = n === 1 ? -.85 : .85, mine = tg && tg.comp === code;
+      const ledHexInt = parseInt((S.ledColor || '#F59E0B').replace('#', ''), 16);
       const ledMat = new THREE.MeshBasicMaterial({
-        color: mine && on ? 0xf59e0b : mine && S.sess === 'verified' ? 0x366758 : 0xc9b8aa,
+        color: mine && on ? ledHexInt : mine && S.sess === 'verified' ? 0x366758 : 0xc9b8aa,
       });
       disposableMat.push(ledMat);
       box(1.5, .035, .035, cx, H3 - t / 2 - .02, D / 2 - .04, ledMat);
@@ -1927,7 +2009,7 @@ dialog.book-modal::backdrop{
       let x = cx - .72;
       BOOKS.filter(b => b.comp === code && !b.borrowed).forEach(b => {
         const hit = tg && tg.id === b.id;
-        const em = hit && on ? 0xf59e0b : 0;
+        const em = hit && on ? ledHexInt : 0;
         const m = new THREE.MeshStandardMaterial({ color: b.color || '#973311', roughness: .88, emissive: em, emissiveIntensity: .38 });
         const f = new THREE.MeshStandardMaterial({ map: getBookTex(b), roughness: .88, emissive: em, emissiveIntensity: .25 });
         const geo = new THREE.BoxGeometry(b.th, b.h, .42);
@@ -2279,6 +2361,7 @@ dialog.book-modal::backdrop{
     }
   }
 
+  syncLampColorUI();
   renderLedDots();
   renderAll();
   log('LIBRA-TWIN Opsi C UI siap');

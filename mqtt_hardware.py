@@ -230,13 +230,16 @@ class MqttHardwareManager:
 
     # --- High-Level Semantic Events (dipanggil oleh main.py) ---
 
-    def on_search(self, comp: str, uid: str = "", title: str = "") -> None:
-        self._publish_cmd({
+    def on_search(self, comp: str, uid: str = "", title: str = "", rgb: Optional[list] = None) -> None:
+        payload: Dict[str, Any] = {
             "action": "search",
             "comp": comp.upper(),
             "uid": uid.upper(),
             "buzzer": "locate",
-        })
+        }
+        if rgb and len(rgb) == 3:
+            payload["rgb"] = [int(rgb[0]), int(rgb[1]), int(rgb[2])]
+        self._publish_cmd(payload)
 
     def on_verified(self, comp: str, hold_ms: int = 1800) -> None:
         self._publish_cmd({
@@ -246,12 +249,15 @@ class MqttHardwareManager:
             "buzzer": "verified",
         })
 
-    def on_wrong_book(self, target_comp: str) -> None:
-        self._publish_cmd({
+    def on_wrong_book(self, target_comp: str, rgb: Optional[list] = None) -> None:
+        payload: Dict[str, Any] = {
             "action": "wrong_book",
             "comp": target_comp.upper(),
             "buzzer": "wrong_book",
-        })
+        }
+        if rgb and len(rgb) == 3:
+            payload["rgb"] = [int(rgb[0]), int(rgb[1]), int(rgb[2])]
+        self._publish_cmd(payload)
 
     def on_returned(self, comp: str, hold_ms: int = 1500) -> None:
         self._publish_cmd({
@@ -269,7 +275,7 @@ class MqttHardwareManager:
             "buzzer": "ok",
         })
 
-    def on_unknown_tag(self, reader: str, restore_comp: Optional[str] = None) -> None:
+    def on_unknown_tag(self, reader: str, restore_comp: Optional[str] = None, rgb: Optional[list] = None) -> None:
         payload: Dict[str, Any] = {
             "action": "unknown",
             "reader": reader.upper(),
@@ -277,6 +283,8 @@ class MqttHardwareManager:
         }
         if restore_comp:
             payload["restore_comp"] = restore_comp.upper()
+        if rgb and len(rgb) == 3:
+            payload["rgb"] = [int(rgb[0]), int(rgb[1]), int(rgb[2])]
         self._publish_cmd(payload)
 
     def on_clear(self) -> None:
