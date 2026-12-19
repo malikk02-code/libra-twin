@@ -478,24 +478,31 @@ dialog.book-modal::backdrop{
   transform:translateZ(14px);
 }
 .book-3d.is-open .book-front-wrap{
-  transform:translateZ(14px) rotateY(-150deg);
+  transform:translateZ(14px) rotateY(-148deg);
 }
 .book-front-inner{
   position:absolute;inset:0;
   transform:rotateY(180deg);
   backface-visibility:hidden;
-  background:var(--surf-low);
+  background:var(--surf-med);
   border:1px solid var(--line);
   border-radius:4px 0 0 4px;
+  display:flex;align-items:flex-end;justify-content:center;
+  padding:14px;
+  font:500 10px var(--font-mono);color:var(--mut);
+  box-shadow:inset -8px 0 16px rgba(0,0,0,.08);
 }
 .book-spine{
   position:absolute;top:0;left:0;
   width:28px;height:245px;
-  transform:rotateY(-90deg) translateZ(14px);
-  transform-origin:left center;
+  transform:translateX(-14px) rotateY(-90deg);
   display:flex;align-items:center;justify-content:center;
-  color:#FFFDF9;border-top:1px solid rgba(0,0,0,.15);border-bottom:1px solid rgba(0,0,0,.15);
+  color:#FFFDF9;
+  border-top:1px solid rgba(0,0,0,.2);
+  border-bottom:1px solid rgba(0,0,0,.2);
+  box-shadow:inset 0 0 10px rgba(0,0,0,.22);
   overflow:hidden;
+  backface-visibility:hidden;
 }
 .book-spine span{
   font:600 11px var(--font-head);
@@ -505,13 +512,14 @@ dialog.book-modal::backdrop{
 }
 .book-back{
   position:absolute;inset:0;
-  transform:rotateY(180deg) translateZ(14px);
+  transform:translateZ(-14px) rotateY(180deg);
   backface-visibility:hidden;
   background:var(--surf-med);
   border:1px solid var(--line);
   border-radius:4px 0 0 4px;
   padding:16px 14px;
   display:flex;flex-direction:column;justify-content:space-between;
+  box-shadow:inset -6px 0 12px rgba(0,0,0,.08);
 }
 .book-back p{
   margin:0;font-size:11.5px;line-height:1.5;color:var(--mut);
@@ -519,25 +527,42 @@ dialog.book-modal::backdrop{
 }
 .book-back-code{font:500 11px var(--font-mono);color:var(--ink)}
 .book-page-one{
-  position:absolute;inset:2px 4px 2px 2px;
-  transform:translateZ(12px);
+  position:absolute;inset:2px 2px 2px 1px;
+  transform:translateZ(13px);
+  backface-visibility:hidden;
   background:var(--surf);
   border:1px solid var(--line);
-  border-radius:0 4px 4px 0;
+  border-radius:0 3px 3px 0;
   padding:14px 13px;
   display:flex;flex-direction:column;justify-content:space-between;
   overflow:hidden;
-  box-shadow:inset 6px 0 12px rgba(0,0,0,.05);
+  box-shadow:inset 8px 0 14px rgba(0,0,0,.07);
 }
 .page1-kicker{font:600 10.5px var(--font-mono);color:var(--pri);display:block;margin-bottom:5px}
 .page1-h{margin:0 0 7px;font:700 13px/1.25 var(--font-head);color:var(--ink)}
 .page1-p{margin:0;font:400 11.5px/1.58 var(--font-body);color:var(--mut)}
 .page1-num{font:500 10.5px var(--font-mono);color:var(--mut);text-align:right}
 .book-pages-edge{
-  position:absolute;top:2px;right:0;
+  position:absolute;top:2px;left:0;
   width:26px;height:241px;
-  transform:rotateY(90deg) translateZ(157px);
-  background:repeating-linear-gradient(to right,#f3f0eb 0px,#f3f0eb 2px,#e2ddd6 2px,#e2ddd6 4px);
+  transform:translateX(155px) rotateY(90deg);
+  backface-visibility:hidden;
+  background:repeating-linear-gradient(to right,#f5f2ec 0px,#f5f2ec 2px,#dfd9d0 2px,#dfd9d0 4px);
+  border-top:1px solid #d4cdc2;border-bottom:1px solid #d4cdc2;
+}
+.book-pages-top{
+  position:absolute;top:0;left:2px;
+  width:166px;height:26px;
+  transform:translateY(-11px) rotateX(90deg);
+  backface-visibility:hidden;
+  background:repeating-linear-gradient(to bottom,#f5f2ec 0px,#f5f2ec 2px,#dfd9d0 2px,#dfd9d0 4px);
+}
+.book-pages-bottom{
+  position:absolute;top:0;left:2px;
+  width:166px;height:26px;
+  transform:translateY(230px) rotateX(-90deg);
+  backface-visibility:hidden;
+  background:repeating-linear-gradient(to bottom,#ece7df 0px,#ece7df 2px,#d6cfc4 2px,#d6cfc4 4px);
 }
 .scene-hint{
   margin-top:16px;font:600 11.5px var(--font-body);color:var(--mut);
@@ -873,6 +898,8 @@ dialog.book-modal::backdrop{
             <span class="page1-num">hal. 1</span>
           </div>
           <div class="book-pages-edge"></div>
+          <div class="book-pages-top"></div>
+          <div class="book-pages-bottom"></div>
           <div id="book-spine" class="book-spine">
             <span id="book-spine-title"></span>
           </div>
@@ -882,7 +909,7 @@ dialog.book-modal::backdrop{
           </div>
           <div class="book-front-wrap">
             <div id="book-front-face" class="book-face" style="border-radius:0 4px 4px 0;overflow:hidden;border:1px solid var(--line);box-shadow:0 6px 16px rgba(0,0,0,.18)"></div>
-            <div class="book-front-inner"></div>
+            <div class="book-front-inner">LIBRA-TWIN</div>
           </div>
         </div>
         <div class="scene-hint">
@@ -1462,7 +1489,8 @@ dialog.book-modal::backdrop{
   let rotY = -22, rotX = 6, isPageOpen = false, draggingBook = false, dragSX = 0, dragSY = 0;
 
   function applyBookRot() {
-    book3dEl.style.transform = `rotateY(${rotY.toFixed(1)}deg) rotateX(${rotX.toFixed(1)}deg)`;
+    const shiftX = isPageOpen ? 36 : 0;
+    book3dEl.style.transform = `translateX(${shiftX}px) rotateY(${rotY.toFixed(1)}deg) rotateX(${rotX.toFixed(1)}deg)`;
   }
 
   function openBookModal(id) {
@@ -1508,7 +1536,9 @@ dialog.book-modal::backdrop{
     isPageOpen = !isPageOpen;
     book3dEl.classList.toggle('is-open', isPageOpen);
     $('#toggle-page1-label').textContent = isPageOpen ? 'Tutup Sampul' : 'Buka Halaman 1';
-    if (isPageOpen) { rotY = -8; rotX = 4; applyBookRot(); }
+    if (isPageOpen) { rotY = -8; rotX = 4; }
+    else { rotY = -22; rotX = 6; }
+    applyBookRot();
   };
   $('#btn-reset-rot').onclick = () => {
     isPageOpen = false;
