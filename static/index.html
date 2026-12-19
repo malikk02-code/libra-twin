@@ -3,47 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LIBRA-TWIN · Digital Twin Perpustakaan</title>
+<title>LIBRA-TWIN · Katalog &amp; Panduan Lokasi Buku</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{
-  --bg:#faf5ee;
-  --bg-accent:#f2e7d8;
+  --bg:#faf6f0;
   --surf:#fffdf9;
   --surf2:#f3ece2;
-  --surf-glass:#fffdf9d9;
-  --line:#e3d6c6;
-  --line-strong:#d3c0aa;
-  --ink:#1e1916;
-  --mut:#68574c;
-  --pri:#b84822;
+  --surf-glass:#fffdf9e0;
+  --line:#e5d9c9;
+  --line-strong:#d4c2ac;
+  --ink:#1d1815;
+  --mut:#6a594e;
+  --pri:#b54722;
   --pri-soft:#fbe7dd;
-  --pri-glow:#b8482238;
+  --pri-glow:#b5472233;
   --sec:#236c5b;
   --sec-soft:#d9f1ea;
-  --amb:#d88b16;
-  --amb-bright:#ffb938;
-  --amb-soft:#fff0d1;
+  --amb:#c97d10;
+  --amb-bright:#ffb836;
+  --amb-soft:#fff1d4;
   --blu:#1c74b8;
-  --blu-soft:#dceeff;
   --err:#c42b2b;
   --err-soft:#fde2e2;
   --sh-sm:0 2px 8px rgba(45,28,16,.05),0 1px 2px rgba(45,28,16,.04);
-  --sh-md:0 14px 32px rgba(58,34,18,.08),0 2px 6px rgba(58,34,18,.04);
-  --sh-in:inset 0 2px 5px rgba(58,34,18,.07);
-  --rad:22px;
+  --sh-md:0 16px 36px rgba(58,34,18,.08),0 2px 6px rgba(58,34,18,.04);
+  --sh-in:inset 0 2px 5px rgba(58,34,18,.06);
+  --rad:24px;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#14110f;
-    --bg-accent:#1c1713;
     --surf:#1e1916;
     --surf2:#171310;
-    --surf-glass:#1e1916e0;
-    --line:#312822;
+    --surf-glass:#1e1916e6;
+    --line:#302721;
     --line-strong:#463930;
     --ink:#f5efe8;
     --mut:#b5a395;
@@ -56,22 +53,20 @@
     --amb-bright:#ffc857;
     --amb-soft:#3b2b10;
     --blu:#62b5f6;
-    --blu-soft:#162d42;
     --err:#ff7a7a;
     --err-soft:#3f1818;
     --sh-sm:0 2px 10px rgba(0,0,0,.28);
-    --sh-md:0 16px 36px rgba(0,0,0,.42);
+    --sh-md:0 18px 40px rgba(0,0,0,.44);
     --sh-in:inset 0 2px 6px rgba(0,0,0,.45);
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#14110f;
-  --bg-accent:#1c1713;
   --surf:#1e1916;
   --surf2:#171310;
-  --surf-glass:#1e1916e0;
-  --line:#312822;
+  --surf-glass:#1e1916e6;
+  --line:#302721;
   --line-strong:#463930;
   --ink:#f5efe8;
   --mut:#b5a395;
@@ -84,11 +79,10 @@
   --amb-bright:#ffc857;
   --amb-soft:#3b2b10;
   --blu:#62b5f6;
-  --blu-soft:#162d42;
   --err:#ff7a7a;
   --err-soft:#3f1818;
   --sh-sm:0 2px 10px rgba(0,0,0,.28);
-  --sh-md:0 16px 36px rgba(0,0,0,.42);
+  --sh-md:0 18px 40px rgba(0,0,0,.44);
   --sh-in:inset 0 2px 6px rgba(0,0,0,.45);
   color-scheme:dark;
 }
@@ -97,21 +91,21 @@
 html,body{margin:0;min-height:100%}
 body{
   background:
-    radial-gradient(900px 520px at 8% -5%,var(--pri-soft),transparent 65%),
-    radial-gradient(760px 480px at 96% 4%,var(--sec-soft),transparent 60%),
+    radial-gradient(960px 540px at 6% -6%,var(--pri-soft),transparent 62%),
+    radial-gradient(800px 500px at 94% 2%,var(--sec-soft),transparent 58%),
     var(--bg);
   color:var(--ink);
-  font:500 14.5px/1.5 'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  font:500 15px/1.55 'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
   -webkit-font-smoothing:antialiased;
-  padding-bottom:28px;
+  padding-bottom:36px;
 }
 
 .wrap{
-  max-width:1380px;
+  max-width:1320px;
   margin:0 auto;
-  padding:16px 18px;
+  padding:18px 20px;
   display:grid;
-  gap:18px;
+  gap:20px;
   grid-template-columns:repeat(12,minmax(0,1fr));
 }
 
@@ -127,19 +121,19 @@ body{
   box-shadow:var(--sh-in);
 }
 
-/* Header */
+/* Header — ramah pengunjung */
 header{
   grid-column:1/-1;
   display:flex;
   align-items:center;
   gap:14px;
   flex-wrap:wrap;
-  padding:10px 14px;
+  padding:11px 16px;
   background:var(--surf-glass);
   border:1px solid var(--line);
   border-radius:20px;
   box-shadow:var(--sh-sm);
-  backdrop-filter:blur(10px);
+  backdrop-filter:blur(12px);
 }
 .brand{display:flex;align-items:center;gap:12px}
 .logo{
@@ -151,102 +145,85 @@ header{
 .brand b{font-size:18px;font-weight:800;letter-spacing:-.02em;display:block;line-height:1.1}
 .brand small{color:var(--mut);font-size:12px;font-weight:600}
 
-.stats-bar{
-  display:flex;gap:8px;flex-wrap:wrap;margin-left:8px;
-}
-.stat-chip{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:5px 11px;border-radius:99px;
-  font-size:12px;font-weight:700;
-  background:var(--surf2);border:1px solid var(--line);color:var(--mut);
-}
-.stat-chip b{color:var(--ink);font-family:'IBM Plex Mono',monospace}
-.stat-chip.ok b{color:var(--sec)}
-.stat-chip.out b{color:var(--pri)}
-
 .header-right{
   margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;
 }
-.pill{
-  display:inline-flex;gap:7px;align-items:center;
-  padding:6px 12px;border-radius:99px;
-  font-size:12px;font-weight:700;
+.avail-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:6px 13px;border-radius:99px;
+  font-size:12.5px;font-weight:700;
   background:var(--sec-soft);color:var(--sec);
-  border:1px solid transparent;
-  transition:background .2s,color .2s;
 }
-.pill i{width:8px;height:8px;border-radius:50%;background:currentColor;animation:pulse 1.8s infinite}
-.pill.warn{background:var(--amb-soft);color:var(--amb)}
-.pill.off{background:var(--err-soft);color:var(--err)}
-.pill.off i{animation:none}
-@keyframes pulse{50%{opacity:.3}}
+.avail-pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.avail-pill.off{background:var(--err-soft);color:var(--err)}
 
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:7px;
   border:1px solid var(--line-strong);
-  border-radius:12px;
-  padding:9px 15px;
+  border-radius:13px;
+  padding:10px 16px;
   font:700 13.5px 'Plus Jakarta Sans',system-ui,sans-serif;
   background:var(--surf);
   color:var(--ink);
   cursor:pointer;
   box-shadow:var(--sh-sm);
-  transition:transform .14s ease,border-color .14s ease,background .14s ease,box-shadow .14s ease;
+  transition:transform .14s ease,border-color .14s ease,background .14s ease,filter .14s ease;
 }
 .btn:hover:not(:disabled){transform:translateY(-1px);border-color:var(--pri)}
 .btn:active:not(:disabled){transform:translateY(0) scale(.98)}
-.btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.btn:disabled{opacity:.52;cursor:not-allowed;box-shadow:none}
 .btn.pri{
   background:linear-gradient(135deg,var(--pri),#cf5c33);
   border-color:transparent;color:#fff;
-  box-shadow:0 8px 18px var(--pri-glow);
+  box-shadow:0 10px 20px var(--pri-glow);
 }
 .btn.pri:hover:not(:disabled){filter:brightness(1.05)}
 .btn.sec{background:var(--sec);border-color:transparent;color:#fff}
 :root[data-theme="dark"] .btn.sec{color:#09231c}
 .btn.soft{background:var(--surf2);border-color:var(--line)}
-.btn.sm{padding:6px 11px;font-size:12px;border-radius:10px}
-.btn.icon-only{padding:7px 10px}
+.btn.ghost{background:transparent;border-color:transparent;box-shadow:none;color:var(--mut)}
+.btn.ghost:hover{background:var(--surf2);color:var(--ink);border-color:var(--line)}
+.btn.sm{padding:6px 12px;font-size:12px;border-radius:10px}
 .btn:focus-visible,input:focus-visible,.chip:focus-visible,.item:focus-visible{
   outline:2.5px solid var(--amb-bright);outline-offset:2px;
 }
 
-/* Search & Catalog Card */
+/* Search & Catalog Hero */
 #search{
   grid-column:span 7;
-  padding:22px;
+  padding:24px;
   display:flex;flex-direction:column;gap:14px;
 }
 .eyebrow{
   font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--sec);
 }
 #search h1{
-  margin:3px 0 4px;font-size:clamp(22px,2.8vw,32px);line-height:1.15;font-weight:800;letter-spacing:-.025em;
+  margin:3px 0 5px;font-size:clamp(24px,3vw,34px);line-height:1.14;font-weight:800;letter-spacing:-.025em;
 }
-.sub{color:var(--mut);margin:0;font-size:13.5px}
+.sub{color:var(--mut);margin:0;font-size:14px}
 
 .search-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .inp{
-  flex:1;min-width:200px;
+  flex:1;min-width:210px;
   display:flex;align-items:center;gap:10px;
-  border-radius:14px;padding:4px 14px;
+  border-radius:16px;padding:5px 16px;
   transition:border-color .15s,box-shadow .15s;
 }
 .inp:focus-within{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-glow)}
 .inp svg{color:var(--mut);flex:none}
 .inp input{
   flex:1;border:0;background:transparent;
-  font:600 15px 'Plus Jakarta Sans',system-ui,sans-serif;
-  color:var(--ink);padding:9px 0;min-width:0;
+  font:600 15.5px 'Plus Jakarta Sans',system-ui,sans-serif;
+  color:var(--ink);padding:10px 0;min-width:0;
 }
 .inp input:focus-visible{outline:0}
 .avail-seg{
-  display:flex;gap:3px;padding:3px;border-radius:12px;
+  display:flex;gap:3px;padding:4px;border-radius:14px;
 }
 .avail-seg button{
   border:0;background:transparent;color:var(--mut);
-  font:700 12px 'Plus Jakarta Sans',system-ui,sans-serif;
-  padding:7px 11px;border-radius:9px;cursor:pointer;transition:background .15s,color .15s;
+  font:700 12.5px 'Plus Jakarta Sans',system-ui,sans-serif;
+  padding:7px 12px;border-radius:10px;cursor:pointer;transition:all .15s;
 }
 .avail-seg button.on{background:var(--surf);color:var(--ink);box-shadow:var(--sh-sm)}
 
@@ -255,7 +232,7 @@ header{
 }
 .chip{
   border:1px solid transparent;border-radius:99px;
-  padding:5px 12px;
+  padding:6px 13px;
   font:700 12px 'Plus Jakarta Sans',system-ui,sans-serif;
   cursor:pointer;background:var(--surf);color:var(--mut);
   transition:all .14s;
@@ -265,71 +242,65 @@ header{
 
 #list{
   list-style:none;margin:0;padding:3px;
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));
-  gap:9px;max-height:230px;overflow:auto;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+  gap:10px;max-height:252px;overflow:auto;
 }
 #list::-webkit-scrollbar,#log::-webkit-scrollbar{width:7px;height:7px}
 #list::-webkit-scrollbar-thumb,#log::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:99px}
 
 .item{
-  display:flex;gap:10px;align-items:center;text-align:left;width:100%;
-  border:1px solid var(--line);border-radius:15px;
-  padding:9px 11px 9px 9px;background:var(--surf);color:var(--ink);
+  display:flex;gap:11px;align-items:center;text-align:left;width:100%;
+  border:1px solid var(--line);border-radius:16px;
+  padding:10px 12px 10px 10px;background:var(--surf);color:var(--ink);
   font:inherit;cursor:pointer;box-shadow:var(--sh-sm);
   transition:transform .14s,border-color .14s,box-shadow .14s;
 }
 .item:hover{transform:translateY(-2px);border-color:var(--line-strong)}
 .item.sel{border-color:var(--amb-bright);box-shadow:0 0 0 2.5px var(--amb-bright),var(--sh-sm)}
-.item.out{opacity:.72}.item.out .sp{filter:grayscale(.75)}
+.item.out{opacity:.68}.item.out .sp{filter:grayscale(.75)}
 .sp{
-  width:13px;height:42px;border-radius:5px;flex:none;
+  width:14px;height:44px;border-radius:6px;flex:none;
   box-shadow:inset 2px 0 3px #ffffff55,inset -2px 0 3px #0004;
 }
 .item-info{min-width:0;flex:1}
-.item b{display:block;font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item b{display:block;font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item small{display:block;color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
 .tg{
   margin-left:auto;flex:none;
   font:700 11px 'IBM Plex Mono',monospace;
   background:var(--amb-soft);color:var(--amb);
-  border-radius:99px;padding:3px 8px;white-space:nowrap;
+  border-radius:99px;padding:3px 9px;white-space:nowrap;
 }
 .tg.out{background:var(--err-soft);color:var(--err)}
 
-/* Active Book Panel */
+/* Active Book Guidance Card */
 #active{
   grid-column:span 5;
-  padding:22px;
-  display:flex;flex-direction:column;gap:14px;
+  padding:24px;
+  display:flex;flex-direction:column;gap:16px;
   background:linear-gradient(155deg,var(--pri-soft) 0%,var(--surf) 42%);
 }
-.hero{display:flex;gap:15px;align-items:center}
+.hero{display:flex;gap:16px;align-items:center}
 .hero .sp{
-  width:58px;height:88px;border-radius:12px;transform:rotate(-3deg);
-  box-shadow:8px 10px 20px rgba(0,0,0,.16),inset 3px 0 5px #ffffff66,inset -3px 0 5px #0005;
+  width:62px;height:94px;border-radius:13px;transform:rotate(-3deg);
+  box-shadow:10px 12px 22px rgba(0,0,0,.15),inset 3px 0 5px #ffffff66,inset -3px 0 5px #0005;
 }
 .hero-body{min-width:0;flex:1}
-.hero h2{margin:0;font-size:19px;line-height:1.2;font-weight:800}
-.hero p{margin:3px 0 0;color:var(--mut);font-size:13px}
-.meta-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.hero h2{margin:0;font-size:20px;line-height:1.22;font-weight:800}
+.hero p{margin:4px 0 0;color:var(--mut);font-size:13.5px}
 .loc{
-  display:inline-flex;align-items:center;gap:5px;
-  padding:4px 11px;border-radius:99px;
+  display:inline-flex;align-items:center;gap:6px;margin-top:9px;
+  padding:5px 12px;border-radius:99px;
   background:var(--sec-soft);color:var(--sec);
-  font-weight:700;font-size:12px;
+  font-weight:700;font-size:12.5px;
 }
 .loc.out{background:var(--err-soft);color:var(--err)}
-.uid-badge{
-  padding:4px 9px;border-radius:99px;
-  background:var(--surf2);border:1px solid var(--line);
-  font:600 11px 'IBM Plex Mono',monospace;color:var(--mut);
-}
 
 .steps{display:flex;padding:4px 0}
-.steps div{flex:1;text-align:center;font-size:11.5px;font-weight:700;color:var(--mut);position:relative}
+.steps div{flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--mut);position:relative}
 .steps div:before{
   content:'';display:block;width:16px;height:16px;border-radius:50%;
-  margin:0 auto 5px;background:var(--line-strong);position:relative;z-index:1;transition:all .25s;
+  margin:0 auto 6px;background:var(--line-strong);position:relative;z-index:1;transition:all .25s;
 }
 .steps div:after{
   content:'';position:absolute;top:7px;left:-50%;width:100%;height:3px;
@@ -343,51 +314,74 @@ header{
 .steps.v .d:after{background:var(--sec)}
 
 .lamp{
-  display:flex;gap:12px;align-items:center;
-  padding:12px 14px;border-radius:16px;
+  display:flex;gap:13px;align-items:center;
+  padding:14px 16px;border-radius:18px;
   background:var(--surf);border:1px solid var(--line);
-  box-shadow:var(--sh-sm);font-size:13px;
+  box-shadow:var(--sh-sm);font-size:13.5px;
 }
 .lamp.lit{border-color:var(--amb-bright);background:var(--amb-soft)}
+.lamp.ok{border-color:var(--sec);background:var(--sec-soft)}
 .lamp i{
-  width:32px;height:32px;border-radius:50%;flex:none;
+  width:34px;height:34px;border-radius:50%;flex:none;
   background:var(--amb-bright);box-shadow:0 0 16px var(--amb-bright);
-  animation:pulse 1.2s infinite;
+  animation:pulse 1.25s infinite;
 }
 .lamp.off i{background:var(--line-strong);box-shadow:none;animation:none;opacity:.65}
 .lamp.ok i{background:var(--sec);box-shadow:0 0 14px var(--sec);animation:none}
+@keyframes pulse{50%{opacity:.35}}
 
-.msg{min-height:20px;font-weight:700;font-size:13px}
+.msg{min-height:20px;font-weight:700;font-size:13.5px}
 .msg.ok{color:var(--sec)}.msg.err{color:var(--err)}
-.row{display:flex;gap:9px;flex-wrap:wrap}
+.row{display:flex;gap:10px;flex-wrap:wrap}
 .row .btn{flex:1}
-.empty{color:var(--mut);margin:auto;text-align:center;padding:24px 12px}
 
-/* Map Card (2D + 3D) */
-#mapcard{
-  grid-column:span 8;
-  padding:20px;
-  display:flex;flex-direction:column;gap:13px;
+/* Welcome / How-it-works inside Active Card when idle */
+.welcome-box{
+  margin:auto 0;
+  display:flex;flex-direction:column;gap:14px;
 }
-.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.hd h3{margin:0;font-size:18px;font-weight:800;letter-spacing:-.01em}
-.hd p{margin:2px 0 0;color:var(--mut);font-size:12.5px}
+.welcome-box h3{margin:2px 0 0;font-size:19px;font-weight:800;line-height:1.25}
+.guide-list{display:grid;gap:10px;margin:2px 0 0;padding:0;list-style:none}
+.guide-list li{
+  display:flex;gap:12px;align-items:flex-start;
+  padding:11px 13px;border-radius:15px;
+  background:var(--surf);border:1px solid var(--line);
+  font-size:13px;
+}
+.guide-num{
+  width:24px;height:24px;border-radius:8px;flex:none;
+  display:grid;place-items:center;
+  background:var(--pri-soft);color:var(--pri);
+  font:800 12px 'IBM Plex Mono',monospace;
+}
+.guide-list b{display:block;font-size:13.5px;margin-bottom:1px}
+.guide-list span{color:var(--mut);font-size:12.5px}
+
+/* Full-width Interactive Map Section */
+#mapcard{
+  grid-column:1/-1;
+  padding:22px 24px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.hd h3{margin:0;font-size:19px;font-weight:800;letter-spacing:-.01em}
+.hd p{margin:2px 0 0;color:var(--mut);font-size:13px}
 
 .stage{
-  position:relative;border-radius:18px;overflow:hidden;
-  aspect-ratio:240/150;width:100%;
+  position:relative;border-radius:20px;overflow:hidden;
+  aspect-ratio:240/125;max-height:540px;width:100%;
   border:2px solid var(--line);
   background:var(--surf2);
 }
 #pane{position:absolute;inset:0;transition:transform .7s cubic-bezier(.65,0,.35,1),opacity .45s}
-#pane.out{opacity:0;transform:scale(2.2);pointer-events:none}
+#pane.out{opacity:0;transform:scale(2.1);pointer-events:none}
 #cv{width:100%;height:100%;display:block;cursor:pointer}
 .ag{position:absolute;left:0;top:0;pointer-events:none;transition:opacity .35s;will-change:transform}
-.ag svg{width:18px;height:18px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.ag svg{width:19px;height:19px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 .ag .lab{
-  position:absolute;left:14px;top:13px;white-space:nowrap;
-  font:700 10.5px 'Plus Jakarta Sans',system-ui,sans-serif;
-  padding:2px 8px;border-radius:99px;color:#fff;
+  position:absolute;left:15px;top:14px;white-space:nowrap;
+  font:700 11px 'Plus Jakarta Sans',system-ui,sans-serif;
+  padding:2px 9px;border-radius:99px;color:#fff;
   box-shadow:0 3px 8px rgba(0,0,0,.22);
 }
 #v3{
@@ -396,33 +390,79 @@ header{
 }
 #v3.in{opacity:1;pointer-events:auto}
 #v3 canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-#bar{position:absolute;z-index:3;left:12px;top:12px;display:flex;gap:8px;align-items:center}
+#bar{position:absolute;z-index:3;left:14px;top:14px;display:flex;gap:8px;align-items:center}
 #bar[hidden]{display:none}
 #hint{
-  position:absolute;z-index:3;left:50%;bottom:12px;transform:translateX(-50%);
-  font-size:12px;font-weight:600;color:var(--ink);
+  position:absolute;z-index:3;left:50%;bottom:14px;transform:translateX(-50%);
+  font-size:12.5px;font-weight:600;color:var(--ink);
   background:var(--surf-glass);border:1px solid var(--line);
-  padding:5px 14px;border-radius:99px;opacity:0;transition:.35s;white-space:nowrap;
+  padding:6px 15px;border-radius:99px;opacity:0;transition:.35s;white-space:nowrap;
   backdrop-filter:blur(8px);
 }
 #hint.in{opacity:.95}
 
-/* Live 6-LED Physical Mirror Strip */
-.led-strip-wrap{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  padding:10px 14px;border-radius:14px;
+.map-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
 }
-.led-strip-label{font-size:12px;font-weight:700;color:var(--mut)}
-.led-dots{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.legend{
+  display:flex;gap:18px;flex-wrap:wrap;color:var(--mut);font-size:12.5px;font-weight:600;
+}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend span:before{content:'';width:10px;height:10px;border-radius:3px;background:var(--c)}
+.tip-text{font-size:12.5px;color:var(--mut)}
+
+/* Staff / Admin Technical Drawer (tersembunyi dari pengunjung biasa) */
+.drawer-backdrop{
+  position:fixed;inset:0;z-index:60;
+  background:rgba(15,11,9,.46);
+  backdrop-filter:blur(4px);
+  opacity:0;pointer-events:none;
+  transition:opacity .22s ease;
+}
+.drawer-backdrop.open{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;z-index:61;
+  width:min(430px,94vw);
+  background:var(--surf);
+  border-left:1px solid var(--line);
+  box-shadow:-16px 0 42px rgba(0,0,0,.25);
+  padding:20px;
+  display:flex;flex-direction:column;gap:16px;
+  overflow-y:auto;
+  transform:translateX(100%);
+  transition:transform .26s cubic-bezier(.25,.8,.25,1);
+}
+.drawer.open{transform:translateX(0)}
+.drawer-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding-bottom:12px;border-bottom:1px solid var(--line);
+}
+.drawer-head h3{margin:2px 0 0;font-size:17px;font-weight:800}
+.sec-block{display:flex;flex-direction:column;gap:9px}
+.sec-block h4{margin:0;font-size:13px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+
+.hw-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;border-radius:12px;background:var(--surf2);border:1px solid var(--line);
+  font-size:12.5px;
+}
+.hw-row b{display:block;font-size:12.5px}
+.hw-row small{display:block;color:var(--mut);font:500 11px 'IBM Plex Mono',monospace;margin-top:2px}
+.badge{
+  padding:3px 9px;border-radius:99px;font:700 10.5px 'IBM Plex Mono',monospace;text-transform:uppercase;flex:none;
+}
+.badge.on{background:var(--sec-soft);color:var(--sec)}
+.badge.warn{background:var(--amb-soft);color:var(--amb)}
+.badge.off{background:var(--err-soft);color:var(--err)}
+
+.led-dots{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .led-dot{
   display:flex;align-items:center;gap:6px;
-  padding:4px 9px;border-radius:99px;
-  background:var(--surf);border:1px solid var(--line);
+  padding:6px 9px;border-radius:10px;
+  background:var(--surf2);border:1px solid var(--line);
   font:700 11px 'IBM Plex Mono',monospace;color:var(--mut);
 }
-.led-dot i{
-  width:10px;height:10px;border-radius:50%;background:var(--line-strong);transition:all .2s;
-}
+.led-dot i{width:10px;height:10px;border-radius:50%;background:var(--line-strong);transition:all .2s}
 .led-dot.search{color:var(--amb);border-color:var(--amb-bright)}
 .led-dot.search i{background:var(--amb-bright);box-shadow:0 0 10px var(--amb-bright)}
 .led-dot.ok{color:var(--sec);border-color:var(--sec)}
@@ -432,43 +472,12 @@ header{
 .led-dot.err{color:var(--err);border-color:var(--err)}
 .led-dot.err i{background:var(--err);box-shadow:0 0 10px var(--err)}
 
-.legend{
-  display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);font-size:12px;font-weight:600;
-}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.legend span:before{content:'';width:10px;height:10px;border-radius:3px;background:var(--c)}
-
-/* Right Sidebar */
-aside{grid-column:span 4;display:flex;flex-direction:column;gap:18px;min-width:0}
-.side-card{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
-.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.card-head h4{margin:0;font-size:15px;font-weight:800}
-
-/* Hardware / MQTT Panel */
-.hw-grid{display:grid;gap:8px}
-.hw-row{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:9px 11px;border-radius:12px;background:var(--surf2);border:1px solid var(--line);
-  font-size:12.5px;
-}
-.hw-row b{display:block;font-size:12.5px}
-.hw-row small{display:block;color:var(--mut);font:500 11px 'IBM Plex Mono',monospace;margin-top:2px}
-.badge{
-  padding:3px 9px;border-radius:99px;font:700 10.5px 'IBM Plex Mono',monospace;text-transform:uppercase;
-}
-.badge.on{background:var(--sec-soft);color:var(--sec)}
-.badge.warn{background:var(--amb-soft);color:var(--amb)}
-.badge.off{background:var(--err-soft);color:var(--err)}
-
-.hw-nodes{display:grid;gap:7px}
 .node-empty{
   padding:10px 12px;border-radius:12px;border:1px dashed var(--line-strong);
   font-size:12px;color:var(--mut);text-align:center;
 }
-
-/* Activity Log */
 #log{
-  height:175px;overflow:auto;border-radius:14px;padding:10px 12px;
+  height:165px;overflow:auto;border-radius:12px;padding:10px 12px;
   font:500 11.5px/1.6 'IBM Plex Mono',monospace;color:var(--mut);
 }
 #log div{padding:2px 0;border-bottom:1px dashed var(--line)}
@@ -478,16 +487,16 @@ aside{grid-column:span 4;display:flex;flex-direction:column;gap:18px;min-width:0
 
 /* Toast Notification */
 #toasts{
-  position:fixed;right:18px;bottom:18px;z-index:50;
+  position:fixed;right:20px;bottom:20px;z-index:70;
   display:flex;flex-direction:column;gap:8px;max-width:340px;pointer-events:none;
 }
 .toast{
   pointer-events:auto;
   display:flex;align-items:center;gap:10px;
-  padding:11px 14px;border-radius:14px;
+  padding:12px 15px;border-radius:14px;
   background:var(--surf);border:1px solid var(--line-strong);
   box-shadow:0 12px 30px rgba(0,0,0,.18);
-  font-size:13px;font-weight:600;color:var(--ink);
+  font-size:13.5px;font-weight:600;color:var(--ink);
   animation:toastIn .22s ease-out;
 }
 .toast.ok{border-left:4px solid var(--sec)}
@@ -497,16 +506,16 @@ aside{grid-column:span 4;display:flex;flex-direction:column;gap:18px;min-width:0
 
 .sr{position:absolute;left:-9999px}
 
-@media(max-width:1020px){
-  #search,#active,#mapcard,aside{grid-column:1/-1}
-  .stats-bar{margin-left:0}
+@media(max-width:980px){
+  #search,#active{grid-column:1/-1}
+  .stage{aspect-ratio:240/150}
 }
 @media(max-width:600px){
-  .wrap{padding:10px;gap:12px}
+  .wrap{padding:10px;gap:14px}
   header{padding:10px 12px}
-  #search,#active,#mapcard,.side-card{padding:15px}
-  .stats-bar{display:none}
-  #list{grid-template-columns:1fr;max-height:210px}
+  #search,#active,#mapcard{padding:16px}
+  #list{grid-template-columns:1fr;max-height:220px}
+  .tip-text{display:none}
 }
 @media(prefers-reduced-motion:reduce){
   *{animation:none!important;transition-duration:.12s!important}
@@ -524,34 +533,31 @@ aside{grid-column:span 4;display:flex;flex-direction:column;gap:18px;min-width:0
       </div>
       <div>
         <b>LIBRA-TWIN</b>
-        <small>Digital Twin Perpustakaan · MQTT &amp; ESP32</small>
+        <small>Panduan Lokasi Buku Perpustakaan</small>
       </div>
     </div>
 
-    <div class="stats-bar" id="statsBar">
-      <span class="stat-chip ok">Tersedia <b id="stAvail">-</b></span>
-      <span class="stat-chip out">Dipinjam <b id="stOut">-</b></span>
-      <span class="stat-chip">Latensi <b id="stLat">-</b></span>
-    </div>
-
     <div class="header-right">
-      <div class="pill warn" id="connPill"><i></i><span id="connTxt">Menghubungkan…</span></div>
-      <div class="pill off" id="espPill" title="Status node ESP32 via MQTT"><i></i><span id="espTxt">ESP32: 0 Online</span></div>
+      <div class="avail-pill" id="availPill"><i></i><span id="availTxt">Memuat koleksi…</span></div>
       <button class="btn sm soft" id="th" title="Ganti tema terang/gelap">Tema</button>
+      <button class="btn sm ghost" id="btnStaff" title="Panel Petugas &amp; Diagnostik IoT">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Petugas</span>
+      </button>
     </div>
   </header>
 
   <section id="search" class="card">
     <div>
-      <div class="eyebrow">Pencarian Katalog &amp; Spasial</div>
-      <h1>Temukan lokasi buku secara instan</h1>
-      <p class="sub">Pilih buku dari katalog untuk menyalakan panduan LED rak fisik dan melihat rute pada denah 2D/3D.</p>
+      <div class="eyebrow">Katalog Perpustakaan</div>
+      <h1>Mau cari buku apa hari ini?</h1>
+      <p class="sub">Cari judul, pengarang, atau pilih kategori. Lampu pada rak tujuan akan menyala otomatis untuk memandu Anda.</p>
     </div>
 
     <div class="search-row">
       <label class="inp sunk">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Cari judul, pengarang, kode rak (A1, B2)…" autocomplete="off" aria-label="Cari buku">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Contoh: Clean Code, Laskar Pelangi, Fisika…" autocomplete="off" aria-label="Cari buku">
       </label>
       <div class="avail-seg sunk" id="availFilter" role="group" aria-label="Filter ketersediaan">
         <button data-f="all" class="on">Semua</button>
@@ -569,8 +575,8 @@ aside{grid-column:span 4;display:flex;flex-direction:column;gap:18px;min-width:0
   <section id="mapcard" class="card">
     <div class="hd">
       <div>
-        <h3>Denah Interaktif Ruang Buku</h3>
-        <p>Klik rak untuk masuk ke tampilan 3D. Garis oranye menuntun dari pintu ke kompartemen tujuan.</p>
+        <h3>Denah Ruang Baca &amp; Rak Buku</h3>
+        <p>Ikuti garis penuntun dari pintu masuk, atau klik rak mana saja untuk melihat susunan bukunya secara 3D.</p>
       </div>
       <div class="row" id="tabs"></div>
     </div>
@@ -585,75 +591,92 @@ aside{grid-column:span 4;display:flex;flex-direction:column;gap:18px;min-width:0
         <button class="btn sm" id="back">← Kembali ke denah</button>
         <span class="tg" id="shl"></span>
       </div>
-      <div id="hint">Seret untuk memutar · klik buku untuk memilih · Esc untuk kembali</div>
+      <div id="hint">Seret untuk memutar rak · klik buku untuk memilih · tekan Esc untuk kembali</div>
     </div>
 
-    <div class="led-strip-wrap sunk">
-      <span class="led-strip-label">Status 6 LED Rak Fisik (WS2812B):</span>
-      <div class="led-dots" id="ledDots"></div>
-    </div>
-
-    <div class="legend">
-      <span style="--c:#236c5b">Kursor pencarianmu</span>
-      <span style="--c:#b84822">Pengunjung lain</span>
-      <span style="--c:#d88b16">Rak tujuan menyala</span>
+    <div class="map-footer">
+      <div class="legend">
+        <span style="--c:#236c5b">Rute pencarian Anda</span>
+        <span style="--c:#b84822">Pengunjung lain</span>
+        <span style="--c:#d88b16">Rak dengan lampu menyala</span>
+      </div>
+      <span class="tip-text">Klik Rak A, B, atau C pada denah untuk tampilan 3D</span>
     </div>
   </section>
-
-  <aside>
-    <section class="card side-card">
-      <div class="card-head">
-        <div>
-          <div class="eyebrow" style="color:var(--pri)">Perangkat IoT (MQTT)</div>
-          <h4>Status Server &amp; Node ESP32</h4>
-        </div>
-        <button class="btn sm soft" id="btnRefreshHw" title="Refresh status perangkat">Refresh</button>
-      </div>
-
-      <div class="hw-grid">
-        <div class="hw-row">
-          <div>
-            <b>Broker MQTT (Mosquitto)</b>
-            <small id="mqttInfo">Memeriksa koneksi…</small>
-          </div>
-          <span class="badge warn" id="mqttBadge">WAIT</span>
-        </div>
-      </div>
-
-      <div class="hw-nodes" id="espNodes">
-        <div class="node-empty">Belum ada node ESP32 terhubung ke broker MQTT.</div>
-      </div>
-
-      <div class="row">
-        <button class="btn sm soft" id="btnTestLed">Uji LED</button>
-        <button class="btn sm soft" id="btnTestBuzz">Uji Buzzer</button>
-        <button class="btn sm soft" id="btnTestClear">Padamkan</button>
-      </div>
-    </section>
-
-    <section class="card side-card">
-      <div>
-        <div class="eyebrow" style="color:var(--pri)">Verifikasi &amp; Simulasi RFID</div>
-        <p class="sub" style="margin-top:4px;font-size:12.5px">Tap buku pada sensor RC522 di rak, atau uji alur UI dengan tombol simulasi:</p>
-      </div>
-      <div class="row">
-        <button class="btn sec sm" id="ok">Simulasi Ambil Benar ✓</button>
-        <button class="btn sm soft" id="bad">Simulasi Salah Buku</button>
-      </div>
-    </section>
-
-    <section class="card side-card">
-      <div class="card-head">
-        <div>
-          <div class="eyebrow" style="color:var(--pri)">Aktivitas Real-Time</div>
-          <h4>Log Sistem</h4>
-        </div>
-        <button class="btn sm soft" id="btnClearLog">Bersihkan</button>
-      </div>
-      <div id="log" class="sunk" role="log"></div>
-    </section>
-  </aside>
 </div>
+
+<!-- Drawer Khusus Petugas / Demo IoT (tersembunyi dari pengunjung umum) -->
+<div class="drawer-backdrop" id="drawerBg"></div>
+<aside class="drawer" id="drawer" aria-label="Panel Petugas dan Diagnostik IoT">
+  <div class="drawer-head">
+    <div>
+      <div class="eyebrow" style="color:var(--pri)">Mode Petugas / Teknis</div>
+      <h3>Diagnostik IoT &amp; Simulasi</h3>
+    </div>
+    <button class="btn sm soft" id="btnCloseStaff">Tutup ✕</button>
+  </div>
+
+  <div class="sec-block">
+    <h4>Koneksi Server &amp; MQTT</h4>
+    <div class="hw-row">
+      <div>
+        <b>Server WebSocket</b>
+        <small id="wsInfo">Menghubungkan…</small>
+      </div>
+      <span class="badge warn" id="wsBadge">WAIT</span>
+    </div>
+    <div class="hw-row">
+      <div>
+        <b>Broker MQTT (Mosquitto)</b>
+        <small id="mqttInfo">Memeriksa…</small>
+      </div>
+      <span class="badge warn" id="mqttBadge">WAIT</span>
+    </div>
+    <div class="hw-row">
+      <div>
+        <b>Latensi Respons Terakhir</b>
+        <small>Waktu klik web → ACK server</small>
+      </div>
+      <span class="badge on" id="stLat">-</span>
+    </div>
+  </div>
+
+  <div class="sec-block">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h4>Node ESP32 Terhubung</h4>
+      <button class="btn sm soft" id="btnRefreshHw">Refresh</button>
+    </div>
+    <div id="espNodes" style="display:grid;gap:7px">
+      <div class="node-empty">Belum ada ESP32 terhubung ke broker MQTT.</div>
+    </div>
+  </div>
+
+  <div class="sec-block">
+    <h4>Status 6 LED Rak (WS2812B)</h4>
+    <div class="led-dots" id="ledDots"></div>
+    <div class="row">
+      <button class="btn sm soft" id="btnTestLed">Uji LED</button>
+      <button class="btn sm soft" id="btnTestBuzz">Uji Buzzer</button>
+      <button class="btn sm soft" id="btnTestClear">Padamkan</button>
+    </div>
+  </div>
+
+  <div class="sec-block">
+    <h4>Simulasi Pindai RFID (Untuk Demo)</h4>
+    <div class="row">
+      <button class="btn sm sec" id="ok">Simulasi Ambil Benar ✓</button>
+      <button class="btn sm soft" id="bad">Simulasi Salah Buku</button>
+    </div>
+  </div>
+
+  <div class="sec-block">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h4>Log Aktivitas Sistem</h4>
+      <button class="btn sm soft" id="btnClearLog">Bersihkan</button>
+    </div>
+    <div id="log" class="sunk" role="log"></div>
+  </div>
+</aside>
 
 <div id="toasts" aria-live="polite"></div>
 <div class="sr" id="live" aria-live="polite"></div>
@@ -677,6 +700,24 @@ aside{grid-column:span 4;display:flex;flex-direction:column;gap:18px;min-width:0
     localStorage.setItem('libra_theme', next);
     drawV(performance.now());
   };
+
+  // Staff Drawer
+  let drawerOpen = false;
+  function setDrawer(open) {
+    drawerOpen = open;
+    $('#drawer').classList.toggle('open', open);
+    $('#drawerBg').classList.toggle('open', open);
+    if (open) fetchHardwareStatus();
+  }
+  $('#btnStaff').onclick = () => setDrawer(true);
+  $('#btnCloseStaff').onclick = () => setDrawer(false);
+  $('#drawerBg').onclick = () => setDrawer(false);
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (drawerOpen) setDrawer(false);
+      else leave();
+    }
+  });
 
   // Layout constants
   const SH = [
@@ -725,14 +766,14 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
     view: '2d',
     online: false,
     lastSeq: 0,
-    ledState: {}, // comp -> 'search'|'ok'|'borrow'|'err'
+    ledState: {},
     lastLatencyMs: null,
     dirty3d: true,
   };
 
   let ledResetTimer = null;
-
   const say = t => { $('#live').textContent = t; };
+
   function toast(text, type = 'info') {
     const host = $('#toasts');
     const el = document.createElement('div');
@@ -744,7 +785,7 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
       el.style.transform = 'translateY(6px)';
       el.style.transition = 'all .2s';
       setTimeout(() => el.remove(), 220);
-    }, 3200);
+    }, 3400);
   }
 
   function log(html, latMs = null) {
@@ -766,11 +807,8 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
     renderLedDots();
     if (autoClearMs > 0) {
       ledResetTimer = setTimeout(() => {
-        if (S.sess === 'led' && S.book) {
-          S.ledState = { [S.book.comp]: 'search' };
-        } else {
-          S.ledState = {};
-        }
+        if (S.sess === 'led' && S.book) S.ledState = { [S.book.comp]: 'search' };
+        else S.ledState = {};
         renderLedDots();
       }, autoClearMs);
     }
@@ -793,8 +831,20 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
       S.lastLatencyMs = ms;
       $('#stLat').textContent = ms + ' ms';
       return { data, ms };
-    } catch (e) {
+    } catch (_) {
       return null;
+    }
+  }
+
+  function updateHeaderAvailability() {
+    const avail = BOOKS.filter(b => !b.borrowed).length;
+    const pill = $('#availPill');
+    if (!S.online) {
+      pill.className = 'avail-pill off';
+      $('#availTxt').textContent = 'Menghubungkan ke perpustakaan…';
+    } else {
+      pill.className = 'avail-pill';
+      $('#availTxt').textContent = `${avail} dari ${BOOKS.length} buku tersedia`;
     }
   }
 
@@ -822,22 +872,21 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
     if (data.sess === 'verified' && S.sess !== 'verified') {
       const targetComp = S.book ? S.book.comp : null;
       S.sess = 'verified';
-      S.msg = data.msg || 'Buku terambil ✓ Terverifikasi RFID';
-      S.cls = data.cls || 'ok';
+      S.msg = 'Selamat membaca! Buku berhasil diambil dan dicatat.';
+      S.cls = 'ok';
       if (targetComp) setLedVisual(targetComp, 'ok', 2000);
-      toast('Buku terverifikasi RFID ✓ Lampu padam', 'ok');
+      toast('Buku berhasil dicatat ✓ Selamat membaca!', 'ok');
       go(finder, [[finder.x, 64], [150, 64], [150, 96]], () => setSt(finder, 'menuju meja pinjam'));
-      setTimeout(() => { release(); render(); }, 2600);
+      setTimeout(() => { release(); render(); }, 2800);
     } else if (data.active_book_id !== null && data.active_book_id !== undefined) {
       const found = BOOKS.find(x => x.id === data.active_book_id);
       if (found && (!S.book || S.book.id !== found.id || S.sess === 'idle')) {
         S.book = found;
         S.shelf = found.comp[0];
         S.sess = data.sess || 'led';
-        rn(finder);
         finder.x = 120; finder.y = 142; finder.vis = 1;
-        setSt(finder, 'menuju ' + found.comp);
-        go(finder, [[120, 64], [fx(S.shelf), 64], [fx(S.shelf), 59]], () => setSt(finder, 'tiba di ' + found.comp));
+        setSt(finder, 'menuju Rak ' + found.comp);
+        go(finder, [[120, 64], [fx(S.shelf), 64], [fx(S.shelf), 59]], () => setSt(finder, 'Rak ' + found.comp));
       }
       S.msg = data.msg || '';
       S.cls = data.cls || '';
@@ -858,24 +907,18 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
         S.cls = '';
         setLedVisual(null, null);
       } else if (seqChanged && data.last_log) {
-        if (data.last_log.includes('dikembalikan')) toast('Buku dikembalikan ke rak ✓', 'ok');
-        else if (data.last_log.includes('dipinjam langsung')) toast('Buku dipinjam langsung via RFID', 'info');
-        else if (data.last_log.includes('tak dikenal')) toast('Tag RFID tidak terdaftar', 'err');
+        if (data.last_log.includes('dikembalikan')) toast('Terima kasih! Buku telah dikembalikan ke rak.', 'ok');
+        else if (data.last_log.includes('dipinjam langsung')) toast('Buku tercatat sedang dipinjam. Selamat membaca!', 'info');
+        else if (data.last_log.includes('tak dikenal')) toast('Buku tidak dikenali oleh sensor rak.', 'err');
       }
     } else if (data.msg) {
       S.msg = data.msg;
       S.cls = data.cls || '';
     }
 
-    updateStats();
+    updateHeaderAvailability();
     if (S.view === '3d' && S.dirty3d) build3d();
     render();
-  }
-
-  function updateStats() {
-    const out = BOOKS.filter(b => b.borrowed).length;
-    $('#stAvail').textContent = (BOOKS.length - out) + '/' + BOOKS.length;
-    $('#stOut').textContent = String(out);
   }
 
   // WebSocket with exponential backoff
@@ -886,104 +929,94 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
     ws.onopen = () => {
       S.online = true;
       wsRetry = 1500;
-      $('#connPill').className = 'pill';
-      $('#connTxt').textContent = 'Server Live';
-      fetchHardwareStatus();
+      $('#wsBadge').className = 'badge on';
+      $('#wsBadge').textContent = 'LIVE';
+      $('#wsInfo').textContent = `${location.host}/ws terhubung`;
+      updateHeaderAvailability();
+      if (drawerOpen) fetchHardwareStatus();
     };
     ws.onmessage = e => {
       try { applyServerState(JSON.parse(e.data)); } catch (_) {}
     };
     ws.onclose = () => {
       S.online = false;
-      $('#connPill').className = 'pill off';
-      $('#connTxt').textContent = 'Terputus (Retry…)';
+      $('#wsBadge').className = 'badge off';
+      $('#wsBadge').textContent = 'OFFLINE';
+      $('#wsInfo').textContent = 'Mencoba menyambung ulang…';
+      updateHeaderAvailability();
       setTimeout(connectWS, wsRetry);
       wsRetry = Math.min(wsRetry * 1.5, 8000);
     };
   }
 
-  // Hardware / MQTT Polling (only when visible)
+  // Staff Hardware Diagnostics (only polled while Staff Drawer is open!)
   async function fetchHardwareStatus() {
     if (document.hidden) return;
     try {
       const r = await fetch('/api/hardware', { cache: 'no-store' });
       const d = await r.json();
-      renderHardwarePanel(d);
+      const broker = d.broker || {};
+      const connected = !!broker.connected;
+      $('#mqttBadge').className = connected ? 'badge on' : 'badge off';
+      $('#mqttBadge').textContent = connected ? 'ONLINE' : 'OFFLINE';
+      $('#mqttInfo').textContent = d.mode === 'mqtt'
+        ? `${broker.host || '127.0.0.1'}:${broker.port || 1883} · prefix ${broker.topics ? broker.topics.cmd.split('/')[0] : 'libra'}`
+        : `Mode: ${d.mode || 'unknown'}`;
+
+      const nodes = d.nodes ? Object.values(d.nodes) : [];
+      const box = $('#espNodes');
+      if (!nodes.length) {
+        box.innerHTML = '<div class="node-empty">Belum ada node ESP32 terhubung ke broker MQTT.</div>';
+      } else {
+        box.innerHTML = nodes.map(n => {
+          const isOn = !!n.online;
+          const comps = Array.isArray(n.comps) ? n.comps.join(', ') : '-';
+          const rssi = n.rssi !== undefined ? `${n.rssi} dBm` : '';
+          const readers = Array.isArray(n.readers)
+            ? n.readers.map(r => `${r.name}:${r.ok ? r.version : 'ERR'}`).join(' · ')
+            : '';
+          return `<div class="hw-row">
+            <div>
+              <b>${n.node}</b>
+              <small>${n.ip || '-'} ${rssi ? '· ' + rssi : ''}</small>
+              <small>Rak: ${comps}${readers ? ' · ' + readers : ''}</small>
+            </div>
+            <span class="badge ${isOn ? 'on' : 'off'}">${isOn ? 'ONLINE' : 'OFFLINE'}</span>
+          </div>`;
+        }).join('');
+      }
     } catch (_) {
       $('#mqttBadge').className = 'badge off';
       $('#mqttBadge').textContent = 'ERR';
-      $('#mqttInfo').textContent = 'Tidak dapat menghubungi /api/hardware';
-    }
-  }
-
-  function renderHardwarePanel(d) {
-    const broker = d.broker || {};
-    const connected = !!broker.connected;
-    $('#mqttBadge').className = connected ? 'badge on' : 'badge off';
-    $('#mqttBadge').textContent = connected ? 'ONLINE' : 'OFFLINE';
-    $('#mqttInfo').textContent = d.mode === 'mqtt'
-      ? `${broker.host || '127.0.0.1'}:${broker.port || 1883} · prefix ${broker.topics ? broker.topics.cmd.split('/')[0] : 'libra'}`
-      : `Mode: ${d.mode || 'unknown'}`;
-
-    const nodes = d.nodes ? Object.values(d.nodes) : [];
-    const onlineCount = d.esp32_online_count || 0;
-    $('#espPill').className = onlineCount > 0 ? 'pill' : 'pill warn';
-    $('#espTxt').textContent = `ESP32: ${onlineCount} Online`;
-
-    const box = $('#espNodes');
-    if (!nodes.length) {
-      box.innerHTML = '<div class="node-empty">Belum ada ESP32 terhubung. Nyalakan ESP32 pada WiFi/Hotspot yang sama dengan Raspi.</div>';
-    } else {
-      box.innerHTML = nodes.map(n => {
-        const isOn = !!n.online;
-        const comps = Array.isArray(n.comps) ? n.comps.join(', ') : '-';
-        const rssi = n.rssi !== undefined ? `${n.rssi} dBm` : '';
-        const readers = Array.isArray(n.readers)
-          ? n.readers.map(r => `${r.name}:${r.ok ? r.version : 'ERR'}`).join(' · ')
-          : '';
-        return `<div class="hw-row">
-          <div>
-            <b>${n.node}</b>
-            <small>${n.ip || '-'} ${rssi ? '· ' + rssi : ''}</small>
-            <small>Rak: ${comps}${readers ? ' · ' + readers : ''}</small>
-          </div>
-          <span class="badge ${isOn ? 'on' : 'off'}">${isOn ? 'ONLINE' : 'OFFLINE'}</span>
-        </div>`;
-      }).join('');
+      $('#mqttInfo').textContent = 'Gagal membaca /api/hardware';
     }
   }
 
   $('#btnRefreshHw').onclick = fetchHardwareStatus;
   $('#btnTestLed').onclick = async () => {
     const res = await apiPost('/api/hardware/test/test_led');
-    toast(res && res.data.ok ? 'Perintah Uji LED dikirim ke ESP32' : 'Gagal kirim Uji LED', res && res.data.ok ? 'info' : 'err');
+    toast(res && res.data.ok ? 'Perintah Uji LED dikirim ke ESP32' : 'Gagal mengirim Uji LED', res && res.data.ok ? 'info' : 'err');
   };
   $('#btnTestBuzz').onclick = async () => {
     const res = await apiPost('/api/hardware/test/test_buzzer');
-    toast(res && res.data.ok ? 'Perintah Uji Buzzer dikirim ke ESP32' : 'Gagal kirim Uji Buzzer', res && res.data.ok ? 'info' : 'err');
+    toast(res && res.data.ok ? 'Perintah Uji Buzzer dikirim ke ESP32' : 'Gagal mengirim Uji Buzzer', res && res.data.ok ? 'info' : 'err');
   };
   $('#btnTestClear').onclick = async () => {
     await apiPost('/api/hardware/test/clear');
     setLedVisual(null, null);
-    toast('Perintah padamkan LED dikirim', 'info');
+    toast('Lampu LED dipadamkan', 'info');
   };
-
-  setInterval(fetchHardwareStatus, 5000);
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) fetchHardwareStatus();
-  });
+  setInterval(() => { if (drawerOpen) fetchHardwareStatus(); }, 4000);
 
   // Agents on 2D map
   const P = [[42, 70], [100, 100], [120, 122], [76, 124], [160, 100], [196, 92], [160, 124], [135, 100]];
   const AG = [
-    { k: 'find', col: '#236c5b', x: 120, y: 142, sp: 44, vis: 0, q: [] },
+    { k: 'find', n: 'Anda', col: '#236c5b', x: 120, y: 142, sp: 44, vis: 0, q: [] },
     ...['#b84822', '#d88b16', '#6a5ba8'].map((c, i) => ({
-      k: 'v' + i, col: c, x: P[i * 2][0], y: P[i * 2][1], sp: 14 + i * 3, vis: 1, q: [], wait: 1.5 + i * 1.8,
+      k: 'v' + i, n: 'Pengunjung', col: c, x: P[i * 2][0], y: P[i * 2][1], sp: 14 + i * 3, vis: 1, q: [], wait: 2 + i * 2,
     })),
   ];
-  const rn = a => { a.n = a.k === 'find' ? 'Pencarianmu' : 'Pengunjung ' + (10 + (Math.random() * 89 | 0)); };
   AG.forEach(a => {
-    rn(a);
     const d = document.createElement('div');
     d.className = 'ag';
     d.style.color = a.col;
@@ -992,7 +1025,7 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
     a.el = d;
     a.lab = d.querySelector('.lab');
   });
-  function setSt(a, t) { a.st = t || ''; a.lab.textContent = a.n + (t ? ' · ' + t : ''); }
+  function setSt(a, t) { a.lab.textContent = a.n + (t ? ' · ' + t : ''); }
   AG.forEach(a => setSt(a, ''));
   const finder = AG[0];
   function go(a, pts, done) { a.q = pts.slice(); a.done = done || null; }
@@ -1019,9 +1052,8 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
         a.wait -= dt;
         if (a.wait <= 0) {
           const t = P[Math.random() * P.length | 0];
-          setSt(a, '');
           go(a, [[a.x, 66], [t[0], 66], [t[0], t[1]]]);
-          a.wait = 3 + Math.random() * 6;
+          a.wait = 3.5 + Math.random() * 6;
         }
       }
       a.el.style.transform = `translate3d(${(a.x / W * sw).toFixed(1)}px,${(a.y / H * sh).toFixed(1)}px,0)`;
@@ -1032,7 +1064,7 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
   // Book actions
   function pick(b) {
     if (b.borrowed) {
-      S.msg = `Buku “${b.title}” sedang tidak ada di rak (dipinjam).`;
+      S.msg = `Maaf, buku “${b.title}” sedang dipinjam pengunjung lain.`;
       S.cls = 'err';
       toast(S.msg, 'err');
       render();
@@ -1041,16 +1073,16 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
     S.book = b; S.shelf = b.comp[0]; S.sess = 'wait'; S.msg = ''; S.cls = '';
     setLedVisual(b.comp, 'search');
     finder.x = 120; finder.y = 142; finder.vis = 1;
-    setSt(finder, 'menuju ' + b.comp);
-    go(finder, [[120, 64], [fx(S.shelf), 64], [fx(S.shelf), 59]], () => setSt(finder, 'tiba di ' + b.comp));
-    say('Buku ' + b.title + ' di kompartemen ' + b.comp);
+    setSt(finder, 'menuju Rak ' + b.comp);
+    go(finder, [[120, 64], [fx(S.shelf), 64], [fx(S.shelf), 59]], () => setSt(finder, 'Rak ' + b.comp));
+    say('Lampu panduan menyala di Rak ' + b.comp + ' untuk buku ' + b.title);
     if (S.online) {
       apiPost('/api/locate/' + b.id);
     } else {
       log(`cari <b>${b.title}</b> → ${b.comp}`);
       setTimeout(() => {
         if (S.book === b && S.sess === 'wait') { S.sess = 'led'; render(); S.dirty3d = true; }
-      }, 350);
+      }, 300);
     }
     S.dirty3d = true;
     if (S.view === '3d') build3d();
@@ -1077,24 +1109,22 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
   function take(ok) {
     const b = S.book;
     if (!b || S.sess === 'idle' || S.sess === 'verified') {
-      toast('Pilih buku & mulai pencarian dulu', 'info');
+      toast('Pilih buku dan nyalakan panduan rak terlebih dahulu', 'info');
       return;
     }
     if (S.online) { apiPost('/api/simulate-take/' + (ok ? 1 : 0)); return; }
     if (ok) {
       b.borrowed = 1; S.sess = 'verified';
-      S.msg = 'Buku terambil ✓ Lokasi diperbarui, lampu padam'; S.cls = 'ok';
+      S.msg = 'Selamat membaca! Buku berhasil diambil dan dicatat.'; S.cls = 'ok';
       setLedVisual(b.comp, 'ok', 1800);
-      log(`<b>${b.title}</b> diambil · database diperbarui`);
       go(finder, [[finder.x, 64], [150, 64], [150, 96]], () => setSt(finder, 'menuju meja pinjam'));
-      setTimeout(() => { release(); render(); }, 2500);
+      setTimeout(() => { release(); render(); }, 2600);
     } else {
       const o = BOOKS[(b.id + 5) % BOOKS.length];
-      S.msg = `Ini bukan buku yang dicari. Terpindai: “${o.title}”`; S.cls = 'err';
+      S.msg = `Sepertinya itu bukan buku yang dicari. Terbaca: “${o.title}”`; S.cls = 'err';
       setLedVisual(b.comp, 'err', 1000);
-      log(`buku salah (<b>${o.title}</b>) · lampu tetap menyala`);
     }
-    updateStats();
+    updateHeaderAvailability();
     S.dirty3d = true;
     if (S.view === '3d') build3d();
     render();
@@ -1103,7 +1133,7 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
   $('#ok').onclick = () => take(true);
   $('#bad').onclick = () => take(false);
 
-  // Render UI
+  // Render Customer UI
   function renderChipsAndTabs() {
     const cats = ['Semua', ...new Set(BOOKS.map(b => b.cat))];
     $('#chips').innerHTML = cats.map(c => `<button class="chip ${c === S.cat ? 'on' : ''}" data-c="${c}">${c}</button>`).join('');
@@ -1117,42 +1147,50 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
       if (S.avail === 'avail' && b.borrowed) return false;
       if (S.avail === 'out' && !b.borrowed) return false;
       if (!q) return true;
-      return (b.title + ' ' + b.author + ' ' + b.cat + ' ' + b.comp + ' ' + (b.uid || '')).toLowerCase().includes(q);
+      return (b.title + ' ' + b.author + ' ' + b.cat + ' ' + b.comp).toLowerCase().includes(q);
     });
     $('#list').innerHTML = r.length
       ? r.map(b => `<li>
           <button class="item ${S.book && S.book.id === b.id ? 'sel' : ''} ${b.borrowed ? 'out' : ''}" data-id="${b.id}">
             <i class="sp" style="background:${b.color}"></i>
             <span class="item-info"><b>${b.title}</b><small>${b.author} · ${b.cat}</small></span>
-            <span class="tg ${b.borrowed ? 'out' : ''}">${b.borrowed ? 'Dipinjam' : b.comp}</span>
+            <span class="tg ${b.borrowed ? 'out' : ''}">${b.borrowed ? 'Dipinjam' : 'Rak ' + b.comp}</span>
           </button>
         </li>`).join('')
-      : '<li class="empty">Tidak ada buku yang cocok dengan filter.</li>';
+      : '<li style="grid-column:1/-1;text-align:center;padding:24px 0;color:var(--mut)">Tidak ada buku yang cocok dengan pencarian Anda.</li>';
   }
 
   function renderActive() {
     const b = S.book, A = $('#active');
     if (!b) {
-      A.innerHTML = `<div class="empty">
-        <div class="eyebrow">Belum ada buku dipilih</div>
-        <p style="margin:8px 0 0;font-size:13.5px">Klik salah satu buku di katalog kiri untuk melihat detail kompartemen dan menyalakan lampu panduan rak.</p>
+      A.innerHTML = `<div class="welcome-box">
+        <div>
+          <div class="eyebrow">Cara Menemukan Buku</div>
+          <h3>Temukan buku tanpa bingung mencari rak</h3>
+        </div>
+        <ol class="guide-list">
+          <li><span class="guide-num">1</span><div><b>Pilih buku di katalog</b><span>Cari berdasarkan judul, penulis, atau topik favorit Anda.</span></div></li>
+          <li><span class="guide-num">2</span><div><b>Ikuti lampu penuntun rak</b><span>Lampu kuning di rak tujuan akan menyala otomatis bersamaan dengan rute di denah.</span></div></li>
+          <li><span class="guide-num">3</span><div><b>Ambil &amp; tempelkan buku</b><span>Tempelkan buku di titik pindai pada rak untuk mencatat peminjaman dan mematikan lampu.</span></div></li>
+        </ol>
       </div>`;
       return;
     }
+
     const out = !!b.borrowed && S.sess !== 'verified';
     const n = S.sess === 'idle' ? -1 : S.sess === 'wait' ? 0 : S.sess === 'led' ? 1 : 2;
     const lampCls = n === 1 ? 'lit' : n === 2 ? 'ok' : 'off';
     const lampTitle = out
-      ? 'Buku sedang dipinjam'
-      : n === 1 ? 'Lampu panduan menyala!'
-      : n === 2 ? 'Verifikasi RFID berhasil ✓'
-      : n === 0 ? 'Mengirim perintah ke ESP32…'
-      : 'Siap menyalakan lampu rak';
+      ? 'Sedang dipinjam pengunjung lain'
+      : n === 1 ? `Lampu kuning di Rak ${b.comp} menyala!`
+      : n === 2 ? 'Buku berhasil diambil ✓'
+      : n === 0 ? `Menyalakan lampu Rak ${b.comp}…`
+      : `Siap memandu Anda ke Rak ${b.comp}`;
     const lampDesc = out
-      ? `Tap buku ini di sensor RFID rak ${b.comp} untuk mencatat pengembalian.`
-      : n === 1 ? `LED fisik kompartemen ${b.comp} menyala kuning. Ambil buku & tap pada sensor RC522.`
-      : n === 2 ? 'Status peminjaman tercatat di database dan lampu rak sudah padam.'
-      : 'Tekan tombol di bawah untuk menuntun ke lokasi buku.';
+      ? `Buku ini sementara tidak ada di Rak ${b.comp}. Jika Anda ingin mengembalikannya, cukup tempelkan buku di titik pindai rak.`
+      : n === 1 ? `Silakan menuju Rak ${b.comp}, ambil buku, lalu tempelkan di titik pindai pada rak.`
+      : n === 2 ? 'Peminjaman telah tercatat secara otomatis dan lampu rak sudah padam.'
+      : 'Tekan tombol di bawah agar lampu pada rak tujuan menyala.';
 
     A.innerHTML = `
       <div class="hero">
@@ -1160,28 +1198,25 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
         <div class="hero-body">
           <h2>${b.title}</h2>
           <p>${b.author} · ${b.cat}</p>
-          <div class="meta-badges">
-            <span class="loc ${out ? 'out' : ''}">${out ? 'Dipinjam · Rak ' + b.comp : 'Tersedia · Rak ' + b.comp}</span>
-            ${b.uid ? `<span class="uid-badge">UID ${b.uid}</span>` : ''}
-          </div>
+          <span class="loc ${out ? 'out' : ''}">${out ? 'Sedang Dipinjam · Rak ' + b.comp : 'Tersedia di Rak ' + b.comp}</span>
         </div>
       </div>
       ${n < 0 ? '' : `<div class="steps ${S.sess === 'verified' ? 'v' : ''}">
-        <div class="${n >= 0 ? 'd' : ''}">Dicari</div>
-        <div class="${n >= 1 ? 'd' : ''}">LED Menyala</div>
-        <div class="${n >= 2 ? 'd' : ''}">Terverifikasi</div>
+        <div class="${n >= 0 ? 'd' : ''}">Dipilih</div>
+        <div class="${n >= 1 ? 'd' : ''}">Lampu Menyala</div>
+        <div class="${n >= 2 ? 'd' : ''}">Terambil</div>
       </div>`}
       <div class="lamp ${lampCls}">
         <i></i>
         <span><b>${lampTitle}</b><br>${lampDesc}</span>
       </div>
-      <div class="msg ${S.cls}">${S.msg}</div>
+      ${S.msg ? `<div class="msg ${S.cls}">${S.msg}</div>` : ''}
       <div class="row">
         ${out
-          ? '<button class="btn soft" disabled>Tidak Tersedia di Rak</button>'
+          ? '<button class="btn soft" disabled>Belum Tersedia di Rak</button>'
           : n < 0
-            ? '<button class="btn pri" id="go">Cari &amp; Nyalakan LED</button>'
-            : '<button class="btn soft" id="cn">Batalkan / Padamkan</button>'}
+            ? '<button class="btn pri" id="go">Tunjukkan Lokasi &amp; Nyalakan Lampu</button>'
+            : '<button class="btn soft" id="cn">Batalkan Pencarian</button>'}
         ${S.view === '2d' ? '<button class="btn soft" id="v">Lihat Rak 3D</button>' : ''}
       </div>`;
     const on = (i, f) => { const e = $(i); if (e) e.onclick = f; };
@@ -1233,7 +1268,7 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
     }
   };
 
-  // 2D Top-Down Canvas (optimized — no expensive per-frame shadowBlur storms)
+  // 2D Top-Down Canvas (lightweight)
   function fit() {
     const d = Math.min(devicePixelRatio || 1, 1.75);
     const w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d);
@@ -1266,27 +1301,23 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
     g.fillStyle = gr;
     g.fillRect(0, 0, W, H);
 
-    // Grid
     g.strokeStyle = isDark ? 'rgba(255,255,255,.04)' : '#e4d5c0';
     g.lineWidth = .45;
     for (let x = 20; x < W; x += 20) { g.beginPath(); g.moveTo(x, 3); g.lineTo(x, H - 3); g.stroke(); }
     for (let y = 20; y < H; y += 20) { g.beginPath(); g.moveTo(3, y); g.lineTo(W - 3, y); g.stroke(); }
 
-    // Room frame & door
     g.strokeStyle = isDark ? '#54453a' : '#8c7468';
     g.lineWidth = 2.6;
     g.strokeRect(1.5, 1.5, W - 3, H - 3);
-    RR(103, H - 5.5, 34, 5.5, 2, '#236c5b');
-    TX('PINTU', 120, H - 8, isDark ? '#8cdbc6' : '#236c5b', 5.2, 800);
+    RR(101, H - 5.5, 38, 5.5, 2, '#236c5b');
+    TX('PINTU MASUK', 120, H - 8, isDark ? '#8cdbc6' : '#236c5b', 4.8, 800);
 
-    // Highlight target shelf
     const tg = S.book && (S.sess === 'wait' || S.sess === 'led') ? S.book.comp[0] : null;
     if (tg) {
       const p = .5 + .5 * Math.sin(t / 280);
       RR(fx(tg) - 36, SY - 5, SW + 10, SHH + 10, 8, `rgba(255,185,56,${(.22 + .24 * p).toFixed(2)})`);
     }
 
-    // Bookshelves
     SH.forEach(s => {
       RR(s.x + 1, SY + 2, SW, SHH, 6, 'rgba(0,0,0,.12)');
       RR(s.x, SY, SW, SHH, 6, '#9e6b47');
@@ -1295,7 +1326,7 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
         const comp = s.c + n;
         const cx0 = s.x + (n - 1) * SW / 2;
         const isHit = S.book && S.book.comp === comp && (S.sess === 'led' || S.sess === 'wait');
-        RR(cx0 + 4, SY + 5, SW / 2 - 8, SHH - 14, 3, isHit ? 'rgba(255,185,56,.42)' : 'rgba(0,0,0,.09)');
+        RR(cx0 + 4, SY + 5, SW / 2 - 8, SHH - 14, 3, isHit ? 'rgba(255,185,56,.44)' : 'rgba(0,0,0,.09)');
         let x = cx0 + 6;
         BOOKS.filter(b => b.comp === comp && !b.borrowed).forEach(b => {
           const w = 3.2 + b.th * 10;
@@ -1308,20 +1339,18 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
       TX('RAK ' + s.c, s.x + SW / 2, SY - 6, s.c === tg ? '#d88b16' : (isDark ? '#cbb9aa' : '#56423c'), 8, 800);
     });
 
-    // Room furniture
     const furn1 = isDark ? '#3a2e25' : '#d8b798';
     const furn2 = isDark ? '#332922' : '#e6c9a8';
     const labelC = isDark ? '#e6d7c8' : '#4a3326';
-    RR(14, 78, 56, 15, 5, furn1); RR(28, 73, 11, 7, 2, '#236c5b'); TX('MEJA PENJAGA', 42, 88, labelC, 5.3, 800);
-    RR(14, 112, 44, 22, 7, furn2); TX('AREA BACA', 36, 126, labelC, 5.3, 800);
+    RR(14, 78, 56, 15, 5, furn1); RR(28, 73, 11, 7, 2, '#236c5b'); TX('MEJA LAYANAN', 42, 88, labelC, 5.1, 800);
+    RR(14, 112, 44, 22, 7, furn2); TX('AREA BACA', 36, 126, labelC, 5.2, 800);
     [[18, 108], [48, 108], [18, 136], [48, 136]].forEach(p => RR(p[0], p[1], 8, 5, 2.5, '#b84822'));
     RR(176, 108, 52, 34, 8, isDark ? '#3b2b29' : '#e8c7c0');
     RR(181, 112, 20, 11, 4, '#b84822'); RR(205, 112, 20, 11, 4, '#d88b16');
-    TX('SUDUT SANTAI', 202, 134, labelC, 5.3, 800);
-    RR(140, 91, 20, 9, 3, isDark ? '#1e4a3e' : '#b8eada');
-    TX('RFID', 150, 97.5, isDark ? '#8cdbc6' : '#1b5042', 5, 800);
+    TX('SUDUT SANTAI', 202, 134, labelC, 5.2, 800);
+    RR(138, 91, 24, 9, 3, isDark ? '#1e4a3e' : '#b8eada');
+    TX('PINJAM', 150, 97.5, isDark ? '#8cdbc6' : '#1b5042', 4.9, 800);
 
-    // Path arrow
     if (tg) {
       const f = fx(tg);
       g.save();
@@ -1527,7 +1556,7 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
   function enter(c) {
     if (S.view === '3d') return;
     if (!ensure3dInit()) {
-      toast('Tampilan 3D WebGL tidak tersedia di browser ini', 'info');
+      toast('Tampilan 3D tidak tersedia di browser ini', 'info');
       return;
     }
     S.shelf = c; S.view = '3d'; az = 0; el = Math.PI / 2;
@@ -1543,7 +1572,7 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
       setTimeout(() => $('#hint').classList.remove('in'), 3200);
     });
     render();
-    say('Tampilan 3D rak ' + c);
+    say('Tampilan 3D Rak ' + c);
   }
 
   function leave() {
@@ -1562,19 +1591,15 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
   }
 
   $('#back').onclick = leave;
-  addEventListener('keydown', e => { if (e.key === 'Escape') leave(); });
 
   // Throttled animation loop (30fps in 2D, 60fps in 3D, paused when hidden)
   let lastDraw2d = 0;
   function loop(t) {
     requestAnimationFrame(loop);
-    if (document.hidden) {
-      lastDraw2d = 0;
-      return;
-    }
+    if (document.hidden) { lastDraw2d = 0; return; }
 
     if (S.view === '2d') {
-      if (!lastDraw2d || t - lastDraw2d >= 32) { // ~30 FPS hemat CPU/GPU
+      if (!lastDraw2d || t - lastDraw2d >= 32) {
         const dt = Math.min(.08, lastDraw2d ? (t - lastDraw2d) / 1000 : .032);
         lastDraw2d = t;
         step(dt);
@@ -1589,10 +1614,10 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
     }
   }
 
-  updateStats();
+  updateHeaderAvailability();
   renderLedDots();
   render();
-  log('sistem UI v3 siap · menghubungkan ke server Raspi');
+  log('UI pengunjung v3 siap · menghubungkan ke server');
   connectWS();
   requestAnimationFrame(loop);
 })();
