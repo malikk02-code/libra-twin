@@ -213,6 +213,15 @@ body{
 }
 .guide-strip.ok{background:var(--sec-soft);color:var(--on-sec-soft)}
 .guide-strip.err{background:var(--err-soft);color:var(--on-err-soft)}
+.guide-strip.queue{background:var(--surf-med);color:var(--ink);border-bottom:1px solid var(--blu)}
+.inline-col-dot{
+  display:inline-block;width:11px;height:11px;border-radius:50%;
+  vertical-align:-1px;margin:0 2px;border:1px solid rgba(0,0,0,.18);
+}
+.inline-col-dot.rgb{
+  background:conic-gradient(#ff3b30,#ff9500,#ffcc00,#34c759,#007aff,#af52de,#ff3b30)!important;
+  animation:spinRgb 1.6s linear infinite;
+}
 .guide-strip-inner{
   max-width:1160px;margin:0 auto;padding:10px 20px;
   display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
@@ -1207,50 +1216,98 @@ dialog.book-modal::backdrop{
     return s.x + s.w * 0.5;
   };
 
+  // Identitas unik per tab/perangkat agar multi-user tidak saling menimpa
+  const CLIENT_ID = (() => {
+    let id = sessionStorage.getItem('libra_client_id');
+    if (!id) {
+      id = 'u-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+      sessionStorage.setItem('libra_client_id', id);
+    }
+    return id;
+  })();
+
+  const COLOR_NAMES = {
+    '#F59E0B': 'Kuning Hangat',
+    '#0EA5E9': 'Biru Langit',
+    '#A855F7': 'Ungu Lavender',
+    '#EC4899': 'Merah Muda',
+    '#10B981': 'Hijau Mint',
+    '#FFE8B3': 'Putih Hangat',
+    'RAINBOW': 'RGB Bergerak (Pelangi)',
+  };
+
+  function colorName(col) {
+    const key = String(col || '#F59E0B').toUpperCase();
+    return COLOR_NAMES[key] || key;
+  }
+
+  function isRainbowCol(col) {
+    return String(col || '').toUpperCase() === 'RAINBOW';
+  }
+
+  function colorDotHtml(col) {
+    if (isRainbowCol(col)) return '<span class="inline-col-dot rgb" aria-hidden="true"></span>';
+    return `<span class="inline-col-dot" style="background:${esc(col || '#F59E0B')}" aria-hidden="true"></span>`;
+  }
+
+  function lampStroke(col, t) {
+    if (isRainbowCol(col)) {
+      const hue = Math.round(((t || performance.now()) / 12) % 360);
+      return `hsl(${hue},90%,54%)`;
+    }
+    return col || '#F59E0B';
+  }
+
+  function lampGlow(col, t, alpha) {
+    if (isRainbowCol(col)) {
+      const hue = Math.round(((t || performance.now()) / 12) % 360);
+      return `hsla(${hue},92%,56%,${alpha})`;
+    }
+    const h = String(col || '#F59E0B').replace('#', '');
+    if (h.length !== 6) return `rgba(245,158,11,${alpha})`;
+    const r = parseInt(h.slice(0, 2), 16), gr = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+    return `rgba(${r},${gr},${b},${alpha})`;
+  }
+
   let BOOKS = [];
   const S = {
-    tab: 'catalog',    // 'catalog' | 'map'
-    mapMode: '2d',     // '2d' | '3d'
+    tab: 'catalog',       // 'catalog' | 'map'
+    mapMode: '2d',        // '2d' | '3d'
     shelf: 'A',
-    book: null,        // currently searched / highlighted book
-    modalBook: null,   // book open in 3D preview modal
-    sess: 'idle',      // 'idle' | 'wait' | 'led' | 'verified'
+    modalBook: null,      // book open in 3D preview modal
+    activeSessions: {},   // { "A1": {comp, client_id, book_id, title, color, effect, msg, cls}, ... }
+    queues: {},           // { "A1": [{position, comp, client_id, book_id, title, color, effect}, ...], ... }
+    recentVerified: {},   // { [client_id]: {book_id, title, comp, msg, ts} }
+    localVerifiedMsg: '', // pesan sukses lokal sementara
+    localVerifiedTimer: null,
     cat: 'Semua',
     avail: 'all',
     q: '',
-    msg: '',
-    cls: '',
     online: false,
     lastSeq: 0,
-    ledState: {},
+    ledFlash: {},         // flash sementara untuk mirror petugas (ok/err)
     lastLatencyMs: null,
     unknownUid: null,
     unknownReader: null,
     dirty3d: true,
-    ledColor: localStorage.getItem('libra_led_color') || '#F59E0B',
+    // Warna lampu pribadi milik perangkat ini (tidak pernah ditimpa perangkat lain)
+    ledColor: (localStorage.getItem('libra_led_color') || '#F59E0B').toUpperCase(),
   };
 
-  function isRainbowMode() {
-    return String(S.ledColor || '').toUpperCase() === 'RAINBOW';
+  function getMyActive() {
+    for (const s of Object.values(S.activeSessions)) {
+      if (s && s.client_id === CLIENT_ID) return s;
+    }
+    return null;
   }
 
-  function activeLampStroke(t) {
-    if (isRainbowMode()) {
-      const hue = Math.round(((t || performance.now()) / 12) % 360);
-      return `hsl(${hue},90%,54%)`;
+  function getMyQueue() {
+    for (const list of Object.values(S.queues)) {
+      if (!Array.isArray(list)) continue;
+      const found = list.find(q => q.client_id === CLIENT_ID);
+      if (found) return found;
     }
-    return S.ledColor || '#F59E0B';
-  }
-
-  function activeLampGlow(t, alpha) {
-    if (isRainbowMode()) {
-      const hue = Math.round(((t || performance.now()) / 12) % 360);
-      return `hsla(${hue},92%,56%,${alpha})`;
-    }
-    const h = (S.ledColor || '#F59E0B').replace('#', '');
-    if (h.length !== 6) return `rgba(245,158,11,${alpha})`;
-    const r = parseInt(h.slice(0, 2), 16), gr = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
-    return `rgba(${r},${gr},${b},${alpha})`;
+    return null;
   }
 
   function syncLampColorUI() {
@@ -1265,14 +1322,15 @@ dialog.book-modal::backdrop{
     localStorage.setItem('libra_led_color', S.ledColor);
     syncLampColorUI();
     S.dirty3d = true;
+    // Jika perangkat INI sedang memegang sesi aktif di suatu rak, langsung ubah warna LED rak tsb!
+    const mine = getMyActive();
+    if (mine && S.online) {
+      apiPost(`/api/locate/${mine.book_id}?color=${encodeURIComponent(S.ledColor)}&client_id=${encodeURIComponent(CLIENT_ID)}`);
+    }
     renderGuideStrip();
     if (S.tab === 'map') {
       if (S.mapMode === '3d') build3d();
       else drawV(performance.now());
-    }
-    // Jika lampu rak sedang menyala, langsung ubah warna/efek LED fisik secara live!
-    if (S.book && (S.sess === 'led' || S.sess === 'wait') && S.online) {
-      apiPost(`/api/locate/${S.book.id}?color=${encodeURIComponent(S.ledColor)}`);
     }
   }
   document.querySelectorAll('[data-lamp-swatches]').forEach(box => {
@@ -1353,16 +1411,15 @@ dialog.book-modal::backdrop{
   $('#tab-map').onclick = () => switchMainTab('map');
   $('#brandHome').onclick = e => { e.preventDefault(); switchMainTab('catalog'); };
 
-  // LED Mirror (in Staff Drawer)
-  function setLedVisual(comp, mode, autoClearMs = 0) {
+  // LED Mirror (in Staff Drawer — menampilkan status paralel A1 & A2 + antrean)
+  function flashLedVisual(comp, mode, autoClearMs = 1500) {
     clearTimeout(ledResetTimer);
-    S.ledState = {};
-    if (comp && mode) S.ledState[comp] = mode;
+    S.ledFlash = {};
+    if (comp && mode) S.ledFlash[comp] = mode;
     renderLedDots();
     if (autoClearMs > 0) {
       ledResetTimer = setTimeout(() => {
-        if (S.sess === 'led' && S.book) S.ledState = { [S.book.comp]: 'search' };
-        else S.ledState = {};
+        S.ledFlash = {};
         renderLedDots();
       }, autoClearMs);
     }
@@ -1370,8 +1427,17 @@ dialog.book-modal::backdrop{
   function renderLedDots() {
     const labels = { A1: 'RAK-A1 (LED 1–5)', A2: 'RAK-A2 (LED 6–10)' };
     $('#ledDots').innerHTML = COMPS.map(c => {
-      const st = S.ledState[c] || '';
-      return `<span class="led-dot ${st}" title="${labels[c] || c}"><i></i>${labels[c] || c}</span>`;
+      const sess = S.activeSessions[c];
+      const qLen = (S.queues[c] || []).length;
+      const flash = S.ledFlash[c] || '';
+      const cls = flash || (sess ? 'search' : '');
+      const dotStyle = !flash && sess
+        ? (isRainbowCol(sess.color)
+          ? 'background:conic-gradient(#ff3b30,#ff9500,#ffcc00,#34c759,#007aff,#af52de,#ff3b30);box-shadow:0 0 8px #a855f7'
+          : `background:${esc(sess.color)};box-shadow:0 0 8px ${esc(sess.color)}`)
+        : '';
+      const qTag = qLen ? ` · ${qLen} antre` : '';
+      return `<span class="led-dot ${cls}" title="${labels[c] || c}"><i style="${dotStyle}"></i>${labels[c] || c}${qTag}</span>`;
     }).join('');
   }
 
@@ -1405,29 +1471,51 @@ dialog.book-modal::backdrop{
   function renderGuideStrip() {
     const strip = $('#guideStrip');
     const dot = $('#mapActiveDot');
-    const active = S.book && (S.sess === 'wait' || S.sess === 'led');
-    dot.hidden = !active;
+    const myActive = getMyActive();
+    const myQueue = getMyQueue();
+    const lampDot = strip.querySelector('.guide-lamp');
+    dot.hidden = !(myActive || myQueue);
 
-    if (active) {
+    if (myActive) {
       strip.hidden = false;
-      strip.className = S.cls === 'err' ? 'guide-strip err' : 'guide-strip';
-      const lampDot = strip.querySelector('.guide-lamp');
+      strip.className = myActive.cls === 'err' ? 'guide-strip err' : 'guide-strip';
       if (lampDot) {
-        const useRgb = S.cls !== 'err' && isRainbowMode();
+        const useRgb = myActive.cls !== 'err' && isRainbowCol(myActive.color);
         lampDot.classList.toggle('rgb', useRgb);
-        lampDot.style.background = (S.cls === 'err' || useRgb) ? '' : S.ledColor;
-        lampDot.style.boxShadow = (S.cls === 'err' || useRgb) ? '' : `0 0 10px ${S.ledColor}`;
+        lampDot.style.background = (myActive.cls === 'err' || useRgb) ? '' : myActive.color;
+        lampDot.style.boxShadow = (myActive.cls === 'err' || useRgb) ? '' : `0 0 10px ${myActive.color}`;
       }
-      $('#guideText').innerHTML = S.cls === 'err' && S.msg
-        ? `${esc(S.msg)} · Lampu <b>RAK-${esc(S.book.comp)}</b> tetap menyala.`
-        : `Lampu <b>RAK-${esc(S.book.comp)}</b> sedang menyala untuk <b>${esc(S.book.title)}</b> — Ikuti denah lalu tempelkan buku di titik pindai.`;
+      $('#guideText').innerHTML = myActive.cls === 'err' && myActive.msg
+        ? `${esc(myActive.msg)} · Lampu <b>RAK-${esc(myActive.comp)}</b> tetap menyala.`
+        : `Lampu <b>RAK-${esc(myActive.comp)}</b> menyala (${colorDotHtml(myActive.color)} <b>${esc(colorName(myActive.color))}</b>) untuk <b>${esc(myActive.title)}</b> — Ikuti denah lalu tempelkan buku di titik pindai.`;
       $('#guideLampPicker').hidden = false;
       $('#btnGuideMap').hidden = S.tab === 'map';
       $('#btnGuideCancel').hidden = false;
-    } else if (S.sess === 'verified' && S.msg) {
+      $('#btnGuideCancel').textContent = 'Padamkan Lampu';
+    } else if (myQueue) {
+      const occ = S.activeSessions[myQueue.comp];
+      const occCol = occ ? occ.color : '#F59E0B';
+      strip.hidden = false;
+      strip.className = 'guide-strip queue';
+      if (lampDot) {
+        const useRgb = isRainbowCol(occCol);
+        lampDot.classList.toggle('rgb', useRgb);
+        lampDot.style.background = useRgb ? '' : occCol;
+        lampDot.style.boxShadow = useRgb ? '' : `0 0 10px ${occCol}`;
+      }
+      $('#guideText').innerHTML =
+        `Antrean #${myQueue.position} untuk <b>${esc(myQueue.title)}</b> di <b>RAK-${esc(myQueue.comp)}</b> · ` +
+        `Saat ini <b>RAK-${esc(myQueue.comp)}</b> sedang menyala warna ${colorDotHtml(occCol)} <b>${esc(colorName(occCol))}</b> ` +
+        `untuk pengunjung lain. Lampu otomatis berubah ke ${colorDotHtml(myQueue.color)} <b>${esc(colorName(myQueue.color))}</b> saat giliran Anda tiba.`;
+      $('#guideLampPicker').hidden = true;
+      $('#btnGuideMap').hidden = S.tab === 'map';
+      $('#btnGuideCancel').hidden = false;
+      $('#btnGuideCancel').textContent = 'Batal Antre';
+    } else if (S.localVerifiedMsg) {
       strip.hidden = false;
       strip.className = 'guide-strip ok';
-      $('#guideText').textContent = S.msg;
+      if (lampDot) { lampDot.classList.remove('rgb'); lampDot.style.background = ''; lampDot.style.boxShadow = ''; }
+      $('#guideText').textContent = S.localVerifiedMsg;
       $('#guideLampPicker').hidden = true;
       $('#btnGuideMap').hidden = true;
       $('#btnGuideCancel').hidden = true;
@@ -1461,22 +1549,37 @@ dialog.book-modal::backdrop{
       return;
     }
 
-    const activeId = (S.book && (S.sess === 'wait' || S.sess === 'led')) ? S.book.id : null;
+    const myActive = getMyActive();
+    const myQueue = getMyQueue();
     tbody.innerHTML = filtered.map(b => {
-      const isLit = b.id === activeId;
+      const isMineLit = !!(myActive && myActive.book_id === b.id);
+      const isMineQueued = !!(myQueue && myQueue.book_id === b.id);
+      const occ = S.activeSessions[b.comp];
+      const occupiedByOther = !!(occ && occ.client_id !== CLIENT_ID);
       const out = !!b.borrowed;
       const pubMeta = [b.author, b.publisher, b.year, b.cat].filter(Boolean).join(' • ');
       const syn = b.synopsis || `Koleksi ${b.cat || 'Umum'} di RAK-${b.comp}.`;
       const locBtnHtml = out
         ? `<button type="button" class="btn sm soft" disabled>Sedang Dipinjam</button>`
-        : isLit
+        : isMineLit
           ? `<button type="button" class="btn sm sec" data-open-map="${b.id}">Lampu Menyala • Lihat Denah</button>`
-          : `<button type="button" class="btn sm pri" data-locate-book="${b.id}">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-              <span>Fokus Rak &amp; Lampu</span>
-            </button>`;
+          : isMineQueued
+            ? `<button type="button" class="btn sm soft" data-open-map="${b.id}">Antrean #${myQueue.position} • RAK-${esc(b.comp)}</button>`
+            : occupiedByOther
+              ? `<button type="button" class="btn sm pri" data-locate-book="${b.id}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                  <span>Antre Lampu (RAK-${esc(b.comp)})</span>
+                </button>`
+              : `<button type="button" class="btn sm pri" data-locate-book="${b.id}">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                  <span>Fokus Rak &amp; Lampu</span>
+                </button>`;
 
-      return `<tr class="${isLit ? 'is-active-row' : ''} ${out ? 'is-borrowed' : ''}">
+      const occHint = (!out && occupiedByOther)
+        ? `<span style="display:block;font-size:11px;color:var(--mut);margin:-6px 0 8px">Menyala: ${colorDotHtml(occ.color)} ${esc(colorName(occ.color))}</span>`
+        : '';
+
+      return `<tr class="${(isMineLit || isMineQueued) ? 'is-active-row' : ''} ${out ? 'is-borrowed' : ''}">
         <td>
           <button type="button" class="cover-btn" data-open-book="${b.id}" title="Klik untuk pratinjau 3D &amp; Halaman 1">
             ${coverMarkup(b, false)}
@@ -1497,6 +1600,7 @@ dialog.book-modal::backdrop{
         <td class="col-rack">
           <span class="rack-code">RAK-${esc(b.comp)}</span>
           <span class="rack-status ${out ? 'out' : ''}">${out ? 'Sedang Dipinjam' : 'Tersedia di Rak'}</span>
+          ${occHint}
           ${locBtnHtml}
         </td>
       </tr>`;
@@ -1554,29 +1658,48 @@ dialog.book-modal::backdrop{
     }
   };
 
-  // Locate & Cancel Actions
-  function locateBook(b, goStraight3d = false) {
+  // Locate & Cancel Actions (Multi-User + FIFO Queue)
+  function moveFinderToComp(comp, labelText) {
+    finder.x = 120; finder.y = 142; finder.vis = 1;
+    setSt(finder, labelText || ('menuju RAK-' + comp));
+    go(finder, [[120, 68], [fx(comp), 68], [fx(comp), 63]], () => setSt(finder, 'RAK-' + comp));
+  }
+
+  async function locateBook(b, goStraight3d = false) {
     if (b.borrowed) {
       toast(`Maaf, buku “${b.title}” sedang dipinjam.`, 'err');
       return;
     }
-    S.book = b;
     S.shelf = b.comp[0];
-    S.sess = 'wait';
-    S.msg = '';
-    S.cls = '';
-    setLedVisual(b.comp, 'search');
-
-    finder.x = 120; finder.y = 142; finder.vis = 1;
-    setSt(finder, 'menuju RAK-' + b.comp);
-    go(finder, [[120, 68], [fx(b.comp), 68], [fx(b.comp), 63]], () => setSt(finder, 'RAK-' + b.comp));
-    say(`Lampu panduan menyala di RAK-${b.comp} untuk ${b.title}`);
+    S.localVerifiedMsg = '';
+    clearTimeout(S.localVerifiedTimer);
 
     if (S.online) {
-      apiPost(`/api/locate/${b.id}?color=${encodeURIComponent(S.ledColor)}`);
+      const res = await apiPost(
+        `/api/locate/${b.id}?color=${encodeURIComponent(S.ledColor)}&client_id=${encodeURIComponent(CLIENT_ID)}`
+      );
+      if (res && res.data) {
+        if (!res.data.ok) {
+          toast(res.data.error || 'Gagal mencari buku', 'err');
+          return;
+        }
+        if (res.data.status === 'queued') {
+          const occCol = colorName(res.data.current_color);
+          toast(
+            `Masuk antrean #${res.data.position} di RAK-${res.data.comp}. Saat ini menyala warna ${occCol} untuk pengunjung lain.`,
+            'info'
+          );
+          say(`Antrean ke-${res.data.position} di RAK-${res.data.comp}, saat ini menyala warna ${occCol}`);
+          moveFinderToComp(b.comp, `antre #${res.data.position} RAK-${b.comp}`);
+        } else {
+          toast(`Lampu RAK-${b.comp} menyala (${colorName(S.ledColor)}) untuk “${b.title}”`, 'ok');
+          say(`Lampu panduan menyala di RAK-${b.comp} untuk ${b.title}`);
+          moveFinderToComp(b.comp, 'menuju RAK-' + b.comp);
+        }
+      }
     } else {
       log(`cari <b>${esc(b.title)}</b> → ${esc(b.comp)}`);
-      setTimeout(() => { if (S.book === b && S.sess === 'wait') { S.sess = 'led'; renderAll(); } }, 280);
+      moveFinderToComp(b.comp, 'menuju RAK-' + b.comp);
     }
 
     S.dirty3d = true;
@@ -1587,11 +1710,10 @@ dialog.book-modal::backdrop{
   }
 
   function cancelSearch() {
-    if (S.online) apiPost('/api/cancel');
+    if (S.online) apiPost(`/api/cancel?client_id=${encodeURIComponent(CLIENT_ID)}`);
     else log('pencarian dibatalkan · lampu padam');
     releaseFinder();
-    S.book = null; S.sess = 'idle'; S.msg = ''; S.cls = '';
-    setLedVisual(null, null);
+    S.localVerifiedMsg = '';
     S.dirty3d = true;
     if (S.mapMode === '3d') build3d();
     renderAll();
@@ -1634,11 +1756,15 @@ dialog.book-modal::backdrop{
     $('#modal-cat').textContent = b.cat || 'Umum';
 
     const locBtn = $('#btn-modal-locate');
+    const occ = S.activeSessions[b.comp];
+    const occupiedByOther = !!(occ && occ.client_id !== CLIENT_ID);
     locBtn.disabled = !!b.borrowed;
     $('#modalLampPicker').hidden = !!b.borrowed;
     $('#modal-locate-label').textContent = b.borrowed
       ? 'Sedang Dipinjam'
-      : `Tunjukkan di Rak 3D (RAK-${b.comp})`;
+      : occupiedByOther
+        ? `Antre Lampu di RAK-${b.comp} (Menyala ${colorName(occ.color)})`
+        : `Tunjukkan di Rak 3D (RAK-${b.comp})`;
 
     if (typeof modal.showModal === 'function' && !modal.open) modal.showModal();
   }
@@ -1684,26 +1810,25 @@ dialog.book-modal::backdrop{
   book3dEl.addEventListener('pointerup', stopBookDrag);
   book3dEl.addEventListener('pointercancel', stopBookDrag);
 
-  // Server WebSocket & State Sync
+  // Server WebSocket & State Sync (Multi-User Independen)
   function applyServerState(data) {
-    if (Array.isArray(data.books) && data.books.length) {
+    const prevActive = getMyActive();
+    const prevQueue = getMyQueue();
+    const prevVerifiedTs = (S.recentVerified[CLIENT_ID] && S.recentVerified[CLIENT_ID].ts) || 0;
+
+    if (Array.isArray(data.books)) {
       BOOKS = data.books.map((b, i) => ({
         ...b,
         th: .11 + (i * 7 % 5) * .02,
         h: .85 + (i * 3 % 4) * .1,
       }));
-      if (S.book) {
-        const updated = BOOKS.find(x => x.id === S.book.id);
-        S.book = updated || null;
-      }
       S.dirty3d = true;
     }
 
-    if (data.led_color) {
-      S.ledColor = data.led_color;
-      syncLampColorUI();
-      S.dirty3d = true;
-    }
+    S.activeSessions = data.active_sessions || {};
+    S.queues = data.queues || {};
+    S.recentVerified = data.recent_verified || {};
+    S.dirty3d = true;
 
     S.unknownUid = data.last_unknown_uid || null;
     S.unknownReader = data.last_unknown_reader || null;
@@ -1716,41 +1841,37 @@ dialog.book-modal::backdrop{
       S.lastLatencyMs = null;
     }
 
-    if (data.sess === 'verified' && S.sess !== 'verified') {
-      const targetComp = S.book ? S.book.comp : null;
-      S.sess = 'verified';
-      S.msg = 'Selamat membaca! Buku berhasil dicatat dan lampu rak sudah padam.';
-      S.cls = 'ok';
-      if (targetComp) setLedVisual(targetComp, 'ok', 2000);
+    const myActive = getMyActive();
+    const myQueue = getMyQueue();
+    const myVer = S.recentVerified[CLIENT_ID] || null;
+
+    // 1) Promosi otomatis dari antrean -> giliran kita menyala!
+    if (prevQueue && myActive && !prevActive) {
+      toast(`Giliran Anda! Lampu RAK-${myActive.comp} menyala (${colorName(myActive.color)}) ✓`, 'ok');
+      say(`Giliran Anda! Lampu RAK-${myActive.comp} menyala.`);
+      moveFinderToComp(myActive.comp, 'giliran Anda · RAK-' + myActive.comp);
+    }
+
+    // 2) Buku milik perangkat INI baru saja terverifikasi RFID!
+    if (myVer && myVer.ts !== prevVerifiedTs) {
+      S.localVerifiedMsg = myVer.msg || `Selamat membaca! “${myVer.title}” berhasil dicatat.`;
+      clearTimeout(S.localVerifiedTimer);
+      S.localVerifiedTimer = setTimeout(() => { S.localVerifiedMsg = ''; renderGuideStrip(); }, 4000);
+      flashLedVisual(myVer.comp, 'ok', 2000);
       toast('Buku terverifikasi ✓ Selamat membaca!', 'ok');
       go(finder, [[finder.x, 64], [150, 64], [150, 96]], () => setSt(finder, 'meja pinjam'));
-      setTimeout(() => { releaseFinder(); S.sess = 'idle'; S.msg = ''; S.book = null; renderAll(); }, 3000);
-    } else if (data.active_book_id !== null && data.active_book_id !== undefined) {
-      const found = BOOKS.find(x => x.id === data.active_book_id);
-      if (found && (!S.book || S.book.id !== found.id || S.sess === 'idle')) {
-        S.book = found;
-        S.shelf = found.comp[0];
-        S.sess = data.sess || 'led';
-        finder.x = 120; finder.y = 142; finder.vis = 1;
-        setSt(finder, 'menuju RAK-' + found.comp);
-        go(finder, [[120, 68], [fx(found.comp), 68], [fx(found.comp), 63]], () => setSt(finder, 'RAK-' + found.comp));
+      setTimeout(() => { releaseFinder(); }, 2800);
+    } else if (myActive) {
+      if (myActive.cls === 'err' && seqChanged && myActive.msg) {
+        flashLedVisual(myActive.comp, 'err', 1100);
+        toast(myActive.msg, 'err');
       }
-      S.msg = data.msg || '';
-      S.cls = data.cls || '';
-      if (found) {
-        if (S.cls === 'err' && seqChanged) {
-          setLedVisual(found.comp, 'err', 1100);
-          toast(S.msg, 'err');
-        } else {
-          setLedVisual(found.comp, 'search');
-        }
-      }
-    } else if (data.sess === 'idle') {
-      if (S.sess !== 'idle' && S.sess !== 'verified') {
-        releaseFinder();
-        S.book = null; S.sess = 'idle'; S.msg = ''; S.cls = '';
-        setLedVisual(null, null);
-      } else if (seqChanged && data.last_log) {
+      if (!finder.vis) moveFinderToComp(myActive.comp, 'menuju RAK-' + myActive.comp);
+    } else if (myQueue) {
+      if (!finder.vis) moveFinderToComp(myQueue.comp, `antre #${myQueue.position} RAK-${myQueue.comp}`);
+    } else {
+      if (prevActive || prevQueue) releaseFinder();
+      if (seqChanged && data.last_log) {
         if (data.last_log.includes('lokasi berpindah')) toast('Buku dikembalikan & lokasi otomatis pindah sesuai sensor rak ✓', 'ok');
         else if (data.last_log.includes('dikembalikan')) toast('Buku berhasil dikembalikan ke rak ✓', 'ok');
         else if (data.last_log.includes('dipinjam langsung')) toast('Buku tercatat sedang dipinjam. Selamat membaca!', 'info');
@@ -1758,6 +1879,7 @@ dialog.book-modal::backdrop{
       }
     }
 
+    renderLedDots();
     if (S.tab === 'map' && S.mapMode === '3d' && S.dirty3d) build3d();
     renderAll();
   }
@@ -1868,13 +1990,15 @@ dialog.book-modal::backdrop{
     RR(100, H - 5.5, 40, 5.5, 2, '#366758');
     TX('PINTU MASUK', 120, H - 8, isDark ? '#9DD1BE' : '#366758', 4.7, 700);
 
-    const tgComp = S.book && (S.sess === 'wait' || S.sess === 'led') ? S.book.comp : null;
     const s = SH[0];
-    if (tgComp) {
-      const p = .5 + .5 * Math.sin(t / 280);
-      const halfX = tgComp === 'A1' ? s.x - 4 : s.x + s.w / 2;
-      RR(halfX, SY - 5, s.w / 2 + 4, SHH + 10, 7, activeLampGlow(t, (.22 + .24 * p).toFixed(2)));
-    }
+    const p = .5 + .5 * Math.sin(t / 280);
+    // Glow independen untuk A1 dan A2 (keduanya bisa menyala bersamaan dengan warna berbeda!)
+    ['A1', 'A2'].forEach(comp => {
+      const sess = S.activeSessions[comp];
+      if (!sess) return;
+      const halfX = comp === 'A1' ? s.x - 4 : s.x + s.w / 2;
+      RR(halfX, SY - 5, s.w / 2 + 4, SHH + 10, 7, lampGlow(sess.color, t, (.22 + .24 * p).toFixed(2)));
+    });
 
     RR(s.x + 1, SY + 2, s.w, SHH, 5, 'rgba(0,0,0,.10)');
     RR(s.x, SY, s.w, SHH, 5, isDark ? '#6D544A' : '#8B716A');
@@ -1883,8 +2007,8 @@ dialog.book-modal::backdrop{
       const comp = 'A' + n;
       const cx0 = s.x + (n - 1) * (s.w / 2);
       const cw = s.w / 2;
-      const isHit = tgComp === comp;
-      RR(cx0 + 4, SY + 5, cw - 8, SHH - 15, 2.5, isHit ? activeLampGlow(t, '.44') : 'rgba(0,0,0,.08)');
+      const sess = S.activeSessions[comp];
+      RR(cx0 + 4, SY + 5, cw - 8, SHH - 15, 2.5, sess ? lampGlow(sess.color, t, '.44') : 'rgba(0,0,0,.08)');
       const inComp = BOOKS.filter(b => b.comp === comp && !b.borrowed);
       const maxW = cw - 12;
       const bw = inComp.length ? Math.min(5.2, (maxW - (inComp.length - 1) * 1.1) / inComp.length) : 4;
@@ -1896,7 +2020,11 @@ dialog.book-modal::backdrop{
       TX(`RAK ${comp} (${inComp.length} buku)`, cx0 + cw / 2, SY + SHH - 3.5, isDark ? '#E5E2DD' : '#1C1C19', 5.8, 700);
     });
     RR(s.x + s.w / 2 - 1, SY + 2, 2, SHH - 4, 1, isDark ? '#6D544A' : '#8B716A');
-    TX('RAK UTAMA A (A1 & A2)', s.x + s.w / 2, SY - 6, tgComp ? activeLampStroke(t) : (isDark ? '#DEC0B8' : '#57423C'), 7.6, 700);
+    const myActive = getMyActive();
+    const myQueue = getMyQueue();
+    const myRouteComp = myActive ? myActive.comp : (myQueue ? myQueue.comp : null);
+    const titleCol = myActive ? lampStroke(myActive.color, t) : (isDark ? '#DEC0B8' : '#57423C');
+    TX('RAK UTAMA A (A1 & A2)', s.x + s.w / 2, SY - 6, titleCol, 7.6, 700);
 
     const f1 = isDark ? '#2A2A27' : '#EBE8E3';
     const f2 = isDark ? '#252522' : '#F0EDE9';
@@ -1910,10 +2038,10 @@ dialog.book-modal::backdrop{
     RR(138, 91, 24, 9, 3, isDark ? '#1E5243' : '#B9EEDA');
     TX('PINDAI', 150, 97.5, isDark ? '#9DD1BE' : '#1C4F41', 4.8, 700);
 
-    if (tgComp) {
-      const f = fx(tgComp);
+    if (myRouteComp) {
+      const f = fx(myRouteComp);
       g.save();
-      g.strokeStyle = activeLampStroke(t);
+      g.strokeStyle = myActive ? lampStroke(myActive.color, t) : '#005C7A';
       g.lineWidth = 2.2;
       g.lineCap = 'round';
       g.setLineDash([1.5, 4.5]);
@@ -1938,7 +2066,7 @@ dialog.book-modal::backdrop{
 
   // Lazy-initialized & leak-free 3D Three.js Shelf Focus
   let RN = null, scene = null, cam = null, ray = null;
-  let mesh = [], ptr = null, activeLedMat3d = null, activeBookMats3d = [];
+  let mesh = [], ptr = null, rainbowLedMats3d = [], rainbowBookMats3d = [];
   let az = 0, el = Math.PI / 2, locked = true, glFail = false;
   const texCache = new Map();
   let disposableGeo = [], disposableMat = [];
@@ -2003,7 +2131,7 @@ dialog.book-modal::backdrop{
     disposableMat.forEach(mat => mat.dispose());
     disposableGeo = []; disposableMat = [];
     if (scene) while (scene.children.length) scene.remove(scene.children[0]);
-    mesh = []; ptr = null; activeLedMat3d = null; activeBookMats3d = [];
+    mesh = []; ptr = null; rainbowLedMats3d = []; rainbowBookMats3d = [];
   }
 
   function build3d() {
@@ -2039,16 +2167,17 @@ dialog.book-modal::backdrop{
     box(t, H3, D, 0, H3 / 2, 0);
     box(W3, H3, .04, 0, H3 / 2, -D / 2);
 
-    const tg = S.book && S.book.comp[0] === S.shelf ? S.book : null;
-    const on = S.sess === 'led' || S.sess === 'wait';
+    const myActive = getMyActive();
 
     [1, 2].forEach(n => {
-      const code = S.shelf + n, cx = n === 1 ? -1.05 : 1.05, mine = tg && tg.comp === code;
-      const ledHexInt = isRainbowMode() ? 0xa855f7 : parseInt((S.ledColor || '#F59E0B').replace('#', ''), 16);
-      const ledMat = new THREE.MeshBasicMaterial({
-        color: mine && on ? ledHexInt : mine && S.sess === 'verified' ? 0x366758 : 0xc9b8aa,
-      });
-      if (mine && on) activeLedMat3d = ledMat;
+      const code = S.shelf + n, cx = n === 1 ? -1.05 : 1.05;
+      const compSess = S.activeSessions[code] || null;
+      const compRgb = compSess ? isRainbowCol(compSess.color) : false;
+      const ledHexInt = compSess
+        ? (compRgb ? 0xa855f7 : parseInt(String(compSess.color || '#F59E0B').replace('#', ''), 16))
+        : 0xc9b8aa;
+      const ledMat = new THREE.MeshBasicMaterial({ color: ledHexInt });
+      if (compRgb) rainbowLedMats3d.push(ledMat);
       disposableMat.push(ledMat);
       box(1.9, .04, .04, cx, H3 - t / 2 - .02, D / 2 - .04, ledMat);
 
@@ -2059,11 +2188,12 @@ dialog.book-modal::backdrop{
       let x = cx - availW / 2;
       shelfBooks.forEach(b => {
         const bw = b.th * scaleW;
-        const hit = tg && tg.id === b.id;
-        const em = hit && on ? ledHexInt : 0;
+        const hit = !!(compSess && compSess.book_id === b.id);
+        const isMyBook = !!(myActive && myActive.book_id === b.id);
+        const em = hit ? ledHexInt : 0;
         const m = new THREE.MeshStandardMaterial({ color: b.color || '#973311', roughness: .88, emissive: em, emissiveIntensity: .38 });
         const f = new THREE.MeshStandardMaterial({ map: getBookTex(b), roughness: .88, emissive: em, emissiveIntensity: .25 });
-        if (hit && on) activeBookMats3d.push(m, f);
+        if (hit && compRgb) rainbowBookMats3d.push(m, f);
         const geo = new THREE.BoxGeometry(bw, b.h, .42);
         disposableGeo.push(geo); disposableMat.push(m, f);
         const o = new THREE.Mesh(geo, [m, m, m, m, f, m]);
@@ -2072,7 +2202,7 @@ dialog.book-modal::backdrop{
         scene.add(o); mesh.push(o);
         x += bw + 0.02 * scaleW;
 
-        if (hit && on) {
+        if (isMyBook) {
           const pGeo = new THREE.ConeGeometry(.1, .22, 4);
           const pMat = new THREE.MeshStandardMaterial({ color: 0x366758, roughness: .75 });
           disposableGeo.push(pGeo); disposableMat.push(pMat);
@@ -2378,17 +2508,19 @@ dialog.book-modal::backdrop{
     toast(res && res.data.ok ? 'Perintah Uji Buzzer dikirim ke ESP32' : 'Gagal kirim Uji Buzzer', res && res.data.ok ? 'info' : 'err');
   };
   $('#btnTestClear').onclick = async () => {
+    await apiPost('/api/cancel?all_sessions=1');
     await apiPost('/api/hardware/test/clear');
-    setLedVisual(null, null);
-    toast('Lampu LED dipadamkan', 'info');
+    S.ledFlash = {};
+    renderLedDots();
+    toast('Semua lampu LED & antrean dipadamkan', 'info');
   };
   $('#ok').onclick = () => {
-    if (!S.book || S.sess === 'idle' || S.sess === 'verified') { toast('Pilih buku dan nyalakan lampu rak dulu', 'info'); return; }
-    apiPost('/api/simulate-take/1');
+    if (!Object.keys(S.activeSessions).length) { toast('Pilih buku dan nyalakan lampu rak dulu', 'info'); return; }
+    apiPost(`/api/simulate-take/1?client_id=${encodeURIComponent(CLIENT_ID)}`);
   };
   $('#bad').onclick = () => {
-    if (!S.book || S.sess === 'idle' || S.sess === 'verified') { toast('Pilih buku dan nyalakan lampu rak dulu', 'info'); return; }
-    apiPost('/api/simulate-take/0');
+    if (!Object.keys(S.activeSessions).length) { toast('Pilih buku dan nyalakan lampu rak dulu', 'info'); return; }
+    apiPost(`/api/simulate-take/0?client_id=${encodeURIComponent(CLIENT_ID)}`);
   };
   setInterval(() => { if (drawerOpen && drawerTab === 'iot') fetchHardwareStatus(); }, 4000);
 
@@ -2406,10 +2538,10 @@ dialog.book-modal::backdrop{
       }
     } else if (RN && scene && cam) {
       if (ptr) ptr.position.y = ptr.userData.y + Math.sin(t / 220) * .055;
-      if (isRainbowMode() && (activeLedMat3d || activeBookMats3d.length)) {
+      if (rainbowLedMats3d.length || rainbowBookMats3d.length) {
         const hue = ((t / 4000) % 1);
-        if (activeLedMat3d) activeLedMat3d.color.setHSL(hue, 0.9, 0.56);
-        activeBookMats3d.forEach(mat => mat.emissive.setHSL(hue, 0.9, 0.52));
+        rainbowLedMats3d.forEach(mat => mat.color.setHSL(hue, 0.9, 0.56));
+        rainbowBookMats3d.forEach(mat => mat.emissive.setHSL(hue, 0.9, 0.52));
       }
       const r = 4.6;
       cam.position.set(r * Math.sin(az) * Math.cos(el), .7 + r * Math.sin(el), r * Math.cos(az) * Math.cos(el));

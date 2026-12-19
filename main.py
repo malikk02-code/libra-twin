@@ -2,6 +2,7 @@ import asyncio
 import logging
 import os
 import sqlite3
+import time
 from contextlib import asynccontextmanager
 from typing import Any, Dict, List, Optional
 
@@ -204,7 +205,7 @@ class _LegacyRpiAdapter:
         self._hw.led.show_unknown_tag(reader, restore_comp=restore_comp)
         self._hw.buzzer.beep_unknown()
 
-    def on_clear(self) -> None:
+    def on_clear(self, comp: Optional[str] = None) -> None:
         self._hw.led.clear()
         self._hw.buzzer.off()
 
@@ -309,18 +310,18 @@ def init_db() -> None:
 
 init_db()
 
+SESSION_TTL_SEC = 180  # Auto-expire pencarian setelah 3 menit agar antrean tidak macet
+
+# Multi-user state per kompartemen (mis. "A1", "A2")
+active_sessions: Dict[str, Dict[str, Any]] = {}
+wait_queues: Dict[str, List[Dict[str, Any]]] = {}
+recent_verified: Dict[str, Dict[str, Any]] = {}
+
 state = {
-    "active_book_id": None,
-    "sess": "idle",
-    "msg": "",
-    "cls": "",
     "event_seq": 0,
     "last_log": None,
     "last_unknown_uid": None,
     "last_unknown_reader": None,
-    "led_color": "#F59E0B",
-    "led_rgb": [245, 158, 11],
-    "led_effect": "solid",
 }
 
 
@@ -342,6 +343,105 @@ def parse_led_choice(raw: Optional[str]) -> tuple[str, Optional[list[int]], str]
         except ValueError:
             pass
     return default_hex, default_rgb, "solid"
+
+
+def _prune_verified() -> None:
+    now = time.time()
+    stale = [cid for cid, info in recent_verified.items() if now - info.get("ts", 0) > 6.5]
+    for cid in stale:
+        recent_verified.pop(cid, None)
+
+
+def _remove_client_from_queues(client_id: str) -> bool:
+    removed = False
+    for comp in list(wait_queues.keys()):
+        before = len(wait_queues[comp])
+        wait_queues[comp] = [q for q in wait_queues[comp] if q["client_id"] != client_id]
+        if len(wait_queues[comp]) != before:
+            removed = True
+        if not wait_queues[comp]:
+            wait_queues.pop(comp, None)
+    return removed
+
+
+def _promote_next_in_queue(comp: str) -> Optional[Dict[str, Any]]:
+    """Aktifkan antrean berikutnya di kompartemen `comp` (lewati buku yang sudah dipinjam/dihapus)."""
+    q = wait_queues.get(comp)
+    if not q:
+        return None
+    conn = get_db()
+    promoted = None
+    while q:
+        candidate = q.pop(0)
+        book = conn.execute("SELECT * FROM books WHERE id = ?", (candidate["book_id"],)).fetchone()
+        if book and book["borrowed"] == 0 and book["comp"] == comp:
+            now = time.time()
+            sess = {
+                "comp": comp,
+                "client_id": candidate["client_id"],
+                "book_id": book["id"],
+                "title": book["title"],
+                "uid": book["uid"] or "",
+                "color": candidate["color"],
+                "rgb": candidate["rgb"],
+                "effect": candidate["effect"],
+                "started_at": now,
+                "expires_at": now + SESSION_TTL_SEC,
+                "msg": "",
+                "cls": "",
+            }
+            active_sessions[comp] = sess
+            promoted = sess
+            break
+    conn.close()
+    if not q:
+        wait_queues.pop(comp, None)
+
+    if promoted is not None:
+        state["event_seq"] += 1
+        state["last_log"] = f"giliran antrean: <b>{promoted['title']}</b> → {comp} (LED {promoted['color']})"
+        if hw is not None:
+            hw.on_search(
+                comp,
+                uid=promoted["uid"],
+                title=promoted["title"],
+                rgb=promoted["rgb"],
+                effect=promoted["effect"],
+            )
+    return promoted
+
+
+def _expire_stale_sessions() -> bool:
+    now = time.time()
+    changed = False
+    for comp in list(active_sessions.keys()):
+        sess = active_sessions[comp]
+        if now >= sess.get("expires_at", 0):
+            active_sessions.pop(comp, None)
+            changed = True
+            promoted = _promote_next_in_queue(comp)
+            if not promoted:
+                state["event_seq"] += 1
+                state["last_log"] = f"sesi pencarian {comp} otomatis berakhir · lampu padam"
+                if hw is not None:
+                    hw.on_clear(comp=comp)
+    return changed
+
+
+async def _promote_after_verify_delay(comp: str, delay_sec: float = 2.0) -> None:
+    await asyncio.sleep(delay_sec)
+    if comp in active_sessions:
+        return
+    promoted = _promote_next_in_queue(comp)
+    if promoted:
+        await broadcast()
+
+
+async def _expiry_watchdog() -> None:
+    while True:
+        await asyncio.sleep(10)
+        if _expire_stale_sessions():
+            await broadcast()
 
 
 class BookPayload(BaseModel):
@@ -374,27 +474,21 @@ def _on_hardware_rfid_tap(uid: str, reader: str) -> None:
 
 
 def _on_esp32_node_online(node_id: str) -> None:
-    """Saat ESP32 baru konek/reboot, sinkronkan LED jika ada pencarian aktif."""
+    """Saat ESP8266/ESP32 baru konek/reboot, sinkronkan semua kompartemen yang sedang aktif."""
     if hw is None:
         return
-    active_id = state.get("active_book_id")
-    if active_id is None:
-        return
-    try:
-        conn = get_db()
-        book = conn.execute("SELECT comp, uid, title FROM books WHERE id = ?", (active_id,)).fetchone()
-        conn.close()
-        if book:
-            logger.info("[SYNC] Kirim ulang status pencarian %s ke node baru online (%s)", book["comp"], node_id)
+    for comp, sess in list(active_sessions.items()):
+        try:
+            logger.info("[SYNC] Kirim ulang pencarian aktif %s ke node (%s)", comp, node_id)
             hw.on_search(
-                book["comp"],
-                uid=book["uid"] or "",
-                title=book["title"] or "",
-                rgb=state.get("led_rgb"),
-                effect=state.get("led_effect", "solid"),
+                comp,
+                uid=sess.get("uid", ""),
+                title=sess.get("title", ""),
+                rgb=sess.get("rgb"),
+                effect=sess.get("effect", "solid"),
             )
-    except Exception as exc:
-        logger.warning("[SYNC] Gagal sinkron ulang ke %s: %s", node_id, exc)
+        except Exception as exc:
+            logger.warning("[SYNC] Gagal sinkron ulang %s ke %s: %s", comp, node_id, exc)
 
 
 @asynccontextmanager
@@ -412,24 +506,66 @@ async def lifespan(_app: FastAPI):
         )
 
     hw.start()
-    logger.info("LIBRA-TWIN v3 siap (mode=%s) | Status: %s", hw_mode, hw.status())
+    watchdog_task = asyncio.create_task(_expiry_watchdog())
+    logger.info("LIBRA-TWIN v3 Multi-User siap (mode=%s) | Status: %s", hw_mode, hw.status())
     try:
         yield
     finally:
+        watchdog_task.cancel()
         if hw is not None:
             hw.close()
             hw = None
         _event_loop = None
 
 
-app = FastAPI(title="LIBRA-TWIN v3 Server (Raspberry Pi + MQTT + ESP32)", lifespan=lifespan)
+app = FastAPI(title="LIBRA-TWIN v3 Server (Multi-User + Queue + MQTT)", lifespan=lifespan)
 
 
 def build_payload() -> dict:
+    _prune_verified()
     conn = get_db()
     books = [dict(r) for r in conn.execute("SELECT * FROM books ORDER BY id").fetchall()]
     conn.close()
-    return {**state, "books": books}
+
+    # Format ringkas active_sessions & queues untuk broadcast multi-user
+    sessions_out = {
+        comp: {
+            "comp": s["comp"],
+            "client_id": s["client_id"],
+            "book_id": s["book_id"],
+            "title": s["title"],
+            "color": s["color"],
+            "effect": s["effect"],
+            "msg": s.get("msg", ""),
+            "cls": s.get("cls", ""),
+        }
+        for comp, s in active_sessions.items()
+    }
+    queues_out = {
+        comp: [
+            {
+                "position": idx + 1,
+                "comp": item["comp"],
+                "client_id": item["client_id"],
+                "book_id": item["book_id"],
+                "title": item["title"],
+                "color": item["color"],
+                "effect": item["effect"],
+            }
+            for idx, item in enumerate(items)
+        ]
+        for comp, items in wait_queues.items()
+        if items
+    }
+    first_sess = next(iter(active_sessions.values()), None)
+    return {
+        **state,
+        "active_book_id": first_sess["book_id"] if first_sess else None,
+        "active_sessions": sessions_out,
+        "queues": queues_out,
+        "recent_verified": dict(recent_verified),
+        "books": books,
+    }
 
 
 async def broadcast() -> None:
@@ -462,6 +598,7 @@ async def process_rfid_event(
     reader: str = "RAK A1",
     status: Optional[str] = None,
 ) -> dict:
+    _expire_stale_sessions()
     uid_clean = uid.strip().upper()
     reader_clean = reader.strip().upper()
     scanned_comp = reader_to_comp(reader_clean)
@@ -469,12 +606,6 @@ async def process_rfid_event(
 
     conn = get_db()
     scanned = conn.execute("SELECT * FROM books WHERE UPPER(uid) = ?", (uid_clean,)).fetchone()
-    active_id = state["active_book_id"]
-    active_book = (
-        conn.execute("SELECT * FROM books WHERE id = ?", (active_id,)).fetchone()
-        if active_id is not None
-        else None
-    )
 
     if not scanned:
         conn.close()
@@ -482,12 +613,13 @@ async def process_rfid_event(
         state["last_unknown_uid"] = uid_clean
         state["last_unknown_reader"] = reader_clean
         state["last_log"] = f"[{reader_clean}] tag RFID tak dikenal ({uid_clean})"
+        restore_sess = active_sessions.get(scanned_comp) if scanned_comp else None
         if hw is not None:
             hw.on_unknown_tag(
                 reader_clean,
-                restore_comp=active_book["comp"] if active_book else None,
-                rgb=state.get("led_rgb"),
-                effect=state.get("led_effect", "solid"),
+                restore_comp=restore_sess["comp"] if restore_sess else None,
+                rgb=restore_sess.get("rgb") if restore_sess else None,
+                effect=restore_sess.get("effect", "solid") if restore_sess else "solid",
             )
         await broadcast()
         return {"ok": False, "reason": "unknown_uid", "uid": uid_clean}
@@ -498,55 +630,65 @@ async def process_rfid_event(
         conn.execute("UPDATE books SET borrowed = 0, comp = ? WHERE id = ?", (new_comp, scanned["id"]))
         conn.commit()
         conn.close()
-        if state["active_book_id"] is None and state["sess"] == "verified":
-            state["sess"] = "idle"
-            state["msg"] = ""
-            state["cls"] = ""
         state["event_seq"] += 1
         if new_comp != old_comp:
             state["last_log"] = f"[{reader_clean}] <b>{scanned['title']}</b> dikembalikan · lokasi berpindah {old_comp} → <b>{new_comp}</b>"
         else:
             state["last_log"] = f"[{reader_clean}] <b>{scanned['title']}</b> dikembalikan · tersedia di rak {new_comp}"
-        if hw is not None and state["active_book_id"] is None:
+        if hw is not None and new_comp not in active_sessions:
             hw.on_returned(new_comp)
         await broadcast()
         return {"ok": True, "action": "returned", "comp": new_comp, "moved_from": old_comp if new_comp != old_comp else None}
 
-    # --- Kasus 1: Sedang ada pencarian aktif ---
-    if active_book is not None:
-        if scanned["id"] == active_book["id"]:
-            conn.execute("UPDATE books SET borrowed = 1 WHERE id = ?", (scanned["id"],))
-            conn.commit()
-            conn.close()
-            state["sess"] = "verified"
-            state["msg"] = "Buku terambil ✓ Terverifikasi RFID, lampu padam"
-            state["cls"] = "ok"
-            state["active_book_id"] = None
-            state["event_seq"] += 1
-            state["last_log"] = f"[{reader_clean}] <b>{scanned['title']}</b> terverifikasi RFID ✓"
-            if hw is not None:
-                hw.on_verified(scanned["comp"])
-            await broadcast()
-            return {"ok": True, "action": "verified"}
+    # --- Kasus 1: Cocok dengan salah satu sesi pencarian aktif (multi-rak) ---
+    matched_comp = None
+    matched_sess = None
+    for comp, sess in active_sessions.items():
+        if sess["book_id"] == scanned["id"]:
+            matched_comp = comp
+            matched_sess = sess
+            break
 
+    if matched_sess is not None and matched_comp is not None:
+        conn.execute("UPDATE books SET borrowed = 1 WHERE id = ?", (scanned["id"],))
+        conn.commit()
         conn.close()
-        state["msg"] = f"Ini bukan buku yang dicari. Terpindai: “{scanned['title']}”"
-        state["cls"] = "err"
+        active_sessions.pop(matched_comp, None)
+        recent_verified[matched_sess["client_id"]] = {
+            "book_id": scanned["id"],
+            "title": scanned["title"],
+            "comp": matched_comp,
+            "msg": f"Selamat membaca! “{scanned['title']}” berhasil dicatat dan lampu padam.",
+            "ts": time.time(),
+        }
         state["event_seq"] += 1
-        state["last_log"] = f"[{reader_clean}] buku salah terpindai (<b>{scanned['title']}</b>) · lampu tetap menyala"
+        state["last_log"] = f"[{reader_clean}] <b>{scanned['title']}</b> terverifikasi RFID ✓ ({matched_comp})"
         if hw is not None:
-            hw.on_wrong_book(active_book["comp"], rgb=state.get("led_rgb"), effect=state.get("led_effect", "solid"))
+            hw.on_verified(matched_comp)
+        if wait_queues.get(matched_comp):
+            asyncio.create_task(_promote_after_verify_delay(matched_comp, 2.0))
         await broadcast()
-        return {"ok": False, "action": "wrong_book", "scanned_title": scanned["title"]}
+        return {"ok": True, "action": "verified", "comp": matched_comp}
 
-    # --- Kasus 2: Idle -> Mode Tap Toggle + Dynamic Relocation ---
-    if state["sess"] == "verified":
-        state["sess"] = "idle"
-        state["msg"] = ""
-        state["cls"] = ""
+    # --- Kasus 2: Buku salah di-tap pada kompartemen yang sedang ada pencarian aktif ---
+    target_sess = active_sessions.get(scanned_comp) if scanned_comp else None
+    if target_sess is not None:
+        conn.close()
+        target_sess["msg"] = f"Ini bukan buku yang dicari. Terpindai: “{scanned['title']}”"
+        target_sess["cls"] = "err"
+        state["event_seq"] += 1
+        state["last_log"] = f"[{reader_clean}] buku salah terpindai (<b>{scanned['title']}</b>) · lampu {target_sess['comp']} tetap menyala"
+        if hw is not None:
+            hw.on_wrong_book(
+                target_sess["comp"],
+                rgb=target_sess.get("rgb"),
+                effect=target_sess.get("effect", "solid"),
+            )
+        await broadcast()
+        return {"ok": False, "action": "wrong_book", "scanned_title": scanned["title"], "comp": target_sess["comp"]}
 
+    # --- Kasus 3: Idle di kompartemen tersebut -> Toggle Pinjam / Kembali + Dynamic Relocation ---
     if scanned["borrowed"] == 1:
-        # Buku dikembalikan -> lokasi otomatis mengikuti rak tempat buku di-scan!
         old_comp = scanned["comp"]
         new_comp = scanned_comp or old_comp
         conn.execute("UPDATE books SET borrowed = 0, comp = ? WHERE id = ?", (new_comp, scanned["id"]))
@@ -557,7 +699,7 @@ async def process_rfid_event(
             state["last_log"] = f"[{reader_clean}] <b>{scanned['title']}</b> dikembalikan · lokasi berpindah {old_comp} → <b>{new_comp}</b>"
         else:
             state["last_log"] = f"[{reader_clean}] <b>{scanned['title']}</b> dikembalikan · tersedia di rak {new_comp}"
-        if hw is not None:
+        if hw is not None and new_comp not in active_sessions:
             hw.on_returned(new_comp)
         await broadcast()
         return {"ok": True, "action": "returned", "comp": new_comp, "moved_from": old_comp if new_comp != old_comp else None}
@@ -700,13 +842,15 @@ async def api_delete_book(book_id: int):
     conn.commit()
     conn.close()
 
-    if state["active_book_id"] == book_id:
-        state["active_book_id"] = None
-        state["sess"] = "idle"
-        state["msg"] = ""
-        state["cls"] = ""
-        if hw is not None:
-            hw.on_clear()
+    for comp in list(active_sessions.keys()):
+        if active_sessions[comp]["book_id"] == book_id:
+            active_sessions.pop(comp, None)
+            if not _promote_next_in_queue(comp) and hw is not None:
+                hw.on_clear(comp=comp)
+    for comp in list(wait_queues.keys()):
+        wait_queues[comp] = [q for q in wait_queues[comp] if q["book_id"] != book_id]
+        if not wait_queues[comp]:
+            wait_queues.pop(comp, None)
 
     state["event_seq"] += 1
     state["last_log"] = f"petugas menghapus buku <b>{existing['title']}</b>"
@@ -733,80 +877,170 @@ def api_hardware_test(action: str, node: Optional[str] = None):
 
 
 @app.post("/api/locate/{book_id}")
-async def api_locate(book_id: int, color: Optional[str] = None):
+async def api_locate(
+    book_id: int,
+    color: Optional[str] = None,
+    client_id: str = "default",
+):
+    _expire_stale_sessions()
+    cid = (client_id or "default").strip()[:64]
     conn = get_db()
     book = conn.execute("SELECT * FROM books WHERE id = ?", (book_id,)).fetchone()
     conn.close()
     if not book:
-        return {"ok": False}
+        return {"ok": False, "error": "Buku tidak ditemukan."}
     if book["borrowed"] == 1:
-        state["active_book_id"] = None
-        state["sess"] = "idle"
-        state["msg"] = f"Buku “{book['title']}” sedang tidak ada di rak (dipinjam)."
-        state["cls"] = "err"
-        state["event_seq"] += 1
-        state["last_log"] = f"gagal cari <b>{book['title']}</b> · tidak ada di rak"
-        if hw is not None:
-            hw.on_clear()
-        await broadcast()
-        return {"ok": False, "reason": "borrowed"}
+        return {"ok": False, "reason": "borrowed", "error": f"Buku “{book['title']}” sedang dipinjam."}
 
-    col_label, rgb_col, effect = parse_led_choice(color or state.get("led_color"))
-    state["led_color"] = col_label
-    state["led_rgb"] = rgb_col
-    state["led_effect"] = effect
-    state["active_book_id"] = book_id
-    state["sess"] = "led"
-    state["msg"] = ""
-    state["cls"] = ""
+    comp = book["comp"]
+    col_label, rgb_col, effect = parse_led_choice(color)
+
+    # Hapus antrean lama milik client ini (1 perangkat = 1 pencarian aktif/antrean)
+    _remove_client_from_queues(cid)
+    recent_verified.pop(cid, None)
+
+    # Jika client ini sedang memegang kompartemen LAIN, lepaskan kompartemen lama itu dulu
+    for old_comp in list(active_sessions.keys()):
+        if old_comp != comp and active_sessions[old_comp]["client_id"] == cid:
+            active_sessions.pop(old_comp, None)
+            if not _promote_next_in_queue(old_comp) and hw is not None:
+                hw.on_clear(comp=old_comp)
+
+    current = active_sessions.get(comp)
+
+    # Kasus A: Kompartemen sedang dipakai PENGUNJUNG LAIN -> masuk antrean FIFO!
+    if current is not None and current["client_id"] != cid:
+        q = wait_queues.setdefault(comp, [])
+        q.append({
+            "comp": comp,
+            "client_id": cid,
+            "book_id": book_id,
+            "title": book["title"],
+            "uid": book["uid"] or "",
+            "color": col_label,
+            "rgb": rgb_col,
+            "effect": effect,
+            "queued_at": time.time(),
+        })
+        pos = len(q)
+        state["event_seq"] += 1
+        state["last_log"] = f"antrean #{pos} di {comp}: <b>{book['title']}</b> (menunggu lampu {current['color']})"
+        await broadcast()
+        return {
+            "ok": True,
+            "status": "queued",
+            "position": pos,
+            "comp": comp,
+            "current_color": current["color"],
+            "current_effect": current["effect"],
+            "current_title": current["title"],
+            "my_color": col_label,
+        }
+
+    # Kasus B: Kompartemen bebas atau milik client ini sendiri -> langsung nyalakan!
+    now = time.time()
+    active_sessions[comp] = {
+        "comp": comp,
+        "client_id": cid,
+        "book_id": book_id,
+        "title": book["title"],
+        "uid": book["uid"] or "",
+        "color": col_label,
+        "rgb": rgb_col,
+        "effect": effect,
+        "started_at": now,
+        "expires_at": now + SESSION_TTL_SEC,
+        "msg": "",
+        "cls": "",
+    }
     state["event_seq"] += 1
-    state["last_log"] = f"cari <b>{book['title']}</b> → {book['comp']} (LED {col_label})"
+    state["last_log"] = f"cari <b>{book['title']}</b> → {comp} (LED {col_label})"
     if hw is not None:
-        hw.on_search(book["comp"], uid=book["uid"] or "", title=book["title"] or "", rgb=rgb_col, effect=effect)
+        hw.on_search(comp, uid=book["uid"] or "", title=book["title"] or "", rgb=rgb_col, effect=effect)
     await broadcast()
-    return {"ok": True, "color": col_label, "rgb": rgb_col, "effect": effect}
+    return {"ok": True, "status": "active", "comp": comp, "color": col_label, "rgb": rgb_col, "effect": effect}
 
 
 @app.post("/api/cancel")
-async def api_cancel():
-    state["active_book_id"] = None
-    state["sess"] = "idle"
-    state["msg"] = ""
-    state["cls"] = ""
-    state["event_seq"] += 1
-    state["last_log"] = "pencarian dibatalkan · lampu padam"
-    if hw is not None:
-        hw.on_clear()
-    await broadcast()
-    return {"ok": True}
+async def api_cancel(client_id: Optional[str] = None, all_sessions: int = 0):
+    _expire_stale_sessions()
+    if all_sessions == 1 or not client_id:
+        active_sessions.clear()
+        wait_queues.clear()
+        recent_verified.clear()
+        state["event_seq"] += 1
+        state["last_log"] = "semua pencarian dibatalkan · lampu padam"
+        if hw is not None:
+            hw.on_clear()
+        await broadcast()
+        return {"ok": True}
+
+    cid = client_id.strip()[:64]
+    recent_verified.pop(cid, None)
+    was_queued = _remove_client_from_queues(cid)
+    released_comp = None
+    for comp in list(active_sessions.keys()):
+        if active_sessions[comp]["client_id"] == cid:
+            active_sessions.pop(comp, None)
+            released_comp = comp
+            promoted = _promote_next_in_queue(comp)
+            if not promoted and hw is not None:
+                hw.on_clear(comp=comp)
+
+    if released_comp or was_queued:
+        state["event_seq"] += 1
+        if released_comp:
+            state["last_log"] = f"pencarian {released_comp} dibatalkan"
+        else:
+            state["last_log"] = "antrean pencarian dibatalkan"
+        await broadcast()
+    return {"ok": True, "released_comp": released_comp, "was_queued": was_queued}
 
 
 @app.post("/api/simulate-take/{is_correct}")
-async def api_simulate_take(is_correct: int):
-    bid = state["active_book_id"]
-    if bid is None:
+async def api_simulate_take(is_correct: int, client_id: Optional[str] = None):
+    _expire_stale_sessions()
+    sess = None
+    comp = None
+    if client_id:
+        for c, s in active_sessions.items():
+            if s["client_id"] == client_id:
+                comp, sess = c, s
+                break
+    if sess is None and active_sessions:
+        comp, sess = next(iter(active_sessions.items()))
+    if sess is None or comp is None:
         return {"ok": False}
+
+    bid = sess["book_id"]
     conn = get_db()
     book = conn.execute("SELECT * FROM books WHERE id = ?", (bid,)).fetchone()
     if is_correct == 1 and book:
         conn.execute("UPDATE books SET borrowed = 1 WHERE id = ?", (bid,))
         conn.commit()
-        state["sess"] = "verified"
-        state["msg"] = "Buku terambil ✓ Lokasi diperbarui, lampu padam"
-        state["cls"] = "ok"
-        state["active_book_id"] = None
+        active_sessions.pop(comp, None)
+        recent_verified[sess["client_id"]] = {
+            "book_id": bid,
+            "title": book["title"],
+            "comp": comp,
+            "msg": f"Selamat membaca! “{book['title']}” berhasil dicatat dan lampu padam.",
+            "ts": time.time(),
+        }
         state["event_seq"] += 1
-        state["last_log"] = f"<b>{book['title']}</b> diambil · database diperbarui"
+        state["last_log"] = f"<b>{book['title']}</b> diambil · database diperbarui ({comp})"
         if hw is not None:
-            hw.on_verified(book["comp"])
+            hw.on_verified(comp)
+        if wait_queues.get(comp):
+            asyncio.create_task(_promote_after_verify_delay(comp, 2.0))
     elif book:
-        other = conn.execute("SELECT * FROM books WHERE id = ?", ((bid + 5) % 20,)).fetchone()
-        state["msg"] = f"Ini bukan buku yang dicari. Terpindai: “{other['title']}”"
-        state["cls"] = "err"
+        other = conn.execute("SELECT title FROM books WHERE id != ? LIMIT 1", (bid,)).fetchone()
+        other_title = other["title"] if other else "Buku Lain"
+        sess["msg"] = f"Ini bukan buku yang dicari. Terpindai: “{other_title}”"
+        sess["cls"] = "err"
         state["event_seq"] += 1
-        state["last_log"] = f"buku salah (<b>{other['title']}</b>) · lampu tetap menyala"
+        state["last_log"] = f"buku salah (<b>{other_title}</b>) · lampu {comp} tetap menyala"
         if hw is not None:
-            hw.on_wrong_book(book["comp"], rgb=state.get("led_rgb"), effect=state.get("led_effect", "solid"))
+            hw.on_wrong_book(comp, rgb=sess.get("rgb"), effect=sess.get("effect", "solid"))
     conn.close()
     await broadcast()
     return {"ok": True}

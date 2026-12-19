@@ -308,11 +308,14 @@ class MqttHardwareManager:
             payload["rgb"] = [int(rgb[0]), int(rgb[1]), int(rgb[2])]
         self._publish_cmd(payload)
 
-    def on_clear(self) -> None:
-        self._publish_cmd({
+    def on_clear(self, comp: Optional[str] = None) -> None:
+        payload: Dict[str, Any] = {
             "action": "clear",
             "buzzer": "off",
-        })
+        }
+        if comp:
+            payload["comp"] = comp.upper()
+        self._publish_cmd(payload)
 
     def send_test(self, action: str = "test_led", target_node: Optional[str] = None) -> bool:
         payload: Dict[str, Any] = {"action": action}
