@@ -3,7 +3,7 @@ import logging
 import os
 import sqlite3
 from contextlib import asynccontextmanager
-from typing import Any, List, Optional
+from typing import Any, Dict, List, Optional
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
@@ -22,27 +22,151 @@ DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "libra_twin.d
 STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 
 INITIAL_BOOKS = [
-    (0, "A1", "Laskar Pelangi", "Andrea Hirata", "Novel", "#c0643a", "BK-1000", "E6348005", 0),
+    (0, "A1", "Laskar Pelangi", "Andrea Hirata", "Novel", "#b84a27", "BK-1000", "E6348005", 0),
     (1, "A1", "Bumi Manusia", "Pramoedya A. Toer", "Novel", "#7a3b2e", "BK-1037", "04A1B201", 0),
     (2, "A1", "Filosofi Teras", "Henry Manampiring", "Filsafat", "#2f6f6a", "BK-1074", "04A1B202", 0),
-    (3, "A1", "Atomic Habits", "James Clear", "Pengembangan Diri", "#d9a441", "BK-1111", "04A1B203", 0),
-    (4, "A2", "Algoritma dan Pemrograman", "Rinaldi Munir", "Teknologi", "#35507a", "BK-1148", "04A1B204", 0),
-    (5, "A2", "Sistem Digital", "Morris Mano", "Teknik", "#4c6b4a", "BK-1185", "04A1B205", 0),
-    (6, "A2", "Mikroprosesor", "Barry Brey", "Teknik", "#8a4f7d", "BK-1222", "04A1B206", 0),
-    (7, "B1", "Sapiens", "Yuval Noah Harari", "Sejarah", "#b5834a", "BK-1259", "04A1B207", 0),
-    (8, "B1", "Cantik Itu Luka", "Eka Kurniawan", "Novel", "#933b3b", "BK-1296", "04A1B208", 0),
-    (9, "B1", "Negeri 5 Menara", "Ahmad Fuadi", "Novel", "#3d7ea6", "BK-1333", "04A1B209", 0),
-    (10, "B2", "Clean Code", "Robert C. Martin", "Teknologi", "#2e4057", "BK-1370", "C7BD7F05", 0),
-    (11, "B2", "Embedded Systems", "Jonathan Valvano", "Teknik", "#6b8f3a", "BK-1407", "04A1B20B", 0),
-    (12, "B2", "Internet of Things", "Rajkumar Buyya", "Teknologi", "#a0522d", "BK-1444", "04A1B20C", 0),
-    (13, "B2", "Basis Data", "Fathansyah", "Teknologi", "#5b4b8a", "BK-1481", "04A1B20D", 0),
-    (14, "C1", "Pengantar Ekonomi", "N. Gregory Mankiw", "Ekonomi", "#9c6b30", "BK-1518", "04A1B20E", 0),
-    (15, "C1", "Psikologi Sosial", "Shelley Taylor", "Psikologi", "#7d3c63", "BK-1555", "04A1B20F", 0),
-    (16, "C1", "Pancasila", "Kaelan", "Sosial", "#3b6b5a", "BK-1592", "04A1B210", 0),
-    (17, "C2", "Fisika Dasar", "David Halliday", "Sains", "#2d5f8b", "BK-1629", "04A1B211", 0),
-    (18, "C2", "Kalkulus", "James Stewart", "Matematika", "#8b3a2d", "BK-1666", "04A1B212", 0),
-    (19, "C2", "Kimia Dasar", "Raymond Chang", "Sains", "#5f7f30", "BK-1703", "04A1B213", 0),
+    (3, "A1", "Atomic Habits", "James Clear", "Pengembangan Diri", "#b47318", "BK-1111", "04A1B203", 0),
+    (4, "A2", "Algoritma dan Pemrograman", "Rinaldi Munir", "Teknologi", "#2c4c74", "BK-1148", "04A1B204", 0),
+    (5, "A2", "Sistem Digital", "Morris Mano", "Teknik", "#366758", "BK-1185", "04A1B205", 0),
+    (6, "A2", "Mikroprosesor", "Barry Brey", "Teknik", "#6e4268", "BK-1222", "04A1B206", 0),
+    (7, "B1", "Sapiens", "Yuval Noah Harari", "Sejarah", "#9c6830", "BK-1259", "04A1B207", 0),
+    (8, "B1", "Cantik Itu Luka", "Eka Kurniawan", "Novel", "#8b3333", "BK-1296", "04A1B208", 0),
+    (9, "B1", "Negeri 5 Menara", "Ahmad Fuadi", "Novel", "#2e6d94", "BK-1333", "04A1B209", 0),
+    (10, "B2", "Clean Code", "Robert C. Martin", "Teknologi", "#263b52", "BK-1370", "C7BD7F05", 0),
+    (11, "B2", "Embedded Systems", "Jonathan Valvano", "Teknik", "#4c6e32", "BK-1407", "04A1B20B", 0),
+    (12, "B2", "Internet of Things", "Rajkumar Buyya", "Teknologi", "#914928", "BK-1444", "04A1B20C", 0),
+    (13, "B2", "Basis Data", "Fathansyah", "Teknologi", "#4f4078", "BK-1481", "04A1B20D", 0),
+    (14, "C1", "Pengantar Ekonomi", "N. Gregory Mankiw", "Ekonomi", "#8a5d29", "BK-1518", "04A1B20E", 0),
+    (15, "C1", "Psikologi Sosial", "Shelley Taylor", "Psikologi", "#733659", "BK-1555", "04A1B20F", 0),
+    (16, "C1", "Pancasila", "Kaelan", "Sosial", "#335e50", "BK-1592", "04A1B210", 0),
+    (17, "C2", "Fisika Dasar", "David Halliday", "Sains", "#27537a", "BK-1629", "04A1B211", 0),
+    (18, "C2", "Kalkulus", "James Stewart", "Matematika", "#7d3528", "BK-1666", "04A1B212", 0),
+    (19, "C2", "Kimia Dasar", "Raymond Chang", "Sains", "#4e6b29", "BK-1703", "04A1B213", 0),
 ]
+
+# Metadata editorial bawaan (diisi otomatis untuk buku yang belum punya sinopsis/halaman 1)
+BOOK_METADATA_DEFAULTS: Dict[str, Dict[str, str]] = {
+    "Laskar Pelangi": {
+        "publisher": "Bentang Pustaka", "year": "2005",
+        "synopsis": "Kisah persahabatan sepuluh anak di Pulau Belitong yang berjuang mempertahankan sekolah dasar Muhammadiyah mereka dengan penuh harapan dan kecerdasan.",
+        "page1_title": "Bab 1: Sepuluh Murid Baru",
+        "page1_text": "Pagi itu, waktu aku masih kecil, aku duduk di bangku panjang di depan sebuah kelas. Sebatang pohon filicium tua yang rindang meneduhi kami dari matahari Belitong.",
+    },
+    "Bumi Manusia": {
+        "publisher": "Lentera Dipantara", "year": "1980",
+        "synopsis": "Perjalanan Minke, pemuda pribumi terpelajar di era Hindia Belanda, yang bergulat dengan cinta, keadilan, dan martabat manusia di tengah sistem kolonial.",
+        "page1_title": "Bab 1: Catatan Awal Minke",
+        "page1_text": "Orang memanggilku Minke. Namaku sendiri bukan itu, tapi biarlah catatan ini dimulai dari hari pertama ketika aku menyadari dunia jauh lebih luas dari dinding sekolah.",
+    },
+    "Filosofi Teras": {
+        "publisher": "Penerbit Buku Kompas", "year": "2018",
+        "synopsis": "Pengantar praktis filsafat Stoikisme Yunani-Romawi kuno untuk menghadapi kecemasan, stres, dan emosi negatif dalam kehidupan modern sehari-hari.",
+        "page1_title": "Bab 1: Survei Khawatir Nasional",
+        "page1_text": "Pernahkah kamu merasa cemas memikirkan hal-hal yang sebenarnya berada di luar kendalimu? Lebih dari dua ribu tahun lalu, para filsuf Stoa sudah merumuskan penawarnya.",
+    },
+    "Atomic Habits": {
+        "publisher": "Gramedia Pustaka Utama", "year": "2019",
+        "synopsis": "Panduan berbasis riset tentang bagaimana perubahan kecil sebesar 1% setiap hari dapat berakumulasi membentuk kebiasaan positif yang luar biasa.",
+        "page1_title": "Bab 1: Kekuatan Mengejutkan Kebiasaan Kecil",
+        "page1_text": "Perubahan kecil sering tampak tidak berdampak hingga kamu melewati ambang kritis. Seperti es batu yang baru mencair tepat saat suhu menyentuh titik nol derajat.",
+    },
+    "Algoritma dan Pemrograman": {
+        "publisher": "Informatika Bandung", "year": "2016",
+        "synopsis": "Buku teks fundamental yang membahas perancangan algoritma, struktur kontrol, rekursi, hingga analisis kompleksitas dalam bahasa pemrograman modern.",
+        "page1_title": "Bab 1: Apa Itu Algoritma?",
+        "page1_text": "Setiap program komputer yang andal berawal dari langkah-langkah logis yang terstruktur, terukur, dan pasti berhenti pada solusi yang benar.",
+    },
+    "Sistem Digital": {
+        "publisher": "Pearson Education", "year": "2018",
+        "synopsis": "Referensi klasik perancangan gerbang logika, aljabar Boolean, rangkaian kombinasional, sekuensial, register, hingga arsitektur memori digital.",
+        "page1_title": "Bab 1: Sistem Bilangan & Kode Biner",
+        "page1_text": "Di balik layar komputer modern yang kompleks, seluruh informasi—teks, citra, maupun suara—direpresentasikan secara presisi melalui dua keadaan: 0 dan 1.",
+    },
+    "Mikroprosesor": {
+        "publisher": "Prentice Hall", "year": "2014",
+        "synopsis": "Membahas arsitektur mikroprosesor, pemrograman bahasa rakitan, manajemen memori, interupsi, serta teknik antarmuka perangkat keras I/O secara mendalam.",
+        "page1_title": "Bab 1: Pengantar Mikroprosesor & Antarmuka",
+        "page1_text": "Mikroprosesor berperan sebagai pusat komputasi yang mengeksekusi instruksi dari memori sekaligus berkomunikasi dengan sensor dan aktuator melalui bus antarmuka.",
+    },
+    "Sapiens": {
+        "publisher": "Kepustakaan Populer Gramedia", "year": "2017",
+        "synopsis": "Riwayat singkat umat manusia mulai dari Revolusi Kognitif 70.000 tahun silam, Revolusi Pertanian, hingga era sains dan teknologi global.",
+        "page1_title": "Bab 1: Hewan yang Tidak Penting",
+        "page1_text": "Sekitar 13,5 miliar tahun lalu, materi, energi, waktu, dan ruang bermula dalam peristiwa Dentuman Besar. Kisah kita dimulai jauh setelah bintang-bintang terbentuk.",
+    },
+    "Cantik Itu Luka": {
+        "publisher": "Gramedia Pustaka Utama", "year": "2002",
+        "synopsis": "Epik realisme magis yang mengisahkan Dewi Ayu dan keturunannya melintasi sejarah panjang Indonesia dari masa kolonial hingga pascakemerdekaan.",
+        "page1_title": "Bab 1: Bangkit dari Kubur",
+        "page1_text": "Suatu sore di hari akhir pekan bulan Maret, Dewi Ayu bangkit dari kuburan setelah dua puluh satu tahun kematian, membuat seantero kota tertegun.",
+    },
+    "Negeri 5 Menara": {
+        "publisher": "Gramedia Pustaka Utama", "year": "2009",
+        "synopsis": "Kisah Alif dan lima sahabatnya di Pondok Madani yang menggantungkan mimpi besar mereka di bawah menara masjid dengan mantra Man Jadda Wajada.",
+        "page1_title": "Bab 1: Mantra Man Jadda Wajada",
+        "page1_text": "Siapa yang bersungguh-sungguh pasti akan berhasil. Kalimat sederhana di papan tulis hari pertama itu perlahan mengubah cara pandang kami terhadap masa depan.",
+    },
+    "Clean Code": {
+        "publisher": "Prentice Hall", "year": "2008",
+        "synopsis": "Panduan praktis menulis kode perangkat lunak yang bersih, mudah dibaca, teruji, dan mudah dipelihara oleh tim rekayasa profesional.",
+        "page1_title": "Bab 1: Clean Code",
+        "page1_text": "Kode yang buruk bisa saja berjalan hari ini, tetapi ia akan memperlambat seluruh tim besok. Menulis kode yang bersih adalah bentuk kepedulian terhadap pembaca berikutnya.",
+    },
+    "Embedded Systems": {
+        "publisher": "Arm Education Media", "year": "2017",
+        "synopsis": "Pendekatan terpadu perancangan sistem tertanam real-time meliputi mikrokontroler, GPIO, SPI, I2C, interupsi, dan antarmuka perangkat fisik.",
+        "page1_title": "Bab 1: Pengenalan Sistem Tertanam",
+        "page1_text": "Sistem tertanam menggabungkan mikrokontroler dan perangkat lunak khusus di dalam objek fisik agar mampu merespons lingkungan secara cepat dan andal.",
+    },
+    "Internet of Things": {
+        "publisher": "Morgan Kaufmann", "year": "2016",
+        "synopsis": "Mengulas prinsip, arsitektur protokol (MQTT, HTTP, CoAP), edge computing, sensor pintar, hingga integrasi cloud dan digital twin pada ekosistem IoT.",
+        "page1_title": "Bab 1: Ekosistem Internet of Things",
+        "page1_text": "Ketika sensor fisik, mikrokontroler nirkabel, dan aplikasi web saling terhubung dalam satu jaringan data, ruang fisik dan ruang digital mulai saling mencerminkan.",
+    },
+    "Basis Data": {
+        "publisher": "Informatika Bandung", "year": "2018",
+        "synopsis": "Konsep lengkap pemodelan data relasional, diagram ER, normalisasi, bahasa kueri SQL, hingga optimasi penyimpanan basis data modern.",
+        "page1_title": "Bab 1: Konsep Dasar Basis Data",
+        "page1_text": "Basis data bukan sekadar kumpulan tabel, melainkan fondasi terstruktur yang menjaga konsistensi, kecepatan pencarian, dan keakuratan informasi sebuah sistem.",
+    },
+    "Pengantar Ekonomi": {
+        "publisher": "Salemba Empat", "year": "2018",
+        "synopsis": "Memperkenalkan sepuluh prinsip dasar ekonomi mikro dan makro, mekanisme pasar, inflasi, serta pengambilan keputusan berbasis insentif.",
+        "page1_title": "Bab 1: Sepuluh Prinsip Ekonomi",
+        "page1_text": "Kata ekonomi berasal dari bahasa Yunani oikonomos yang berarti pengelola rumah tangga—karena seperti rumah tangga, masyarakat harus mengelola sumber daya yang terbatas.",
+    },
+    "Psikologi Sosial": {
+        "publisher": "Kencana Prenada", "year": "2015",
+        "synopsis": "Kajian ilmiah tentang bagaimana pikiran, perasaan, dan perilaku individu dipengaruhi oleh kehadiran nyata maupun imajiner orang lain.",
+        "page1_title": "Bab 1: Memahami Perilaku Sosial",
+        "page1_text": "Setiap hari kita menafsirkan ekspresi wajah, membentuk kesan pertama, dan menyesuaikan sikap dalam kelompok—itulah ruang kerja utama psikologi sosial.",
+    },
+    "Pancasila": {
+        "publisher": "Paradigma Yogyakarta", "year": "2016",
+        "synopsis": "Kajian historis, yuridis, dan filosofis mengenai nilai-nilai dasar Pancasila sebagai pandangan hidup serta dasar negara Republik Indonesia.",
+        "page1_title": "Bab 1: Landasan Filosofis Pancasila",
+        "page1_text": "Pancasila digali dari nilai luhur kebudayaan bangsa sendiri sebagai titik temu yang mempersatukan keberagaman dalam kehidupan bermasyarakat dan bernegara.",
+    },
+    "Fisika Dasar": {
+        "publisher": "Erlangga", "year": "2015",
+        "synopsis": "Membahas mekanika, gelombang, termodinamika, listrik-magnet, dan optika dengan contoh soal terapan untuk mahasiswa sains dan teknik.",
+        "page1_title": "Bab 1: Pengukuran & Besaran Fisika",
+        "page1_text": "Fisika bertumpu pada pengukuran yang teliti. Sebelum merumuskan hukum gerak atau kelistrikan, kita memerlukan satuan standar yang disepakati bersama.",
+    },
+    "Kalkulus": {
+        "publisher": "Cengage Learning", "year": "2016",
+        "synopsis": "Pembahasan komprehensif mengenai limit, turunan, integral, deret tak hingga, serta penerapannya dalam pemodelan sains dan rekayasa.",
+        "page1_title": "Bab 1: Fungsi dan Model Matematika",
+        "page1_text": "Kalkulus adalah bahasa matematika untuk perubahan—dari laju pertumbuhan populasi hingga lintasan satelit dan respons sinyal elektronik.",
+    },
+    "Kimia Dasar": {
+        "publisher": "Erlangga", "year": "2014",
+        "synopsis": "Konsep inti stoikiometri, struktur atom, ikatan kimia, reaksi larutan, kesetimbangan, dan termokimia yang disajikan secara sistematis.",
+        "page1_title": "Bab 1: Materi dan Perubahan Kimia",
+        "page1_text": "Ilmu kimia sering disebut sebagai ilmu pusat karena pemahamannya tentang atom dan molekul menjembatani fisika, biologi, dan rekayasa material.",
+    },
+}
 
 
 class _LegacyRpiAdapter:
@@ -119,14 +243,62 @@ def init_db() -> None:
             color TEXT,
             code TEXT,
             uid TEXT,
-            borrowed INTEGER DEFAULT 0
+            borrowed INTEGER DEFAULT 0,
+            publisher TEXT DEFAULT '',
+            year TEXT DEFAULT '',
+            synopsis TEXT DEFAULT '',
+            page1_title TEXT DEFAULT '',
+            page1_text TEXT DEFAULT '',
+            cover_url TEXT DEFAULT ''
         )
     """)
+
+    # Migrasi aman untuk database lama tanpa menghapus data/UID RFID
+    existing_cols = {r["name"] for r in conn.execute("PRAGMA table_info(books)").fetchall()}
+    for col, ddl in [
+        ("publisher", "TEXT DEFAULT ''"),
+        ("year", "TEXT DEFAULT ''"),
+        ("synopsis", "TEXT DEFAULT ''"),
+        ("page1_title", "TEXT DEFAULT ''"),
+        ("page1_text", "TEXT DEFAULT ''"),
+        ("cover_url", "TEXT DEFAULT ''"),
+    ]:
+        if col not in existing_cols:
+            conn.execute(f"ALTER TABLE books ADD COLUMN {col} {ddl}")
+
     if conn.execute("SELECT COUNT(*) FROM books").fetchone()[0] == 0:
         conn.executemany(
             "INSERT INTO books (id, comp, title, author, cat, color, code, uid, borrowed) VALUES (?,?,?,?,?,?,?,?,?)",
             INITIAL_BOOKS,
         )
+
+    # Backfill metadata editorial untuk buku yang kolom sinopsis/halaman 1-nya masih kosong
+    rows = conn.execute("SELECT id, title, author, cat, publisher, year, synopsis, page1_title, page1_text FROM books").fetchall()
+    for r in rows:
+        meta = BOOK_METADATA_DEFAULTS.get(r["title"], {})
+        pub = r["publisher"] or meta.get("publisher", "Perpustakaan LIBRA-TWIN")
+        yr = r["year"] or meta.get("year", "2024")
+        syn = r["synopsis"] or meta.get(
+            "synopsis",
+            f"Koleksi {r['cat'] or 'Umum'} karya {r['author'] or 'Penulis'} yang tersedia untuk dibaca dan dipinjam di perpustakaan.",
+        )
+        p1_title = r["page1_title"] or meta.get("page1_title", f"Bab 1: {r['title']}")
+        p1_text = r["page1_text"] or meta.get(
+            "page1_text",
+            f"Selamat membaca “{r['title']}” karya {r['author']}. Tempelkan buku pada titik pindai di rak untuk mencatat peminjaman Anda.",
+        )
+        if (
+            not r["publisher"]
+            or not r["year"]
+            or not r["synopsis"]
+            or not r["page1_title"]
+            or not r["page1_text"]
+        ):
+            conn.execute(
+                "UPDATE books SET publisher=?, year=?, synopsis=?, page1_title=?, page1_text=? WHERE id=?",
+                (pub, yr, syn, p1_title, p1_text, r["id"]),
+            )
+
     conn.commit()
     conn.close()
 
@@ -150,10 +322,17 @@ class BookPayload(BaseModel):
     author: str
     cat: str = "Umum"
     comp: str = "A1"
-    color: str = "#b54722"
+    color: str = "#973311"
     uid: str = ""
     code: Optional[str] = None
     borrowed: int = 0
+    publisher: str = ""
+    year: str = ""
+    synopsis: str = ""
+    page1_title: str = ""
+    page1_text: str = ""
+    cover_url: str = ""
+
 
 clients: List[WebSocket] = []
 hw: Optional[Any] = None
@@ -238,17 +417,6 @@ async def process_rfid_event(
     reader: str = "RAK A",
     status: Optional[str] = None,
 ) -> dict:
-    """
-    Memproses event RFID (Mode Tap):
-      - Saat ada pencarian aktif:
-          * Tag == buku dicari -> verifikasi OK (borrowed=1, LED hijau lalu padam).
-          * Tag != buku dicari -> peringatan buku salah (status buku salah TIDAK diubah,
-            LED kedip merah lalu tetap kuning di rak target).
-      - Saat idle (toggle pinjam/kembali):
-          * Buku dipinjam (borrowed=1) -> dikembalikan (borrowed=0, LED hijau).
-          * Buku tersedia (borrowed=0) -> pinjam langsung (borrowed=1, LED biru/cyan).
-      - Tag tak dikenal -> catat UID ke log UI + LED kedip merah singkat.
-    """
     uid_clean = uid.strip().upper()
     reader_clean = reader.strip().upper()
     status_clean = status.strip().upper() if status else None
@@ -276,7 +444,6 @@ async def process_rfid_event(
         await broadcast()
         return {"ok": False, "reason": "unknown_uid", "uid": uid_clean}
 
-    # Dukungan opsional jika pemanggil API secara eksplisit mengirim status=TERSEDIA
     if status_clean == "TERSEDIA":
         conn.execute("UPDATE books SET borrowed = 0 WHERE id = ?", (scanned["id"],))
         conn.commit()
@@ -309,7 +476,6 @@ async def process_rfid_event(
             await broadcast()
             return {"ok": True, "action": "verified"}
 
-        # Buku salah di-tap saat mencari -> JANGAN ubah status borrowed buku yang salah
         conn.close()
         state["msg"] = f"Ini bukan buku yang dicari. Terpindai: “{scanned['title']}”"
         state["cls"] = "err"
@@ -320,7 +486,7 @@ async def process_rfid_event(
         await broadcast()
         return {"ok": False, "action": "wrong_book", "scanned_title": scanned["title"]}
 
-    # --- Kasus 2: Idle -> Mode Tap Toggle (Pinjam Langsung / Pengembalian) ---
+    # --- Kasus 2: Idle -> Mode Tap Toggle ---
     if state["sess"] == "verified":
         state["sess"] = "idle"
         state["msg"] = ""
@@ -364,9 +530,15 @@ async def api_create_book(payload: BookPayload):
     author = payload.author.strip()
     cat = payload.cat.strip() or "Umum"
     comp = payload.comp.strip().upper() or "A1"
-    color = payload.color.strip() or "#b54722"
+    color = payload.color.strip() or "#973311"
     uid = payload.uid.strip().upper()
     borrowed = 1 if payload.borrowed else 0
+    publisher = payload.publisher.strip() or "Perpustakaan LIBRA-TWIN"
+    year = payload.year.strip() or "2024"
+    synopsis = payload.synopsis.strip() or f"Koleksi {cat} karya {author} yang tersedia di Rak {comp}."
+    page1_title = payload.page1_title.strip() or f"Bab 1: {title}"
+    page1_text = payload.page1_text.strip() or f"Cuplikan halaman pertama dari buku “{title}” karya {author}."
+    cover_url = payload.cover_url.strip()
 
     if not title or not author:
         return {"ok": False, "error": "Judul dan pengarang wajib diisi."}
@@ -383,8 +555,10 @@ async def api_create_book(payload: BookPayload):
     code = (payload.code or "").strip() or f"BK-{1000 + next_id * 37}"
 
     conn.execute(
-        "INSERT INTO books (id, comp, title, author, cat, color, code, uid, borrowed) VALUES (?,?,?,?,?,?,?,?,?)",
-        (next_id, comp, title, author, cat, color, code, uid, borrowed),
+        """INSERT INTO books
+           (id, comp, title, author, cat, color, code, uid, borrowed, publisher, year, synopsis, page1_title, page1_text, cover_url)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (next_id, comp, title, author, cat, color, code, uid, borrowed, publisher, year, synopsis, page1_title, page1_text, cover_url),
     )
     conn.commit()
     created = dict(conn.execute("SELECT * FROM books WHERE id = ?", (next_id,)).fetchone())
@@ -405,7 +579,7 @@ async def api_update_book(book_id: int, payload: BookPayload):
     author = payload.author.strip()
     cat = payload.cat.strip() or "Umum"
     comp = payload.comp.strip().upper() or "A1"
-    color = payload.color.strip() or "#b54722"
+    color = payload.color.strip() or "#973311"
     uid = payload.uid.strip().upper()
     borrowed = 1 if payload.borrowed else 0
 
@@ -428,9 +602,19 @@ async def api_update_book(book_id: int, payload: BookPayload):
             return {"ok": False, "error": f"UID {uid} sudah dipakai buku “{dup['title']}”."}
 
     code = (payload.code or "").strip() or existing["code"]
+    publisher = payload.publisher.strip() or existing["publisher"] or "Perpustakaan LIBRA-TWIN"
+    year = payload.year.strip() or existing["year"] or "2024"
+    synopsis = payload.synopsis.strip() or existing["synopsis"] or ""
+    page1_title = payload.page1_title.strip() or existing["page1_title"] or f"Bab 1: {title}"
+    page1_text = payload.page1_text.strip() or existing["page1_text"] or ""
+    cover_url = payload.cover_url.strip()
+
     conn.execute(
-        "UPDATE books SET comp=?, title=?, author=?, cat=?, color=?, code=?, uid=?, borrowed=? WHERE id=?",
-        (comp, title, author, cat, color, code, uid, borrowed, book_id),
+        """UPDATE books
+           SET comp=?, title=?, author=?, cat=?, color=?, code=?, uid=?, borrowed=?,
+               publisher=?, year=?, synopsis=?, page1_title=?, page1_text=?, cover_url=?
+           WHERE id=?""",
+        (comp, title, author, cat, color, code, uid, borrowed, publisher, year, synopsis, page1_title, page1_text, cover_url, book_id),
     )
     conn.commit()
     updated = dict(conn.execute("SELECT * FROM books WHERE id = ?", (book_id,)).fetchone())
@@ -480,7 +664,6 @@ def api_hardware():
 
 @app.post("/api/hardware/test/{action}")
 def api_hardware_test(action: str, node: Optional[str] = None):
-    """Uji cepat ESP32 via MQTT: action = test_led | test_buzzer | clear."""
     if hw is None:
         return {"ok": False, "error": "Hardware manager belum aktif"}
     allowed = {"test_led", "test_buzzer", "clear"}

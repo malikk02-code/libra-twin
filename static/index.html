@@ -3,819 +3,1107 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LIBRA-TWIN · Katalog &amp; Panduan Lokasi Buku</title>
+<title>LIBRA-TWIN · Katalog &amp; Denah Rak Perpustakaan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=Reddit+Mono:wght@500;600&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{
-  --bg:#faf6f0;
-  --surf:#fffdf9;
-  --surf2:#f3ece2;
-  --surf-glass:#fffdf9e0;
-  --line:#e5d9c9;
-  --line-strong:#d4c2ac;
-  --ink:#1d1815;
-  --mut:#6a594e;
-  --pri:#b54722;
-  --pri-soft:#fbe7dd;
-  --pri-glow:#b5472233;
-  --sec:#236c5b;
-  --sec-soft:#d9f1ea;
-  --amb:#c97d10;
-  --amb-bright:#ffb836;
-  --amb-soft:#fff1d4;
-  --blu:#1c74b8;
-  --err:#c42b2b;
-  --err-soft:#fde2e2;
-  --sh-sm:0 2px 8px rgba(45,28,16,.05),0 1px 2px rgba(45,28,16,.04);
-  --sh-md:0 16px 36px rgba(58,34,18,.08),0 2px 6px rgba(58,34,18,.04);
-  --sh-in:inset 0 2px 5px rgba(58,34,18,.06);
-  --rad:24px;
+  /* Exact Opsi C Light Tokens */
+  --bg:#FCF9F4;
+  --surf:#FFFFFF;
+  --surf-low:#F6F3EE;
+  --surf-med:#F0EDE9;
+  --surf-high:#EBE8E3;
+  --ink:#1C1C19;
+  --mut:#57423C;
+  --outline:#8B716A;
+  --line:#DEC0B8;
+  --line-soft:rgba(222,192,184,.58);
+  --pri:#973311;
+  --pri-hover:#B84A27;
+  --on-pri:#FFFFFF;
+  --pri-soft:#FCDCD3;
+  --sec:#366758;
+  --on-sec:#FFFFFF;
+  --sec-soft:#B9EEDA;
+  --on-sec-soft:#1C4F41;
+  --warn:#B45309;
+  --warn-soft:#FEF3C7;
+  --blu:#005C7A;
+  --err:#BA1A1A;
+  --err-soft:#FFDAD6;
+  --on-err-soft:#93000A;
+  --inv:#31302D;
+  --sh-sm:0 1px 3px rgba(28,28,25,.06),0 1px 2px rgba(28,28,25,.04);
+  --sh-md:0 10px 28px rgba(49,48,45,.08);
+  --sh-xl:0 24px 60px rgba(28,28,25,.24);
+  --font-head:'Outfit',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --font-body:'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --font-mono:'Reddit Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#14110f;
-    --surf:#1e1916;
-    --surf2:#171310;
-    --surf-glass:#1e1916e6;
-    --line:#302721;
-    --line-strong:#463930;
-    --ink:#f5efe8;
-    --mut:#b5a395;
-    --pri:#ee7950;
-    --pri-soft:#3d2117;
-    --pri-glow:#ee795040;
-    --sec:#68c7ad;
-    --sec-soft:#15362d;
-    --amb:#f4b03e;
-    --amb-bright:#ffc857;
-    --amb-soft:#3b2b10;
-    --blu:#62b5f6;
-    --err:#ff7a7a;
-    --err-soft:#3f1818;
-    --sh-sm:0 2px 10px rgba(0,0,0,.28);
-    --sh-md:0 18px 40px rgba(0,0,0,.44);
-    --sh-in:inset 0 2px 6px rgba(0,0,0,.45);
+    --bg:#131411;
+    --surf:#0E0E0C;
+    --surf-low:#1C1C19;
+    --surf-med:#20201D;
+    --surf-high:#2A2A27;
+    --ink:#E5E2DD;
+    --mut:#DEC0B8;
+    --outline:#A68B83;
+    --line:#57423C;
+    --line-soft:rgba(87,66,60,.62);
+    --pri:#FFB59F;
+    --pri-hover:#F3997E;
+    --on-pri:#5E1600;
+    --pri-soft:#57423C;
+    --sec:#9DD1BE;
+    --on-sec:#00382B;
+    --sec-soft:#1E5243;
+    --on-sec-soft:#8FC3B0;
+    --warn:#FBBF24;
+    --warn-soft:#3D2B0D;
+    --blu:#7DD1FA;
+    --err:#FFB4AB;
+    --err-soft:#93000A;
+    --on-err-soft:#FFDAD6;
+    --inv:#E5E2DD;
+    --sh-sm:0 1px 4px rgba(0,0,0,.35);
+    --sh-md:0 12px 32px rgba(0,0,0,.45);
+    --sh-xl:0 24px 64px rgba(0,0,0,.65);
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#14110f;
-  --surf:#1e1916;
-  --surf2:#171310;
-  --surf-glass:#1e1916e6;
-  --line:#302721;
-  --line-strong:#463930;
-  --ink:#f5efe8;
-  --mut:#b5a395;
-  --pri:#ee7950;
-  --pri-soft:#3d2117;
-  --pri-glow:#ee795040;
-  --sec:#68c7ad;
-  --sec-soft:#15362d;
-  --amb:#f4b03e;
-  --amb-bright:#ffc857;
-  --amb-soft:#3b2b10;
-  --blu:#62b5f6;
-  --err:#ff7a7a;
-  --err-soft:#3f1818;
-  --sh-sm:0 2px 10px rgba(0,0,0,.28);
-  --sh-md:0 18px 40px rgba(0,0,0,.44);
-  --sh-in:inset 0 2px 6px rgba(0,0,0,.45);
+  --bg:#131411;
+  --surf:#0E0E0C;
+  --surf-low:#1C1C19;
+  --surf-med:#20201D;
+  --surf-high:#2A2A27;
+  --ink:#E5E2DD;
+  --mut:#DEC0B8;
+  --outline:#A68B83;
+  --line:#57423C;
+  --line-soft:rgba(87,66,60,.62);
+  --pri:#FFB59F;
+  --pri-hover:#F3997E;
+  --on-pri:#5E1600;
+  --pri-soft:#57423C;
+  --sec:#9DD1BE;
+  --on-sec:#00382B;
+  --sec-soft:#1E5243;
+  --on-sec-soft:#8FC3B0;
+  --warn:#FBBF24;
+  --warn-soft:#3D2B0D;
+  --blu:#7DD1FA;
+  --err:#FFB4AB;
+  --err-soft:#93000A;
+  --on-err-soft:#FFDAD6;
+  --inv:#E5E2DD;
+  --sh-sm:0 1px 4px rgba(0,0,0,.35);
+  --sh-md:0 12px 32px rgba(0,0,0,.45);
+  --sh-xl:0 24px 64px rgba(0,0,0,.65);
   color-scheme:dark;
 }
 
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;min-height:100%}
 body{
-  background:
-    radial-gradient(960px 540px at 6% -6%,var(--pri-soft),transparent 62%),
-    radial-gradient(800px 500px at 94% 2%,var(--sec-soft),transparent 58%),
-    var(--bg);
+  background:var(--bg);
   color:var(--ink);
-  font:500 15px/1.55 'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  font:400 14.5px/1.55 var(--font-body);
   -webkit-font-smoothing:antialiased;
-  padding-bottom:36px;
-}
-
-.wrap{
-  max-width:1320px;
-  margin:0 auto;
-  padding:18px 20px;
-  display:grid;
-  gap:20px;
-  grid-template-columns:repeat(12,minmax(0,1fr));
-}
-
-.card{
-  background:var(--surf);
-  border:1px solid var(--line);
-  border-radius:var(--rad);
-  box-shadow:var(--sh-md);
-}
-.sunk{
-  background:var(--surf2);
-  border:1px solid var(--line);
-  box-shadow:var(--sh-in);
-}
-
-/* Header — ramah pengunjung */
-header{
-  grid-column:1/-1;
   display:flex;
-  align-items:center;
-  gap:14px;
-  flex-wrap:wrap;
-  padding:11px 16px;
-  background:var(--surf-glass);
-  border:1px solid var(--line);
-  border-radius:20px;
-  box-shadow:var(--sh-sm);
-  backdrop-filter:blur(12px);
+  flex-direction:column;
 }
-.brand{display:flex;align-items:center;gap:12px}
+
+/* Sticky Header Shell (Opsi C) */
+.site-header{
+  position:sticky;top:0;z-index:30;
+  background:var(--bg);
+  border-bottom:1px solid var(--line);
+}
+.header-inner{
+  max-width:1160px;margin:0 auto;
+  padding:14px 20px;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
+}
+.header-left{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
 .logo{
-  width:42px;height:42px;border-radius:14px;
-  background:linear-gradient(135deg,var(--pri),#d46939);
+  width:38px;height:38px;border-radius:8px;
+  background:var(--pri);color:var(--on-pri);
   display:grid;place-items:center;flex:none;
-  box-shadow:0 8px 18px var(--pri-glow);
 }
-.brand b{font-size:18px;font-weight:800;letter-spacing:-.02em;display:block;line-height:1.1}
-.brand small{color:var(--mut);font-size:12px;font-weight:600}
+.brand-title{font:700 18px/1.1 var(--font-head);letter-spacing:-.2px;display:block}
+.brand-sub{font:600 12px/1.2 var(--font-body);color:var(--mut);display:block;margin-top:2px}
+
+.seg-nav{
+  display:inline-flex;gap:3px;padding:4px;
+  border-radius:8px;background:var(--surf-med);border:1px solid var(--line);
+}
+.seg-btn{
+  border:0;background:transparent;color:var(--mut);
+  font:600 12.5px/16px var(--font-body);
+  padding:6px 14px;border-radius:5px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+  transition:all 120ms ease-out;
+}
+.seg-btn:hover{color:var(--ink)}
+.seg-btn.active{
+  background:var(--surf);color:var(--ink);box-shadow:var(--sh-sm);
+}
+.seg-dot{
+  width:7px;height:7px;border-radius:50%;background:var(--warn);
+  animation:pulse 1.3s infinite;
+}
+@keyframes pulse{50%{opacity:.3}}
 
 .header-right{
-  margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end;min-width:260px;
 }
-.avail-pill{
-  display:inline-flex;align-items:center;gap:7px;
-  padding:6px 13px;border-radius:99px;
-  font-size:12.5px;font-weight:700;
-  background:var(--sec-soft);color:var(--sec);
+.search-box{
+  display:flex;align-items:center;flex:1;max-width:410px;
+  background:var(--surf);border:1px solid var(--line);border-radius:10px;
+  padding:4px 6px 4px 12px;
+  transition:border-color 120ms ease-out;
 }
-.avail-pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
-.avail-pill.off{background:var(--err-soft);color:var(--err)}
+.search-box:focus-within{border-color:var(--pri)}
+.search-box svg{color:var(--mut);flex:none;margin-right:8px}
+.search-box input{
+  width:100%;border:0;background:transparent;color:var(--ink);
+  font:400 14px/20px var(--font-body);padding:4px 0;min-width:0;
+}
+.search-box input::placeholder{color:var(--mut);opacity:.85}
+.search-box input:focus{outline:none}
 
+/* Buttons */
 .btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  border:1px solid var(--line-strong);
-  border-radius:13px;
-  padding:10px 16px;
-  font:700 13.5px 'Plus Jakarta Sans',system-ui,sans-serif;
-  background:var(--surf);
-  color:var(--ink);
-  cursor:pointer;
-  box-shadow:var(--sh-sm);
-  transition:transform .14s ease,border-color .14s ease,background .14s ease,filter .14s ease;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid var(--line);border-radius:8px;
+  padding:7px 14px;
+  font:600 13px/18px var(--font-body);
+  background:var(--surf);color:var(--ink);
+  cursor:pointer;white-space:nowrap;
+  transition:background 120ms ease-out,border-color 120ms ease-out,opacity 120ms ease-out,transform 120ms ease-out;
 }
-.btn:hover:not(:disabled){transform:translateY(-1px);border-color:var(--pri)}
-.btn:active:not(:disabled){transform:translateY(0) scale(.98)}
-.btn:disabled{opacity:.52;cursor:not-allowed;box-shadow:none}
-.btn.pri{
-  background:linear-gradient(135deg,var(--pri),#cf5c33);
-  border-color:transparent;color:#fff;
-  box-shadow:0 10px 20px var(--pri-glow);
-}
-.btn.pri:hover:not(:disabled){filter:brightness(1.05)}
-.btn.sec{background:var(--sec);border-color:transparent;color:#fff}
-:root[data-theme="dark"] .btn.sec{color:#09231c}
-.btn.soft{background:var(--surf2);border-color:var(--line)}
-.btn.ghost{background:transparent;border-color:transparent;box-shadow:none;color:var(--mut)}
-.btn.ghost:hover{background:var(--surf2);color:var(--ink);border-color:var(--line)}
-.btn.sm{padding:6px 12px;font-size:12px;border-radius:10px}
-.btn:focus-visible,input:focus-visible,.chip:focus-visible,.item:focus-visible{
-  outline:2.5px solid var(--amb-bright);outline-offset:2px;
+.btn:hover:not(:disabled){background:var(--surf-low);border-color:var(--outline)}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn:disabled{opacity:.52;cursor:not-allowed}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
+.btn.pri:hover:not(:disabled){background:var(--pri-hover);border-color:var(--pri-hover)}
+.btn.sec{background:var(--sec);border-color:var(--sec);color:var(--on-sec)}
+.btn.sec:hover:not(:disabled){opacity:.92}
+.btn.soft{background:var(--surf-low);border-color:var(--line)}
+.btn.danger{background:var(--err-soft);border-color:transparent;color:var(--on-err-soft)}
+.btn.danger:hover:not(:disabled){border-color:var(--err)}
+.btn.sm{padding:5px 11px;font-size:12px;line-height:16px;border-radius:7px}
+.btn.icon-btn{padding:7px 9px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{
+  outline:2px solid var(--pri);outline-offset:2px;
 }
 
-/* Search & Catalog Hero */
-#search{
-  grid-column:span 7;
-  padding:24px;
-  display:flex;flex-direction:column;gap:14px;
+/* Active Guidance Banner (muncul hanya saat ada buku yang sedang dicari / baru diambil) */
+.guide-strip{
+  background:var(--warn-soft);
+  border-bottom:1px solid var(--line);
 }
-.eyebrow{
-  font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--sec);
+.guide-strip.ok{background:var(--sec-soft);color:var(--on-sec-soft)}
+.guide-strip.err{background:var(--err-soft);color:var(--on-err-soft)}
+.guide-strip-inner{
+  max-width:1160px;margin:0 auto;padding:10px 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  font-size:13.5px;font-weight:600;
 }
-#search h1{
-  margin:3px 0 5px;font-size:clamp(24px,3vw,34px);line-height:1.14;font-weight:800;letter-spacing:-.025em;
+.guide-msg{display:flex;align-items:center;gap:10px}
+.guide-lamp{
+  width:11px;height:11px;border-radius:50%;flex:none;
+  background:var(--warn);box-shadow:0 0 10px var(--warn);animation:pulse 1.1s infinite;
 }
-.sub{color:var(--mut);margin:0;font-size:14px}
+.guide-strip.ok .guide-lamp{background:var(--sec);box-shadow:none;animation:none}
+.guide-strip.err .guide-lamp{background:var(--err);box-shadow:none}
+.guide-actions{display:flex;gap:8px;align-items:center}
 
-.search-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.inp{
-  flex:1;min-width:210px;
-  display:flex;align-items:center;gap:10px;
-  border-radius:16px;padding:5px 16px;
-  transition:border-color .15s,box-shadow .15s;
+/* Main Container */
+main{
+  flex:1;max-width:1160px;width:100%;margin:0 auto;padding:26px 20px 44px;
 }
-.inp:focus-within{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-glow)}
-.inp svg{color:var(--mut);flex:none}
-.inp input{
-  flex:1;border:0;background:transparent;
-  font:600 15.5px 'Plus Jakarta Sans',system-ui,sans-serif;
-  color:var(--ink);padding:10px 0;min-width:0;
-}
-.inp input:focus-visible{outline:0}
-.avail-seg{
-  display:flex;gap:3px;padding:4px;border-radius:14px;
-}
-.avail-seg button{
-  border:0;background:transparent;color:var(--mut);
-  font:700 12.5px 'Plus Jakarta Sans',system-ui,sans-serif;
-  padding:7px 12px;border-radius:10px;cursor:pointer;transition:all .15s;
-}
-.avail-seg button.on{background:var(--surf);color:var(--ink);box-shadow:var(--sh-sm)}
 
-.chips{
-  display:flex;gap:6px;flex-wrap:wrap;padding:6px;border-radius:14px;
+/* Section Header & Filter Strip */
+.section-top{
+  display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;
+  margin-bottom:18px;
 }
-.chip{
-  border:1px solid transparent;border-radius:99px;
-  padding:6px 13px;
-  font:700 12px 'Plus Jakarta Sans',system-ui,sans-serif;
-  cursor:pointer;background:var(--surf);color:var(--mut);
-  transition:all .14s;
+.page-h1{
+  margin:0;font:700 clamp(24px,3vw,32px)/1.18 var(--font-head);letter-spacing:-.3px;
 }
-.chip:hover{color:var(--ink);border-color:var(--line-strong)}
-.chip.on{background:var(--pri);color:#fff;box-shadow:0 4px 10px var(--pri-glow)}
-
-#list{
-  list-style:none;margin:0;padding:3px;
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
-  gap:10px;max-height:252px;overflow:auto;
-}
-#list::-webkit-scrollbar,#log::-webkit-scrollbar{width:7px;height:7px}
-#list::-webkit-scrollbar-thumb,#log::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:99px}
-
-.item{
-  display:flex;gap:11px;align-items:center;text-align:left;width:100%;
-  border:1px solid var(--line);border-radius:16px;
-  padding:10px 12px 10px 10px;background:var(--surf);color:var(--ink);
-  font:inherit;cursor:pointer;box-shadow:var(--sh-sm);
-  transition:transform .14s,border-color .14s,box-shadow .14s;
-}
-.item:hover{transform:translateY(-2px);border-color:var(--line-strong)}
-.item.sel{border-color:var(--amb-bright);box-shadow:0 0 0 2.5px var(--amb-bright),var(--sh-sm)}
-.item.out{opacity:.68}.item.out .sp{filter:grayscale(.75)}
-.sp{
-  width:14px;height:44px;border-radius:6px;flex:none;
-  box-shadow:inset 2px 0 3px #ffffff55,inset -2px 0 3px #0004;
-}
-.item-info{min-width:0;flex:1}
-.item b{display:block;font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.item small{display:block;color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.tg{
-  margin-left:auto;flex:none;
-  font:700 11px 'IBM Plex Mono',monospace;
-  background:var(--amb-soft);color:var(--amb);
-  border-radius:99px;padding:3px 9px;white-space:nowrap;
-}
-.tg.out{background:var(--err-soft);color:var(--err)}
-
-/* Active Book Guidance Card */
-#active{
-  grid-column:span 5;
-  padding:24px;
-  display:flex;flex-direction:column;gap:16px;
-  background:linear-gradient(155deg,var(--pri-soft) 0%,var(--surf) 42%);
-}
-.hero{display:flex;gap:16px;align-items:center}
-.hero .sp{
-  width:62px;height:94px;border-radius:13px;transform:rotate(-3deg);
-  box-shadow:10px 12px 22px rgba(0,0,0,.15),inset 3px 0 5px #ffffff66,inset -3px 0 5px #0005;
-}
-.hero-body{min-width:0;flex:1}
-.hero h2{margin:0;font-size:20px;line-height:1.22;font-weight:800}
-.hero p{margin:4px 0 0;color:var(--mut);font-size:13.5px}
-.loc{
-  display:inline-flex;align-items:center;gap:6px;margin-top:9px;
+.page-sub{margin:5px 0 0;color:var(--mut);font-size:14px}
+.avail-count{
+  display:inline-flex;align-items:center;gap:7px;
   padding:5px 12px;border-radius:99px;
-  background:var(--sec-soft);color:var(--sec);
-  font-weight:700;font-size:12.5px;
+  background:var(--sec-soft);color:var(--on-sec-soft);
+  font:600 12px/16px var(--font-body);
 }
-.loc.out{background:var(--err-soft);color:var(--err)}
+.avail-count i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.avail-count.off{background:var(--err-soft);color:var(--on-err-soft)}
 
-.steps{display:flex;padding:4px 0}
-.steps div{flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--mut);position:relative}
-.steps div:before{
-  content:'';display:block;width:16px;height:16px;border-radius:50%;
-  margin:0 auto 6px;background:var(--line-strong);position:relative;z-index:1;transition:all .25s;
+.filter-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  margin-bottom:16px;
 }
-.steps div:after{
-  content:'';position:absolute;top:7px;left:-50%;width:100%;height:3px;
-  background:var(--line);transition:background .25s;
+.cat-pills{display:flex;flex-wrap:wrap;gap:6px}
+.cat-pill{
+  border:1px solid var(--line);background:var(--surf);color:var(--mut);
+  border-radius:99px;padding:5px 12px;
+  font:600 12px/16px var(--font-body);cursor:pointer;
+  transition:all 120ms ease-out;
 }
-.steps div:first-child:after{display:none}
-.steps .d{color:var(--ink)}
-.steps .d:before{background:var(--amb-bright);box-shadow:0 0 12px var(--amb-bright)}
-.steps .d:after{background:var(--amb-bright)}
-.steps.v .d:before{background:var(--sec);box-shadow:0 0 12px var(--sec)}
-.steps.v .d:after{background:var(--sec)}
+.cat-pill:hover{border-color:var(--outline);color:var(--ink)}
+.cat-pill.on{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
 
-.lamp{
-  display:flex;gap:13px;align-items:center;
-  padding:14px 16px;border-radius:18px;
-  background:var(--surf);border:1px solid var(--line);
-  box-shadow:var(--sh-sm);font-size:13.5px;
+/* Opsi C Editorial Book Table */
+.table-shell{
+  width:100%;
+  background:var(--surf);
+  border:1px solid var(--line);
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:var(--sh-sm);
 }
-.lamp.lit{border-color:var(--amb-bright);background:var(--amb-soft)}
-.lamp.ok{border-color:var(--sec);background:var(--sec-soft)}
-.lamp i{
-  width:34px;height:34px;border-radius:50%;flex:none;
-  background:var(--amb-bright);box-shadow:0 0 16px var(--amb-bright);
-  animation:pulse 1.25s infinite;
+.table-wrap{overflow-x:auto}
+table.catalog{
+  width:100%;border-collapse:collapse;text-align:left;
 }
-.lamp.off i{background:var(--line-strong);box-shadow:none;animation:none;opacity:.65}
-.lamp.ok i{background:var(--sec);box-shadow:0 0 14px var(--sec);animation:none}
-@keyframes pulse{50%{opacity:.35}}
+table.catalog thead{
+  background:var(--surf-low);
+  border-bottom:1px solid var(--line);
+}
+table.catalog th{
+  padding:13px 22px;
+  font:600 12px/16px var(--font-body);
+  letter-spacing:.2px;
+  color:var(--mut);
+}
+table.catalog th.col-cover{width:146px}
+table.catalog th.col-rack{width:196px}
+table.catalog tbody tr{
+  border-bottom:1px solid var(--line-soft);
+  transition:background 120ms ease-out;
+}
+table.catalog tbody tr:last-child{border-bottom:0}
+table.catalog tbody tr:hover{background:var(--surf-low)}
+table.catalog tbody tr.is-active-row{background:var(--pri-soft)}
+table.catalog tbody tr.is-borrowed{opacity:.8}
+table.catalog td{padding:20px 22px;vertical-align:top}
 
-.msg{min-height:20px;font-weight:700;font-size:13.5px}
-.msg.ok{color:var(--sec)}.msg.err{color:var(--err)}
-.row{display:flex;gap:10px;flex-wrap:wrap}
-.row .btn{flex:1}
+/* 3:4 Editorial Book Cover (image OR generated print cover) */
+.cover-btn{
+  display:block;width:100px;aspect-ratio:3/4;padding:0;
+  border-radius:5px;overflow:hidden;
+  border:1px solid var(--line);
+  background:var(--surf-med);
+  box-shadow:0 4px 12px rgba(28,28,25,.12);
+  cursor:pointer;position:relative;text-align:left;
+  transition:transform 150ms ease-out,box-shadow 150ms ease-out;
+}
+.cover-btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(28,28,25,.18)}
+.cover-btn img{width:100%;height:100%;object-fit:cover;display:block}
 
-/* Welcome / How-it-works inside Active Card when idle */
-.welcome-box{
-  margin:auto 0;
+/* Generated Editorial Cover (zero broken images, works 100% offline) */
+.gen-cover{
+  width:100%;height:100%;position:relative;
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:10px 9px 9px 13px;
+  color:#FFFDF9;
+  overflow:hidden;
+}
+.gen-cover:before{
+  content:'';position:absolute;top:0;bottom:0;left:0;width:7px;
+  background:linear-gradient(to right,rgba(0,0,0,.28),rgba(255,255,255,.18),rgba(0,0,0,.08));
+}
+.gen-cover:after{
+  content:'';position:absolute;right:-18px;bottom:-18px;width:62px;height:62px;
+  border-radius:50%;border:1.5px solid rgba(255,255,255,.22);
+  pointer-events:none;
+}
+.gen-cat{
+  font:600 8px/1.1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;
+  opacity:.86;border-bottom:1px solid rgba(255,255,255,.26);padding-bottom:4px;
+}
+.gen-title{
+  font:700 12.5px/1.18 var(--font-head);letter-spacing:-.15px;
+  margin:auto 0;word-break:break-word;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;
+}
+.gen-author{
+  font:500 9px/1.2 var(--font-body);opacity:.9;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.gen-cover.lg{padding:18px 14px 16px 20px}
+.gen-cover.lg .gen-cat{font-size:10px;padding-bottom:6px}
+.gen-cover.lg .gen-title{font-size:19px;line-height:1.18}
+.gen-cover.lg .gen-author{font-size:12px}
+
+.book-title{
+  margin:0;font:700 18px/24px var(--font-head);color:var(--ink);
+}
+.book-meta{
+  margin:3px 0 8px;font:400 12.5px/18px var(--font-body);color:var(--mut);
+}
+.book-syn{
+  margin:0 0 14px;font:400 14px/21px var(--font-body);color:var(--ink);
+  max-width:62ch;
+}
+.row-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.mobile-only{display:none}
+
+.rack-code{
+  font:600 13.5px/18px var(--font-mono);color:var(--pri);display:block;margin-bottom:3px;
+}
+.rack-status{
+  font:600 12px/16px var(--font-body);color:var(--sec);display:block;margin-bottom:10px;
+}
+.rack-status.out{color:var(--err)}
+
+/* View 2: Full-Width Library Map (Opsi 2A — 2D Canvas + 3D Three.js Focus) */
+.map-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.map-card{
+  background:var(--surf);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:18px;
+  box-shadow:var(--sh-sm);
   display:flex;flex-direction:column;gap:14px;
 }
-.welcome-box h3{margin:2px 0 0;font-size:19px;font-weight:800;line-height:1.25}
-.guide-list{display:grid;gap:10px;margin:2px 0 0;padding:0;list-style:none}
-.guide-list li{
-  display:flex;gap:12px;align-items:flex-start;
-  padding:11px 13px;border-radius:15px;
-  background:var(--surf);border:1px solid var(--line);
-  font-size:13px;
-}
-.guide-num{
-  width:24px;height:24px;border-radius:8px;flex:none;
-  display:grid;place-items:center;
-  background:var(--pri-soft);color:var(--pri);
-  font:800 12px 'IBM Plex Mono',monospace;
-}
-.guide-list b{display:block;font-size:13.5px;margin-bottom:1px}
-.guide-list span{color:var(--mut);font-size:12.5px}
-
-/* Full-width Interactive Map Section */
-#mapcard{
-  grid-column:1/-1;
-  padding:22px 24px;
-  display:flex;flex-direction:column;gap:14px;
-}
-.hd{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.hd h3{margin:0;font-size:19px;font-weight:800;letter-spacing:-.01em}
-.hd p{margin:2px 0 0;color:var(--mut);font-size:13px}
-
 .stage{
-  position:relative;border-radius:20px;overflow:hidden;
-  aspect-ratio:240/125;max-height:540px;width:100%;
-  border:2px solid var(--line);
-  background:var(--surf2);
+  position:relative;border-radius:10px;overflow:hidden;
+  aspect-ratio:240/126;max-height:540px;width:100%;
+  border:1px solid var(--line);
+  background:var(--surf-low);
 }
-#pane{position:absolute;inset:0;transition:transform .7s cubic-bezier(.65,0,.35,1),opacity .45s}
-#pane.out{opacity:0;transform:scale(2.1);pointer-events:none}
+#pane{position:absolute;inset:0;transition:transform 420ms cubic-bezier(.2,0,0,1),opacity 320ms ease}
+#pane.out{opacity:0;transform:scale(1.85);pointer-events:none}
 #cv{width:100%;height:100%;display:block;cursor:pointer}
-.ag{position:absolute;left:0;top:0;pointer-events:none;transition:opacity .35s;will-change:transform}
-.ag svg{width:19px;height:19px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+.ag{position:absolute;left:0;top:0;pointer-events:none;transition:opacity .3s;will-change:transform}
+.ag svg{width:18px;height:18px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.28))}
 .ag .lab{
-  position:absolute;left:15px;top:14px;white-space:nowrap;
-  font:700 11px 'Plus Jakarta Sans',system-ui,sans-serif;
-  padding:2px 9px;border-radius:99px;color:#fff;
-  box-shadow:0 3px 8px rgba(0,0,0,.22);
+  position:absolute;left:14px;top:13px;white-space:nowrap;
+  font:600 11px var(--font-body);
+  padding:2px 8px;border-radius:99px;color:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.22);
 }
 #v3{
-  position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .45s;
-  background:radial-gradient(circle at 50% 35%,var(--surf),var(--surf2));
+  position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity 320ms ease;
+  background:radial-gradient(circle at 50% 35%,var(--surf),var(--surf-low));
 }
 #v3.in{opacity:1;pointer-events:auto}
 #v3 canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#v3 canvas:active{cursor:grabbing}
 #bar{position:absolute;z-index:3;left:14px;top:14px;display:flex;gap:8px;align-items:center}
-#bar[hidden]{display:none}
+#shl{
+  font:600 12px/16px var(--font-mono);
+  padding:5px 10px;border-radius:7px;
+  background:var(--surf);border:1px solid var(--line);color:var(--pri);
+}
 #hint{
   position:absolute;z-index:3;left:50%;bottom:14px;transform:translateX(-50%);
-  font-size:12.5px;font-weight:600;color:var(--ink);
-  background:var(--surf-glass);border:1px solid var(--line);
-  padding:6px 15px;border-radius:99px;opacity:0;transition:.35s;white-space:nowrap;
-  backdrop-filter:blur(8px);
+  font:600 12px/16px var(--font-body);color:var(--ink);
+  background:var(--surf);border:1px solid var(--line);
+  padding:5px 14px;border-radius:99px;opacity:0;transition:opacity .3s;white-space:nowrap;
+  box-shadow:var(--sh-sm);
 }
 #hint.in{opacity:.95}
 
 .map-footer{
-  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+  font-size:12.5px;color:var(--mut);
 }
-.legend{
-  display:flex;gap:18px;flex-wrap:wrap;color:var(--mut);font-size:12.5px;font-weight:600;
-}
-.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-weight:600}
+.legend span{display:inline-flex;align-items:center;gap:6px}
 .legend span:before{content:'';width:10px;height:10px;border-radius:3px;background:var(--c)}
-.tip-text{font-size:12.5px;color:var(--mut)}
 
-/* Staff / Admin Technical Drawer (tersembunyi dari pengunjung biasa) */
+/* Interactive 3D Book Preview Modal (Opsi C) */
+dialog.book-modal{
+  background:var(--surf);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:24px;
+  box-shadow:var(--sh-xl);
+  max-width:700px;width:calc(100% - 28px);
+  margin:auto;
+}
+dialog.book-modal::backdrop{
+  background:rgba(28,28,25,.58);
+  backdrop-filter:blur(3px);
+}
+.modal-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:14px;
+  padding-bottom:14px;margin-bottom:18px;border-bottom:1px solid var(--line);
+}
+.modal-head h2{margin:0;font:700 20px/26px var(--font-head)}
+.modal-head p{margin:3px 0 0;font-size:13px;color:var(--mut)}
+.modal-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center;margin-bottom:20px;
+}
+
+.book-scene{
+  perspective:1200px;
+  background:var(--surf-low);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:26px 18px 18px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:316px;
+  user-select:none;
+  overflow:hidden;
+}
+.book-3d{
+  width:170px;height:245px;
+  position:relative;
+  transform-style:preserve-3d;
+  transition:transform 350ms cubic-bezier(.22,1,.36,1);
+  cursor:grab;
+}
+.book-3d.dragging{transition:none;cursor:grabbing}
+.book-face{position:absolute;inset:0;backface-visibility:hidden}
+.book-front-wrap{
+  position:absolute;inset:0;
+  transform-style:preserve-3d;
+  transform-origin:left center;
+  transition:transform 450ms cubic-bezier(.22,1,.36,1);
+  transform:translateZ(14px);
+}
+.book-3d.is-open .book-front-wrap{
+  transform:translateZ(14px) rotateY(-150deg);
+}
+.book-front-inner{
+  position:absolute;inset:0;
+  transform:rotateY(180deg);
+  backface-visibility:hidden;
+  background:var(--surf-low);
+  border:1px solid var(--line);
+  border-radius:4px 0 0 4px;
+}
+.book-spine{
+  position:absolute;top:0;left:0;
+  width:28px;height:245px;
+  transform:rotateY(-90deg) translateZ(14px);
+  transform-origin:left center;
+  display:flex;align-items:center;justify-content:center;
+  color:#FFFDF9;border-top:1px solid rgba(0,0,0,.15);border-bottom:1px solid rgba(0,0,0,.15);
+  overflow:hidden;
+}
+.book-spine span{
+  font:600 11px var(--font-head);
+  transform:rotate(-90deg);
+  white-space:nowrap;
+  max-width:210px;overflow:hidden;text-overflow:ellipsis;
+}
+.book-back{
+  position:absolute;inset:0;
+  transform:rotateY(180deg) translateZ(14px);
+  backface-visibility:hidden;
+  background:var(--surf-med);
+  border:1px solid var(--line);
+  border-radius:4px 0 0 4px;
+  padding:16px 14px;
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.book-back p{
+  margin:0;font-size:11.5px;line-height:1.5;color:var(--mut);
+  display:-webkit-box;-webkit-line-clamp:9;-webkit-box-orient:vertical;overflow:hidden;
+}
+.book-back-code{font:500 11px var(--font-mono);color:var(--ink)}
+.book-page-one{
+  position:absolute;inset:2px 4px 2px 2px;
+  transform:translateZ(12px);
+  background:var(--surf);
+  border:1px solid var(--line);
+  border-radius:0 4px 4px 0;
+  padding:14px 13px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  overflow:hidden;
+  box-shadow:inset 6px 0 12px rgba(0,0,0,.05);
+}
+.page1-kicker{font:600 10.5px var(--font-mono);color:var(--pri);display:block;margin-bottom:5px}
+.page1-h{margin:0 0 7px;font:700 13px/1.25 var(--font-head);color:var(--ink)}
+.page1-p{margin:0;font:400 11.5px/1.58 var(--font-body);color:var(--mut)}
+.page1-num{font:500 10.5px var(--font-mono);color:var(--mut);text-align:right}
+.book-pages-edge{
+  position:absolute;top:2px;right:0;
+  width:26px;height:241px;
+  transform:rotateY(90deg) translateZ(157px);
+  background:repeating-linear-gradient(to right,#f3f0eb 0px,#f3f0eb 2px,#e2ddd6 2px,#e2ddd6 4px);
+}
+.scene-hint{
+  margin-top:16px;font:600 11.5px var(--font-body);color:var(--mut);
+  display:flex;align-items:center;gap:10px;
+}
+
+.modal-info{display:flex;flex-direction:column;gap:12px}
+.syn-box{
+  background:var(--surf-low);border:1px solid var(--line);border-radius:10px;padding:14px;
+}
+.syn-label{font:600 11.5px var(--font-body);color:var(--mut);display:block;margin-bottom:5px}
+.syn-box p{margin:0;font-size:13.5px;line-height:1.58;color:var(--ink)}
+.meta-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+}
+.meta-cell{
+  background:var(--surf-low);border:1px solid var(--line);border-radius:8px;padding:8px 10px;
+}
+.meta-cell span{display:block;font-size:11px;color:var(--mut)}
+.meta-cell b{display:block;font-size:12.5px;margin-top:2px}
+.meta-cell b.mono{font-family:var(--font-mono);color:var(--pri)}
+
+.modal-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding-top:14px;border-top:1px solid var(--line);
+}
+
+/* Staff Drawer (Petugas — tersembunyi dari pengunjung biasa) */
 .drawer-backdrop{
   position:fixed;inset:0;z-index:60;
-  background:rgba(15,11,9,.46);
-  backdrop-filter:blur(4px);
-  opacity:0;pointer-events:none;
-  transition:opacity .22s ease;
+  background:rgba(28,28,25,.48);backdrop-filter:blur(3px);
+  opacity:0;pointer-events:none;transition:opacity 200ms ease;
 }
 .drawer-backdrop.open{opacity:1;pointer-events:auto}
 .drawer{
   position:fixed;top:0;right:0;bottom:0;z-index:61;
-  width:min(460px,95vw);
+  width:min(470px,95vw);
   background:var(--surf);
   border-left:1px solid var(--line);
-  box-shadow:-16px 0 42px rgba(0,0,0,.25);
+  box-shadow:-16px 0 42px rgba(0,0,0,.22);
   padding:20px;
-  display:flex;flex-direction:column;gap:15px;
+  display:flex;flex-direction:column;gap:14px;
   overflow-y:auto;
   transform:translateX(100%);
-  transition:transform .26s cubic-bezier(.25,.8,.25,1);
+  transition:transform 240ms cubic-bezier(.2,0,0,1);
 }
 .drawer.open{transform:translateX(0)}
 .drawer-head{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding-bottom:10px;border-bottom:1px solid var(--line);
 }
-.drawer-head h3{margin:2px 0 0;font-size:17px;font-weight:800}
-.drawer-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:13px}
+.drawer-head h3{margin:2px 0 0;font:700 17px/22px var(--font-head)}
+.drawer-tabs{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;
+  border-radius:9px;background:var(--surf-med);border:1px solid var(--line);
+}
 .drawer-tabs button{
   border:0;background:transparent;color:var(--mut);
-  font:700 12.5px 'Plus Jakarta Sans',system-ui,sans-serif;
-  padding:8px 10px;border-radius:9px;cursor:pointer;transition:all .15s;
+  font:600 12.5px var(--font-body);padding:7px 10px;border-radius:6px;cursor:pointer;
 }
 .drawer-tabs button.on{background:var(--surf);color:var(--ink);box-shadow:var(--sh-sm)}
-.drawer-pane{display:flex;flex-direction:column;gap:15px}
-.drawer-pane[hidden]{display:none}
-.sec-block{display:flex;flex-direction:column;gap:9px}
-.sec-block h4{margin:0;font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
+.drawer-pane{display:flex;flex-direction:column;gap:14px}
+.sec-block{display:flex;flex-direction:column;gap:8px}
+.sec-block h4{margin:0;font:700 11.5px var(--font-body);color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
 
 .uid-banner{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:10px 12px;border-radius:12px;
-  background:var(--amb-soft);border:1px solid var(--amb-bright);
-  font-size:12.5px;
+  padding:10px 12px;border-radius:10px;
+  background:var(--warn-soft);border:1px solid var(--warn);font-size:12.5px;
 }
-.uid-banner[hidden]{display:none}
-.uid-banner b{font-family:'IBM Plex Mono',monospace;color:var(--ink)}
+.uid-banner b{font-family:var(--font-mono)}
 
-.bform{display:grid;gap:10px;padding:13px;border-radius:15px;background:var(--surf2);border:1px solid var(--line)}
+.bform{
+  display:grid;gap:10px;padding:13px;border-radius:10px;
+  background:var(--surf-low);border:1px solid var(--line);
+}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .fld{display:flex;flex-direction:column;gap:4px}
-.fld label{font-size:11.5px;font-weight:700;color:var(--mut)}
-.fld input,.fld select{
-  width:100%;border:1px solid var(--line-strong);border-radius:10px;
-  padding:8px 10px;background:var(--surf);color:var(--ink);
-  font:600 13px 'Plus Jakarta Sans',system-ui,sans-serif;
+.fld label{font:600 11.5px var(--font-body);color:var(--mut)}
+.fld input,.fld select,.fld textarea{
+  width:100%;border:1px solid var(--line);border-radius:8px;
+  padding:7px 10px;background:var(--surf);color:var(--ink);
+  font:500 13px/1.4 var(--font-body);
 }
-.fld input.mono{font-family:'IBM Plex Mono',monospace;text-transform:uppercase}
+.fld textarea{resize:vertical;min-height:56px}
+.fld input.mono{font-family:var(--font-mono);text-transform:uppercase}
 .color-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.sw-dot{
-  width:22px;height:22px;border-radius:7px;border:2px solid transparent;cursor:pointer;padding:0;
-}
+.sw-dot{width:22px;height:22px;border-radius:6px;border:2px solid transparent;cursor:pointer;padding:0}
 .sw-dot.on{border-color:var(--ink);transform:scale(1.08)}
-.fld input[type="color"]{width:30px;height:26px;padding:2px;border-radius:7px;cursor:pointer}
+.fld input[type="color"]{width:30px;height:24px;padding:1px;border-radius:6px;cursor:pointer}
 
-.mg-list{display:grid;gap:7px;max-height:260px;overflow:auto;padding-right:2px}
+.mg-list{display:grid;gap:7px;max-height:250px;overflow:auto;padding-right:2px}
 .mg-row{
   display:flex;align-items:center;gap:9px;
-  padding:8px 10px;border-radius:12px;background:var(--surf2);border:1px solid var(--line);
+  padding:8px 10px;border-radius:9px;background:var(--surf-low);border:1px solid var(--line);
 }
-.mg-sp{width:10px;height:34px;border-radius:4px;flex:none}
+.mg-sp{width:10px;height:34px;border-radius:3px;flex:none}
 .mg-info{min-width:0;flex:1}
 .mg-info b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mg-info small{display:block;color:var(--mut);font:500 11px 'IBM Plex Mono',monospace;margin-top:1px}
+.mg-info small{display:block;color:var(--mut);font:500 11px var(--font-mono);margin-top:1px}
 .mg-acts{display:flex;gap:5px;flex:none}
-.btn.danger{color:var(--err);border-color:var(--err-soft);background:var(--err-soft)}
-.btn.danger:hover{border-color:var(--err)}
 
 .hw-row{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:10px 12px;border-radius:12px;background:var(--surf2);border:1px solid var(--line);
-  font-size:12.5px;
+  padding:9px 11px;border-radius:9px;background:var(--surf-low);border:1px solid var(--line);font-size:12.5px;
 }
 .hw-row b{display:block;font-size:12.5px}
-.hw-row small{display:block;color:var(--mut);font:500 11px 'IBM Plex Mono',monospace;margin-top:2px}
-.badge{
-  padding:3px 9px;border-radius:99px;font:700 10.5px 'IBM Plex Mono',monospace;text-transform:uppercase;flex:none;
-}
-.badge.on{background:var(--sec-soft);color:var(--sec)}
-.badge.warn{background:var(--amb-soft);color:var(--amb)}
-.badge.off{background:var(--err-soft);color:var(--err)}
-
+.hw-row small{display:block;color:var(--mut);font:500 11px var(--font-mono);margin-top:2px}
+.badge{padding:3px 8px;border-radius:99px;font:600 10.5px var(--font-mono);text-transform:uppercase;flex:none}
+.badge.on{background:var(--sec-soft);color:var(--on-sec-soft)}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.badge.off{background:var(--err-soft);color:var(--on-err-soft)}
 .led-dots{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .led-dot{
-  display:flex;align-items:center;gap:6px;
-  padding:6px 9px;border-radius:10px;
-  background:var(--surf2);border:1px solid var(--line);
-  font:700 11px 'IBM Plex Mono',monospace;color:var(--mut);
+  display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:8px;
+  background:var(--surf-low);border:1px solid var(--line);
+  font:600 11px var(--font-mono);color:var(--mut);
 }
-.led-dot i{width:10px;height:10px;border-radius:50%;background:var(--line-strong);transition:all .2s}
-.led-dot.search{color:var(--amb);border-color:var(--amb-bright)}
-.led-dot.search i{background:var(--amb-bright);box-shadow:0 0 10px var(--amb-bright)}
-.led-dot.ok{color:var(--sec);border-color:var(--sec)}
-.led-dot.ok i{background:var(--sec);box-shadow:0 0 10px var(--sec)}
-.led-dot.borrow{color:var(--blu);border-color:var(--blu)}
-.led-dot.borrow i{background:var(--blu);box-shadow:0 0 10px var(--blu)}
-.led-dot.err{color:var(--err);border-color:var(--err)}
-.led-dot.err i{background:var(--err);box-shadow:0 0 10px var(--err)}
-
+.led-dot i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.led-dot.search{color:var(--warn);border-color:var(--warn)}.led-dot.search i{background:#F59E0B;box-shadow:0 0 8px #F59E0B}
+.led-dot.ok{color:var(--sec);border-color:var(--sec)}.led-dot.ok i{background:var(--sec)}
+.led-dot.borrow{color:var(--blu);border-color:var(--blu)}.led-dot.borrow i{background:var(--blu)}
+.led-dot.err{color:var(--err);border-color:var(--err)}.led-dot.err i{background:var(--err)}
 .node-empty{
-  padding:10px 12px;border-radius:12px;border:1px dashed var(--line-strong);
+  padding:10px;border-radius:9px;border:1px dashed var(--line);
   font-size:12px;color:var(--mut);text-align:center;
 }
 #log{
-  height:165px;overflow:auto;border-radius:12px;padding:10px 12px;
-  font:500 11.5px/1.6 'IBM Plex Mono',monospace;color:var(--mut);
+  height:160px;overflow:auto;border-radius:9px;padding:10px;
+  background:var(--surf-low);border:1px solid var(--line);
+  font:500 11px/1.6 var(--font-mono);color:var(--mut);
 }
-#log div{padding:2px 0;border-bottom:1px dashed var(--line)}
+#log div{padding:2px 0;border-bottom:1px dashed var(--line-soft)}
 #log div:last-child{border-bottom:0}
-#log .ts{color:var(--pri);font-weight:700;margin-right:6px}
-#log .lat{color:var(--sec);font-weight:600;margin-left:4px}
+#log .ts{color:var(--pri);font-weight:600;margin-right:6px}
+#log .lat{color:var(--sec);margin-left:4px}
 
-/* Toast Notification */
+/* Toast */
 #toasts{
-  position:fixed;right:20px;bottom:20px;z-index:70;
+  position:fixed;right:18px;bottom:18px;z-index:80;
   display:flex;flex-direction:column;gap:8px;max-width:340px;pointer-events:none;
 }
 .toast{
   pointer-events:auto;
-  display:flex;align-items:center;gap:10px;
-  padding:12px 15px;border-radius:14px;
-  background:var(--surf);border:1px solid var(--line-strong);
-  box-shadow:0 12px 30px rgba(0,0,0,.18);
-  font-size:13.5px;font-weight:600;color:var(--ink);
-  animation:toastIn .22s ease-out;
+  padding:11px 14px;border-radius:10px;
+  background:var(--surf);border:1px solid var(--line);
+  box-shadow:var(--sh-md);
+  font:600 13px/1.4 var(--font-body);color:var(--ink);
+  animation:toastIn 180ms ease-out;
 }
 .toast.ok{border-left:4px solid var(--sec)}
 .toast.err{border-left:4px solid var(--err)}
-.toast.info{border-left:4px solid var(--amb-bright)}
-@keyframes toastIn{from{opacity:0;transform:translateY(10px) scale(.97)}}
+.toast.info{border-left:4px solid var(--pri)}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}}
 
 .sr{position:absolute;left:-9999px}
 
-@media(max-width:980px){
-  #search,#active{grid-column:1/-1}
-  .stage{aspect-ratio:240/150}
+@media(max-width:860px){
+  table.catalog th.col-rack,table.catalog td.col-rack{display:none}
+  .mobile-only{display:inline-flex}
+  .modal-grid{grid-template-columns:1fr}
 }
-@media(max-width:600px){
-  .wrap{padding:10px;gap:14px}
-  header{padding:10px 12px}
-  #search,#active,#mapcard{padding:16px}
-  #list{grid-template-columns:1fr;max-height:220px}
-  .tip-text{display:none}
+@media(max-width:640px){
+  .header-inner{padding:12px 14px}
+  main{padding:18px 14px 36px}
+  table.catalog th,table.catalog td{padding:14px 12px}
+  table.catalog th.col-cover{width:94px}
+  .cover-btn{width:76px}
+  .stage{aspect-ratio:240/152}
 }
 @media(prefers-reduced-motion:reduce){
-  *{animation:none!important;transition-duration:.12s!important}
+  *{animation:none!important;transition-duration:80ms!important}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand">
-      <div class="logo" aria-hidden="true">
-        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round">
-          <path d="M4 20V5M9 20V8M14 20V4M19.5 20l-3-14"/>
-        </svg>
-      </div>
-      <div>
-        <b>LIBRA-TWIN</b>
-        <small>Panduan Lokasi Buku Perpustakaan</small>
-      </div>
-    </div>
 
-    <div class="header-right">
-      <div class="avail-pill" id="availPill"><i></i><span id="availTxt">Memuat koleksi…</span></div>
-      <button class="btn sm soft" id="th" title="Ganti tema terang/gelap">Tema</button>
-      <button class="btn sm ghost" id="btnStaff" title="Panel Petugas &amp; Diagnostik IoT">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span>Petugas</span>
-      </button>
+  <!-- Header Shell (Opsi C) -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a class="brand" href="#" id="brandHome">
+          <div class="logo" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </div>
+          <div>
+            <span class="brand-title">LIBRA-TWIN</span>
+            <span class="brand-sub">Katalog &amp; Panduan Lokasi Buku</span>
+          </div>
+        </a>
+
+        <nav class="seg-nav" aria-label="Tampilan utama">
+          <button id="tab-catalog" type="button" class="seg-btn active">Daftar Buku</button>
+          <button id="tab-map" type="button" class="seg-btn">Denah Rak <i id="mapActiveDot" class="seg-dot" hidden></i></button>
+        </nav>
+      </div>
+
+      <div class="header-right">
+        <form id="search-form" class="search-box" role="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="book-search-input" type="search" placeholder="Cari judul buku, penulis, atau kode rak…" aria-label="Cari judul buku, penulis, atau kode rak" autocomplete="off">
+          <button type="submit" class="btn pri sm">Cari</button>
+        </form>
+
+        <button id="th" type="button" class="btn icon-btn soft" title="Ganti tema terang / gelap" aria-label="Ganti tema">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+
+        <button id="btnStaff" type="button" class="btn icon-btn soft" title="Panel Petugas Perpustakaan" aria-label="Panel Petugas">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
     </div>
   </header>
 
-  <section id="search" class="card">
-    <div>
-      <div class="eyebrow">Katalog Perpustakaan</div>
-      <h1>Mau cari buku apa hari ini?</h1>
-      <p class="sub">Cari judul, pengarang, atau pilih kategori. Lampu pada rak tujuan akan menyala otomatis untuk memandu Anda.</p>
-    </div>
-
-    <div class="search-row">
-      <label class="inp sunk">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Contoh: Clean Code, Laskar Pelangi, Fisika…" autocomplete="off" aria-label="Cari buku">
-      </label>
-      <div class="avail-seg sunk" id="availFilter" role="group" aria-label="Filter ketersediaan">
-        <button data-f="all" class="on">Semua</button>
-        <button data-f="avail">Tersedia</button>
-        <button data-f="out">Dipinjam</button>
+  <!-- Active Lamp Guidance Strip -->
+  <div id="guideStrip" class="guide-strip" hidden>
+    <div class="guide-strip-inner">
+      <div class="guide-msg">
+        <i class="guide-lamp"></i>
+        <span id="guideText">Lampu panduan rak sedang menyala.</span>
+      </div>
+      <div class="guide-actions">
+        <button id="btnGuideMap" type="button" class="btn sm">Lihat Denah</button>
+        <button id="btnGuideCancel" type="button" class="btn sm pri">Padamkan Lampu</button>
       </div>
     </div>
+  </div>
 
-    <div class="chips sunk" id="chips"></div>
-    <ul id="list"></ul>
-  </section>
+  <!-- Main Content -->
+  <main>
 
-  <section id="active" class="card" aria-live="polite"></section>
+    <!-- View 1: Full-Focus Book Catalog Table (Opsi C) -->
+    <section id="view-catalog" aria-label="Katalog buku utama">
+      <div class="section-top">
+        <div>
+          <h1 class="page-h1">Daftar Koleksi Perpustakaan</h1>
+          <p class="page-sub">Tampilan katalog lapang dengan sampul di kiri dan sinopsis di kanan. Klik buku untuk putar 3D &amp; baca Halaman 1.</p>
+        </div>
+        <span id="availPill" class="avail-count"><i></i><span id="availTxt">Memuat koleksi…</span></span>
+      </div>
 
-  <section id="mapcard" class="card">
-    <div class="hd">
+      <div class="filter-bar">
+        <div class="cat-pills" id="catPills"></div>
+        <div class="seg-nav" id="availFilter" role="group" aria-label="Filter status ketersediaan">
+          <button data-f="all" type="button" class="seg-btn active">Semua</button>
+          <button data-f="avail" type="button" class="seg-btn">Tersedia</button>
+          <button data-f="out" type="button" class="seg-btn">Dipinjam</button>
+        </div>
+      </div>
+
+      <div class="table-shell">
+        <div class="table-wrap">
+          <table class="catalog">
+            <thead>
+              <tr>
+                <th scope="col" class="col-cover">Sampul Buku</th>
+                <th scope="col">Detail &amp; Sinopsis</th>
+                <th scope="col" class="col-rack">Lokasi Rak</th>
+              </tr>
+            </thead>
+            <tbody id="book-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 2: Full-Width Library Map (Opsi 2A — 2D Top-Down + 3D Three.js Focus) -->
+    <section id="view-map" hidden aria-label="Denah rak perpustakaan">
+      <div class="section-top">
+        <div>
+          <h1 class="page-h1">Denah Rak Perpustakaan — Lantai 1</h1>
+          <p id="map-subtitle" class="page-sub">Tampilan atas 2D • Klik rak untuk masuk ke Fokus 3D</p>
+        </div>
+
+        <div class="map-controls">
+          <div class="seg-nav" aria-label="Mode tampilan denah">
+            <button id="btn-view-2d" type="button" class="seg-btn active">Tampilan Atas 2D</button>
+            <button id="btn-view-3d" type="button" class="seg-btn">Fokus 3D</button>
+          </div>
+          <div class="seg-nav" id="shelfTabs" aria-label="Pilih rak"></div>
+        </div>
+      </div>
+
+      <div class="map-card">
+        <div class="stage" id="stage">
+          <div id="pane">
+            <canvas id="cv" width="240" height="150" aria-label="Denah perpustakaan tampak atas"></canvas>
+            <div id="ag"></div>
+          </div>
+          <div id="v3" aria-label="Tampilan 3D rak buku"></div>
+          <div id="bar" hidden>
+            <button id="back" type="button" class="btn sm">← Kembali ke 2D</button>
+            <span id="shl">RAK A</span>
+          </div>
+          <div id="hint">Seret untuk memutar rak · klik buku di rak untuk pratinjau 3D &amp; Halaman 1</div>
+        </div>
+
+        <div class="map-footer">
+          <div class="legend">
+            <span style="--c:#366758">Rute pencarian Anda</span>
+            <span style="--c:#973311">Pengunjung lain</span>
+            <span style="--c:#D97706">Lampu rak menyala</span>
+          </div>
+          <span>Klik rak pada denah 2D untuk Fokus 3D · Klik buku pada Rak 3D untuk membaca Halaman 1</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Interactive 3D Book Preview Modal (Rotate 360° & Flip Open Page 1) -->
+  <dialog id="book-modal" class="book-modal" aria-labelledby="modal-book-title">
+    <div class="modal-head">
       <div>
-        <h3>Denah Ruang Baca &amp; Rak Buku</h3>
-        <p>Ikuti garis penuntun dari pintu masuk, atau klik rak mana saja untuk melihat susunan bukunya secara 3D.</p>
+        <h2 id="modal-book-title">Judul Buku</h2>
+        <p id="modal-book-author">Penulis • RAK-A1</p>
       </div>
-      <div class="row" id="tabs"></div>
+      <button id="btn-close-modal" type="button" class="btn icon-btn soft" aria-label="Tutup pratinjau">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
     </div>
 
-    <div class="stage" id="stage">
-      <div id="pane">
-        <canvas id="cv" width="240" height="150" aria-label="Denah perpustakaan tampak atas"></canvas>
-        <div id="ag"></div>
+    <div class="modal-grid">
+      <div class="book-scene">
+        <div id="book-3d-object" class="book-3d" style="transform:rotateY(-22deg) rotateX(6deg)">
+          <div class="book-page-one">
+            <div>
+              <span class="page1-kicker">HALAMAN 1</span>
+              <p id="book-page1-heading" class="page1-h"></p>
+              <p id="book-page1-text" class="page1-p"></p>
+            </div>
+            <span class="page1-num">hal. 1</span>
+          </div>
+          <div class="book-pages-edge"></div>
+          <div id="book-spine" class="book-spine">
+            <span id="book-spine-title"></span>
+          </div>
+          <div class="book-back">
+            <p id="book-back-synopsis"></p>
+            <span id="book-back-code" class="book-back-code"></span>
+          </div>
+          <div class="book-front-wrap">
+            <div id="book-front-face" class="book-face" style="border-radius:0 4px 4px 0;overflow:hidden;border:1px solid var(--line);box-shadow:0 6px 16px rgba(0,0,0,.18)"></div>
+            <div class="book-front-inner"></div>
+          </div>
+        </div>
+        <div class="scene-hint">
+          <span>Seret buku untuk memutar 360°</span>
+          <button id="btn-reset-rot" type="button" class="btn sm soft" style="padding:2px 8px;font-size:11px">Reset</button>
+        </div>
       </div>
-      <div id="v3" aria-label="Tampilan 3D rak"></div>
-      <div id="bar" hidden>
-        <button class="btn sm" id="back">← Kembali ke denah</button>
-        <span class="tg" id="shl"></span>
+
+      <div class="modal-info">
+        <div class="syn-box">
+          <span class="syn-label">Sinopsis</span>
+          <p id="modal-synopsis"></p>
+        </div>
+
+        <div class="meta-grid">
+          <div class="meta-cell"><span>Lokasi Rak</span><b id="modal-rack" class="mono">RAK-A1</b></div>
+          <div class="meta-cell"><span>Status</span><b id="modal-status">Tersedia</b></div>
+          <div class="meta-cell"><span>Penerbit &amp; Tahun</span><b id="modal-pub">-</b></div>
+          <div class="meta-cell"><span>Kategori</span><b id="modal-cat">-</b></div>
+        </div>
+
+        <button id="btn-toggle-page1" type="button" class="btn sec" style="width:100%;padding:10px 16px">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span id="toggle-page1-label">Buka Halaman 1</span>
+        </button>
       </div>
-      <div id="hint">Seret untuk memutar rak · klik buku untuk memilih · tekan Esc untuk kembali</div>
     </div>
 
-    <div class="map-footer">
-      <div class="legend">
-        <span style="--c:#236c5b">Rute pencarian Anda</span>
-        <span style="--c:#b84822">Pengunjung lain</span>
-        <span style="--c:#d88b16">Rak dengan lampu menyala</span>
+    <div class="modal-foot">
+      <button id="btn-modal-locate" type="button" class="btn pri">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span id="modal-locate-label">Tunjukkan di Rak 3D &amp; Nyalakan Lampu</span>
+      </button>
+      <button id="btn-modal-close-footer" type="button" class="btn soft">Tutup</button>
+    </div>
+  </dialog>
+
+  <!-- Staff Drawer (Petugas: Kelola Buku + IoT/MQTT/Demo) -->
+  <div class="drawer-backdrop" id="drawerBg"></div>
+  <aside class="drawer" id="drawer" aria-label="Panel Petugas Perpustakaan">
+    <div class="drawer-head">
+      <div>
+        <span style="font:700 11px var(--font-mono);color:var(--pri);letter-spacing:.08em;text-transform:uppercase">Mode Petugas</span>
+        <h3>Kelola Buku &amp; Perangkat</h3>
       </div>
-      <span class="tip-text">Klik Rak A, B, atau C pada denah untuk tampilan 3D</span>
-    </div>
-  </section>
-</div>
-
-<!-- Drawer Khusus Petugas / Admin (tersembunyi dari pengunjung umum) -->
-<div class="drawer-backdrop" id="drawerBg"></div>
-<aside class="drawer" id="drawer" aria-label="Panel Petugas Perpustakaan">
-  <div class="drawer-head">
-    <div>
-      <div class="eyebrow" style="color:var(--pri)">Mode Petugas</div>
-      <h3>Kelola Buku &amp; Perangkat</h3>
-    </div>
-    <button class="btn sm soft" id="btnCloseStaff">Tutup ✕</button>
-  </div>
-
-  <div class="drawer-tabs sunk" id="drawerTabs">
-    <button data-tab="books" class="on">Kelola Buku</button>
-    <button data-tab="iot">IoT &amp; Demo</button>
-  </div>
-
-  <!-- TAB 1: KELOLA BUKU -->
-  <div class="drawer-pane" id="paneBooks">
-    <div class="uid-banner" id="uidBanner" hidden>
-      <div>Tag RFID baru terbaca: <b id="uidBannerVal">-</b> <span id="uidBannerRdr"></span></div>
-      <button class="btn sm pri" id="btnUseUid" type="button">Pakai UID</button>
+      <button class="btn sm soft" id="btnCloseStaff" type="button">Tutup ✕</button>
     </div>
 
-    <form class="bform" id="bookForm">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <b id="formTitle" style="font-size:13.5px">Tambah Buku Baru</b>
-        <button class="btn sm soft" id="btnCancelEdit" type="button" hidden>Batal Edit</button>
+    <div class="drawer-tabs" id="drawerTabs">
+      <button data-tab="books" type="button" class="on">Kelola Buku</button>
+      <button data-tab="iot" type="button">IoT &amp; Demo</button>
+    </div>
+
+    <!-- TAB 1: KELOLA BUKU -->
+    <div class="drawer-pane" id="paneBooks">
+      <div class="uid-banner" id="uidBanner" hidden>
+        <div>Tag RFID baru terbaca: <b id="uidBannerVal">-</b> <span id="uidBannerRdr"></span></div>
+        <button class="btn sm pri" id="btnUseUid" type="button">Pakai UID</button>
       </div>
-      <div class="fld">
-        <label for="fTitle">Judul Buku *</label>
-        <input id="fTitle" required placeholder="Contoh: Pemrograman Mikrokontroler">
-      </div>
-      <div class="fld">
-        <label for="fAuthor">Pengarang *</label>
-        <input id="fAuthor" required placeholder="Contoh: Syahban Rangkuti">
-      </div>
-      <div class="fgrid">
+
+      <form class="bform" id="bookForm">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <b id="formTitle" style="font-size:13.5px">Tambah Buku Baru</b>
+          <button class="btn sm soft" id="btnCancelEdit" type="button" hidden>Batal Edit</button>
+        </div>
+
         <div class="fld">
-          <label for="fCat">Kategori</label>
-          <input id="fCat" list="catList" placeholder="Teknologi / Novel">
-          <datalist id="catList"></datalist>
+          <label for="fTitle">Judul Buku *</label>
+          <input id="fTitle" required placeholder="Contoh: Pemrograman Mikrokontroler">
+        </div>
+        <div class="fgrid">
+          <div class="fld">
+            <label for="fAuthor">Pengarang *</label>
+            <input id="fAuthor" required placeholder="Nama penulis">
+          </div>
+          <div class="fld">
+            <label for="fCat">Kategori</label>
+            <input id="fCat" list="catList" placeholder="Teknologi / Novel">
+            <datalist id="catList"></datalist>
+          </div>
+        </div>
+        <div class="fgrid">
+          <div class="fld">
+            <label for="fPub">Penerbit</label>
+            <input id="fPub" placeholder="Contoh: Gramedia">
+          </div>
+          <div class="fld">
+            <label for="fYear">Tahun Terbit</label>
+            <input id="fYear" placeholder="2024">
+          </div>
+        </div>
+        <div class="fgrid">
+          <div class="fld">
+            <label for="fComp">Lokasi Rak</label>
+            <select id="fComp">
+              <option value="A1">RAK-A1 (LED D1)</option>
+              <option value="A2">RAK-A2 (LED D2)</option>
+              <option value="B1">RAK-B1 (LED D3)</option>
+              <option value="B2">RAK-B2 (LED D4)</option>
+              <option value="C1">RAK-C1 (LED D5)</option>
+              <option value="C2">RAK-C2 (LED D6)</option>
+            </select>
+          </div>
+          <div class="fld">
+            <label for="fBorrowed">Status Buku</label>
+            <select id="fBorrowed">
+              <option value="0">Tersedia di Rak</option>
+              <option value="1">Sedang Dipinjam</option>
+            </select>
+          </div>
+        </div>
+        <div class="fgrid">
+          <div class="fld">
+            <label for="fUid">UID RFID (opsional)</label>
+            <input id="fUid" class="mono" placeholder="Contoh: E6348005">
+          </div>
+          <div class="fld">
+            <label for="fCover">URL Sampul (opsional)</label>
+            <input id="fCover" placeholder="https://... (kosong = otomatis)">
+          </div>
         </div>
         <div class="fld">
-          <label for="fComp">Lokasi Rak</label>
-          <select id="fComp">
-            <option value="A1">Rak A1 (LED D1)</option>
-            <option value="A2">Rak A2 (LED D2)</option>
-            <option value="B1">Rak B1 (LED D3)</option>
-            <option value="B2">Rak B2 (LED D4)</option>
-            <option value="C1">Rak C1 (LED D5)</option>
-            <option value="C2">Rak C2 (LED D6)</option>
-          </select>
-        </div>
-      </div>
-      <div class="fgrid">
-        <div class="fld">
-          <label for="fUid">UID RFID (opsional)</label>
-          <input id="fUid" class="mono" placeholder="Contoh: E6348005">
+          <label for="fSyn">Sinopsis Singkat</label>
+          <textarea id="fSyn" placeholder="Ringkasan isi buku yang tampil di daftar…"></textarea>
         </div>
         <div class="fld">
-          <label for="fBorrowed">Status Buku</label>
-          <select id="fBorrowed">
-            <option value="0">Tersedia di Rak</option>
-            <option value="1">Sedang Dipinjam</option>
-          </select>
+          <label for="fP1Title">Judul Halaman 1 (Pratinjau 3D)</label>
+          <input id="fP1Title" placeholder="Contoh: Bab 1: Pengantar">
+        </div>
+        <div class="fld">
+          <label for="fP1Text">Cuplikan Teks Halaman 1</label>
+          <textarea id="fP1Text" placeholder="Paragraf pembuka buku untuk pratinjau halaman pertama…"></textarea>
+        </div>
+        <div class="fld">
+          <label>Warna Sampul Bawaan</label>
+          <div class="color-row" id="colorSwatches">
+            <button type="button" class="sw-dot on" data-col="#973311" style="background:#973311"></button>
+            <button type="button" class="sw-dot" data-col="#366758" style="background:#366758"></button>
+            <button type="button" class="sw-dot" data-col="#2c4c74" style="background:#2c4c74"></button>
+            <button type="button" class="sw-dot" data-col="#b47318" style="background:#b47318"></button>
+            <button type="button" class="sw-dot" data-col="#6e4268" style="background:#6e4268"></button>
+            <button type="button" class="sw-dot" data-col="#4c6e32" style="background:#4c6e32"></button>
+            <input id="fColor" type="color" value="#973311" title="Pilih warna bebas">
+          </div>
+        </div>
+        <button class="btn pri" id="btnSubmitBook" type="submit">+ Tambah Buku ke Katalog</button>
+      </form>
+
+      <div class="sec-block">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <h4>Daftar Koleksi (<span id="mgCount">0</span>)</h4>
+          <input id="mgSearch" type="search" placeholder="Filter daftar…" style="width:155px;border:1px solid var(--line);border-radius:7px;padding:5px 9px;background:var(--surf-low);color:var(--ink);font:500 12px var(--font-body)">
+        </div>
+        <div class="mg-list" id="mgList"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: IOT & DEMO -->
+    <div class="drawer-pane" id="paneIot" hidden>
+      <div class="sec-block">
+        <h4>Koneksi Server &amp; MQTT</h4>
+        <div class="hw-row">
+          <div><b>Server WebSocket</b><small id="wsInfo">Menghubungkan…</small></div>
+          <span class="badge warn" id="wsBadge">WAIT</span>
+        </div>
+        <div class="hw-row">
+          <div><b>Broker MQTT (Mosquitto)</b><small id="mqttInfo">Memeriksa…</small></div>
+          <span class="badge warn" id="mqttBadge">WAIT</span>
+        </div>
+        <div class="hw-row">
+          <div><b>Latensi Respons Terakhir</b><small>Klik web → ACK server</small></div>
+          <span class="badge on" id="stLat">-</span>
         </div>
       </div>
-      <div class="fld">
-        <label>Warna Punggung Buku</label>
-        <div class="color-row" id="colorSwatches">
-          <button type="button" class="sw-dot on" data-col="#b54722" style="background:#b54722"></button>
-          <button type="button" class="sw-dot" data-col="#2f6f6a" style="background:#2f6f6a"></button>
-          <button type="button" class="sw-dot" data-col="#35507a" style="background:#35507a"></button>
-          <button type="button" class="sw-dot" data-col="#d9a441" style="background:#d9a441"></button>
-          <button type="button" class="sw-dot" data-col="#8a4f7d" style="background:#8a4f7d"></button>
-          <button type="button" class="sw-dot" data-col="#4c6b4a" style="background:#4c6b4a"></button>
-          <input id="fColor" type="color" value="#b54722" title="Pilih warna bebas">
+
+      <div class="sec-block">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h4>Node ESP32 Terhubung</h4>
+          <button class="btn sm soft" id="btnRefreshHw" type="button">Refresh</button>
+        </div>
+        <div id="espNodes" style="display:grid;gap:7px">
+          <div class="node-empty">Belum ada node ESP32 terhubung ke broker MQTT.</div>
         </div>
       </div>
-      <button class="btn pri" id="btnSubmitBook" type="submit">+ Tambah Buku ke Katalog</button>
-    </form>
 
-    <div class="sec-block">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <h4>Daftar Koleksi (<span id="mgCount">0</span>)</h4>
-        <input id="mgSearch" type="search" placeholder="Filter daftar…" style="width:155px;border:1px solid var(--line-strong);border-radius:9px;padding:5px 9px;background:var(--surf2);color:var(--ink);font:600 12px inherit">
-      </div>
-      <div class="mg-list" id="mgList"></div>
-    </div>
-  </div>
-
-  <!-- TAB 2: IOT & DEMO -->
-  <div class="drawer-pane" id="paneIot" hidden>
-    <div class="sec-block">
-      <h4>Koneksi Server &amp; MQTT</h4>
-      <div class="hw-row">
-        <div>
-          <b>Server WebSocket</b>
-          <small id="wsInfo">Menghubungkan…</small>
+      <div class="sec-block">
+        <h4>Status 6 LED Rak (WS2812B)</h4>
+        <div class="led-dots" id="ledDots"></div>
+        <div style="display:flex;gap:7px">
+          <button class="btn sm soft" id="btnTestLed" type="button" style="flex:1">Uji LED</button>
+          <button class="btn sm soft" id="btnTestBuzz" type="button" style="flex:1">Uji Buzzer</button>
+          <button class="btn sm soft" id="btnTestClear" type="button" style="flex:1">Padamkan</button>
         </div>
-        <span class="badge warn" id="wsBadge">WAIT</span>
       </div>
-      <div class="hw-row">
-        <div>
-          <b>Broker MQTT (Mosquitto)</b>
-          <small id="mqttInfo">Memeriksa…</small>
+
+      <div class="sec-block">
+        <h4>Simulasi Pindai RFID (Untuk Demo)</h4>
+        <div style="display:flex;gap:7px">
+          <button class="btn sm sec" id="ok" type="button" style="flex:1">Ambil Benar ✓</button>
+          <button class="btn sm soft" id="bad" type="button" style="flex:1">Salah Buku</button>
         </div>
-        <span class="badge warn" id="mqttBadge">WAIT</span>
       </div>
-      <div class="hw-row">
-        <div>
-          <b>Latensi Respons Terakhir</b>
-          <small>Waktu klik web → ACK server</small>
+
+      <div class="sec-block">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h4>Log Aktivitas Sistem</h4>
+          <button class="btn sm soft" id="btnClearLog" type="button">Bersihkan</button>
         </div>
-        <span class="badge on" id="stLat">-</span>
+        <div id="log" role="log"></div>
       </div>
     </div>
+  </aside>
 
-    <div class="sec-block">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <h4>Node ESP32 Terhubung</h4>
-        <button class="btn sm soft" id="btnRefreshHw">Refresh</button>
-      </div>
-      <div id="espNodes" style="display:grid;gap:7px">
-        <div class="node-empty">Belum ada ESP32 terhubung ke broker MQTT.</div>
-      </div>
-    </div>
-
-    <div class="sec-block">
-      <h4>Status 6 LED Rak (WS2812B)</h4>
-      <div class="led-dots" id="ledDots"></div>
-      <div class="row">
-        <button class="btn sm soft" id="btnTestLed">Uji LED</button>
-        <button class="btn sm soft" id="btnTestBuzz">Uji Buzzer</button>
-        <button class="btn sm soft" id="btnTestClear">Padamkan</button>
-      </div>
-    </div>
-
-    <div class="sec-block">
-      <h4>Simulasi Pindai RFID (Untuk Demo)</h4>
-      <div class="row">
-        <button class="btn sm sec" id="ok">Simulasi Ambil Benar ✓</button>
-        <button class="btn sm soft" id="bad">Simulasi Salah Buku</button>
-      </div>
-    </div>
-
-    <div class="sec-block">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <h4>Log Aktivitas Sistem</h4>
-        <button class="btn sm soft" id="btnClearLog">Bersihkan</button>
-      </div>
-      <div id="log" class="sunk" role="log"></div>
-    </div>
-  </div>
-</aside>
-
-<div id="toasts" aria-live="polite"></div>
-<div class="sr" id="live" aria-live="polite"></div>
+  <div id="toasts" aria-live="polite"></div>
+  <div class="sr" id="live" aria-live="polite"></div>
 
 <script src="three.min.js" defer></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Theme persistence
@@ -832,101 +1120,43 @@ header{
     drawV(performance.now());
   };
 
-  // Staff Drawer + Tabs
-  let drawerOpen = false;
-  let drawerTab = 'books';
-  let editingBookId = null;
-
-  function setDrawerTab(tab) {
-    drawerTab = tab;
-    $('#drawerTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-    $('#paneBooks').hidden = tab !== 'books';
-    $('#paneIot').hidden = tab !== 'iot';
-    if (tab === 'iot' && drawerOpen) fetchHardwareStatus();
-    if (tab === 'books') renderManageList();
-  }
-
-  function setDrawer(open) {
-    drawerOpen = open;
-    $('#drawer').classList.toggle('open', open);
-    $('#drawerBg').classList.toggle('open', open);
-    if (open) {
-      if (drawerTab === 'iot') fetchHardwareStatus();
-      renderManageList();
-      renderUnknownUidBanner();
-    }
-  }
-  $('#btnStaff').onclick = () => setDrawer(true);
-  $('#btnCloseStaff').onclick = () => setDrawer(false);
-  $('#drawerBg').onclick = () => setDrawer(false);
-  $('#drawerTabs').onclick = e => {
-    const btn = e.target.closest('button');
-    if (btn) setDrawerTab(btn.dataset.tab);
-  };
-  addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      if (drawerOpen) setDrawer(false);
-      else leave();
-    }
-  });
-
-  // Layout constants
   const SH = [
-    { c: 'A', x: 14, col: '#cfe6de' },
-    { c: 'B', x: 89, col: '#f4ccb8' },
-    { c: 'C', x: 164, col: '#d9dbe8' },
+    { c: 'A', x: 14, col: '#D4EAE0' },
+    { c: 'B', x: 89, col: '#F5D4C6' },
+    { c: 'C', x: 164, col: '#DDDCE6' },
   ];
   const COMPS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   const SY = 20, SW = 62, SHH = 36, W = 240, H = 150;
   const fx = c => (SH.find(s => s.c === c) || SH[0]).x + 31;
 
-  const FALLBACK_RAW = `A1|Laskar Pelangi|Andrea Hirata|Novel|#c0643a|E6348005
-A1|Bumi Manusia|Pramoedya A. Toer|Novel|#7a3b2e|04A1B201
-A1|Filosofi Teras|Henry Manampiring|Filsafat|#2f6f6a|04A1B202
-A1|Atomic Habits|James Clear|Pengembangan Diri|#d9a441|04A1B203
-A2|Algoritma dan Pemrograman|Rinaldi Munir|Teknologi|#35507a|04A1B204
-A2|Sistem Digital|Morris Mano|Teknik|#4c6b4a|04A1B205
-A2|Mikroprosesor|Barry Brey|Teknik|#8a4f7d|04A1B206
-B1|Sapiens|Yuval Noah Harari|Sejarah|#b5834a|04A1B303
-B1|Cantik Itu Luka|Eka Kurniawan|Novel|#933b3b|04A1B328
-B1|Negeri 5 Menara|Ahmad Fuadi|Novel|#3d7ea6|04A1B34D
-B2|Clean Code|Robert C. Martin|Teknologi|#2e4057|C7BD7F05
-B2|Embedded Systems|Jonathan Valvano|Teknik|#6b8f3a|04A1B397
-B2|Internet of Things|Rajkumar Buyya|Teknologi|#a0522d|04A1B3BC
-B2|Basis Data|Fathansyah|Teknologi|#5b4b8a|04A1B3E1
-C1|Pengantar Ekonomi|N. Gregory Mankiw|Ekonomi|#9c6b30|04A1B406
-C1|Psikologi Sosial|Shelley Taylor|Psikologi|#7d3c63|04A1B42B
-C1|Pancasila|Kaelan|Sosial|#3b6b5a|04A1B450
-C2|Fisika Dasar|David Halliday|Sains|#2d5f8b|04A1B475
-C2|Kalkulus|James Stewart|Matematika|#8b3a2d|04A1B49A
-C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
-
-  let BOOKS = FALLBACK_RAW.split('\n').map((l, i) => {
-    const [comp, title, author, cat, color, uid] = l.split('|');
-    return { id: i, comp, title, author, cat, color, uid, code: 'BK-' + (1000 + i * 37), borrowed: 0, th: .11 + (i * 7 % 5) * .02, h: .85 + (i * 3 % 4) * .1 };
-  });
-
+  let BOOKS = [];
   const S = {
-    shelf: 'B',
-    book: null,
-    sess: 'idle',
+    tab: 'catalog',    // 'catalog' | 'map'
+    mapMode: '2d',     // '2d' | '3d'
+    shelf: 'A',
+    book: null,        // currently searched / highlighted book
+    modalBook: null,   // book open in 3D preview modal
+    sess: 'idle',      // 'idle' | 'wait' | 'led' | 'verified'
     cat: 'Semua',
     avail: 'all',
+    q: '',
     msg: '',
     cls: '',
-    view: '2d',
     online: false,
     lastSeq: 0,
     ledState: {},
     lastLatencyMs: null,
-    dirty3d: true,
     unknownUid: null,
     unknownReader: null,
+    dirty3d: true,
   };
 
   let ledResetTimer = null;
-  const say = t => { $('#live').textContent = t; };
+  let drawerOpen = false;
+  let drawerTab = 'books';
+  let editingBookId = null;
 
+  const say = t => { $('#live').textContent = t; };
   function toast(text, type = 'info') {
     const host = $('#toasts');
     const el = document.createElement('div');
@@ -953,6 +1183,46 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
   }
   $('#btnClearLog').onclick = () => { $('#log').innerHTML = ''; };
 
+  // Editorial generated cover HTML (used when cover_url is empty or fails to load)
+  function coverMarkup(b, large = false) {
+    const col = b.color || '#973311';
+    const fallback = `<div class="gen-cover ${large ? 'lg' : ''}" style="background:linear-gradient(155deg,${esc(col)},${esc(col)}dd 68%,#1c1917 160%)">
+      <span class="gen-cat">${esc(b.cat || 'Koleksi')}</span>
+      <span class="gen-title">${esc(b.title)}</span>
+      <span class="gen-author">${esc(b.author)}</span>
+    </div>`;
+    if (b.cover_url) {
+      return `<img src="${esc(b.cover_url)}" alt="Sampul ${esc(b.title)}" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.outerHTML=this.dataset.fb" data-fb="${esc(fallback)}">`;
+    }
+    return fallback;
+  }
+
+  // Main View Switcher (Daftar Buku <-> Denah Rak)
+  function switchMainTab(tab) {
+    S.tab = tab;
+    const isMap = tab === 'map';
+    $('#view-catalog').hidden = isMap;
+    $('#view-map').hidden = !isMap;
+    $('#tab-catalog').classList.toggle('active', !isMap);
+    $('#tab-map').classList.toggle('active', isMap);
+    if (isMap) {
+      requestAnimationFrame(() => {
+        sw = cv.clientWidth || 1;
+        sh = cv.clientHeight || 1;
+        drawV(performance.now());
+        if (S.mapMode === '3d') {
+          if (S.dirty3d) build3d();
+          resize3d();
+        }
+      });
+    }
+    renderGuideStrip();
+  }
+  $('#tab-catalog').onclick = () => switchMainTab('catalog');
+  $('#tab-map').onclick = () => switchMainTab('map');
+  $('#brandHome').onclick = e => { e.preventDefault(); switchMainTab('catalog'); };
+
+  // LED Mirror (in Staff Drawer)
   function setLedVisual(comp, mode, autoClearMs = 0) {
     clearTimeout(ledResetTimer);
     S.ledState = {};
@@ -966,11 +1236,10 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
       }, autoClearMs);
     }
   }
-
   function renderLedDots() {
     $('#ledDots').innerHTML = COMPS.map((c, idx) => {
       const st = S.ledState[c] || '';
-      return `<span class="led-dot ${st}" title="LED D${idx + 1} (${c})"><i></i>D${idx + 1}·${c}</span>`;
+      return `<span class="led-dot ${st}" title="LED D${idx + 1} (RAK-${c})"><i></i>D${idx + 1}·${c}</span>`;
     }).join('');
   }
 
@@ -993,14 +1262,284 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
     const avail = BOOKS.filter(b => !b.borrowed).length;
     const pill = $('#availPill');
     if (!S.online) {
-      pill.className = 'avail-pill off';
-      $('#availTxt').textContent = 'Menghubungkan ke perpustakaan…';
+      pill.className = 'avail-count off';
+      $('#availTxt').textContent = 'Menghubungkan…';
     } else {
-      pill.className = 'avail-pill';
+      pill.className = 'avail-count';
       $('#availTxt').textContent = `${avail} dari ${BOOKS.length} buku tersedia`;
     }
   }
 
+  function renderGuideStrip() {
+    const strip = $('#guideStrip');
+    const dot = $('#mapActiveDot');
+    const active = S.book && (S.sess === 'wait' || S.sess === 'led');
+    dot.hidden = !active;
+
+    if (active) {
+      strip.hidden = false;
+      strip.className = S.cls === 'err' ? 'guide-strip err' : 'guide-strip';
+      $('#guideText').innerHTML = S.cls === 'err' && S.msg
+        ? `${esc(S.msg)} · Lampu <b>RAK-${esc(S.book.comp)}</b> tetap menyala.`
+        : `Lampu <b>RAK-${esc(S.book.comp)}</b> sedang menyala untuk <b>${esc(S.book.title)}</b> — Ikuti denah lalu tempelkan buku di titik pindai.`;
+      $('#btnGuideMap').hidden = S.tab === 'map';
+      $('#btnGuideCancel').hidden = false;
+    } else if (S.sess === 'verified' && S.msg) {
+      strip.hidden = false;
+      strip.className = 'guide-strip ok';
+      $('#guideText').textContent = S.msg;
+      $('#btnGuideMap').hidden = true;
+      $('#btnGuideCancel').hidden = true;
+    } else {
+      strip.hidden = true;
+    }
+  }
+  $('#btnGuideMap').onclick = () => switchMainTab('map');
+  $('#btnGuideCancel').onclick = () => cancelSearch();
+
+  // Render Book Catalog Table (Opsi C)
+  function renderFilters() {
+    const cats = ['Semua', ...new Set(BOOKS.map(b => b.cat).filter(Boolean))];
+    $('#catPills').innerHTML = cats.map(c => `<button type="button" class="cat-pill ${c === S.cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+    $('#shelfTabs').innerHTML = SH.map(s => `<button type="button" class="seg-btn ${s.c === S.shelf && S.mapMode === '3d' ? 'active' : ''}" data-shelf="${s.c}">Rak ${s.c}</button>`).join('');
+  }
+
+  function renderTable() {
+    const q = S.q.trim().toLowerCase();
+    const filtered = BOOKS.filter(b => {
+      if (S.cat !== 'Semua' && b.cat !== S.cat) return false;
+      if (S.avail === 'avail' && b.borrowed) return false;
+      if (S.avail === 'out' && !b.borrowed) return false;
+      if (!q) return true;
+      return (`${b.title} ${b.author} ${b.cat} ${b.publisher || ''} RAK-${b.comp} ${b.comp}`).toLowerCase().includes(q);
+    });
+
+    const tbody = $('#book-table-body');
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;padding:42px 20px;color:var(--mut)">Tidak ada buku yang cocok dengan pencarian Anda.</td></tr>`;
+      return;
+    }
+
+    const activeId = (S.book && (S.sess === 'wait' || S.sess === 'led')) ? S.book.id : null;
+    tbody.innerHTML = filtered.map(b => {
+      const isLit = b.id === activeId;
+      const out = !!b.borrowed;
+      const pubMeta = [b.author, b.publisher, b.year, b.cat].filter(Boolean).join(' • ');
+      const syn = b.synopsis || `Koleksi ${b.cat || 'Umum'} di RAK-${b.comp}.`;
+      const locBtnHtml = out
+        ? `<button type="button" class="btn sm soft" disabled>Sedang Dipinjam</button>`
+        : isLit
+          ? `<button type="button" class="btn sm sec" data-open-map="${b.id}">Lampu Menyala • Lihat Denah</button>`
+          : `<button type="button" class="btn sm pri" data-locate-book="${b.id}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>Fokus Rak &amp; Lampu</span>
+            </button>`;
+
+      return `<tr class="${isLit ? 'is-active-row' : ''} ${out ? 'is-borrowed' : ''}">
+        <td>
+          <button type="button" class="cover-btn" data-open-book="${b.id}" title="Klik untuk pratinjau 3D &amp; Halaman 1">
+            ${coverMarkup(b, false)}
+          </button>
+        </td>
+        <td>
+          <h3 class="book-title">${esc(b.title)}</h3>
+          <p class="book-meta">${esc(pubMeta)}</p>
+          <p class="book-syn">${esc(syn)}</p>
+          <div class="row-actions">
+            <button type="button" class="btn sm" data-open-book="${b.id}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+              <span>Putar 3D &amp; Halaman 1</span>
+            </button>
+            <span class="mobile-only">${locBtnHtml}</span>
+          </div>
+        </td>
+        <td class="col-rack">
+          <span class="rack-code">RAK-${esc(b.comp)}</span>
+          <span class="rack-status ${out ? 'out' : ''}">${out ? 'Sedang Dipinjam' : 'Tersedia di Rak'}</span>
+          ${locBtnHtml}
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderAll() {
+    updateHeaderAvailability();
+    renderFilters();
+    renderTable();
+    renderGuideStrip();
+    updateMapSubtitle();
+    if (drawerOpen && drawerTab === 'books') renderManageList();
+  }
+
+  // Search & Filter Events
+  $('#search-form').onsubmit = e => {
+    e.preventDefault();
+    S.q = $('#book-search-input').value;
+    if (S.tab !== 'catalog') switchMainTab('catalog');
+    renderTable();
+  };
+  $('#book-search-input').oninput = e => {
+    S.q = e.target.value;
+    if (S.tab !== 'catalog') switchMainTab('catalog');
+    renderTable();
+  };
+  $('#catPills').onclick = e => {
+    const p = e.target.closest('.cat-pill');
+    if (!p) return;
+    S.cat = p.dataset.cat;
+    renderFilters();
+    renderTable();
+  };
+  $('#availFilter').onclick = e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    S.avail = btn.dataset.f;
+    $('#availFilter').querySelectorAll('button').forEach(b => b.classList.toggle('active', b === btn));
+    renderTable();
+  };
+
+  // Book Table Click Delegation
+  $('#book-table-body').onclick = e => {
+    const openBtn = e.target.closest('[data-open-book]');
+    if (openBtn) { openBookModal(+openBtn.dataset.openBook); return; }
+
+    const mapBtn = e.target.closest('[data-open-map]');
+    if (mapBtn) { switchMainTab('map'); return; }
+
+    const locBtn = e.target.closest('[data-locate-book]');
+    if (locBtn) {
+      const b = BOOKS.find(x => x.id === +locBtn.dataset.locateBook);
+      if (b) locateBook(b, false); // Masuk ke Denah 2D dulu agar terlihat rute dari pintu
+    }
+  };
+
+  // Locate & Cancel Actions
+  function locateBook(b, goStraight3d = false) {
+    if (b.borrowed) {
+      toast(`Maaf, buku “${b.title}” sedang dipinjam.`, 'err');
+      return;
+    }
+    S.book = b;
+    S.shelf = b.comp[0];
+    S.sess = 'wait';
+    S.msg = '';
+    S.cls = '';
+    setLedVisual(b.comp, 'search');
+
+    finder.x = 120; finder.y = 142; finder.vis = 1;
+    setSt(finder, 'menuju RAK-' + b.comp);
+    go(finder, [[120, 64], [fx(S.shelf), 64], [fx(S.shelf), 59]], () => setSt(finder, 'RAK-' + b.comp));
+    say(`Lampu panduan menyala di RAK-${b.comp} untuk ${b.title}`);
+
+    if (S.online) {
+      apiPost('/api/locate/' + b.id);
+    } else {
+      log(`cari <b>${esc(b.title)}</b> → ${esc(b.comp)}`);
+      setTimeout(() => { if (S.book === b && S.sess === 'wait') { S.sess = 'led'; renderAll(); } }, 280);
+    }
+
+    S.dirty3d = true;
+    switchMainTab('map');
+    if (goStraight3d) enter3d(b.comp[0]);
+    else leave3d(true);
+    renderAll();
+  }
+
+  function cancelSearch() {
+    if (S.online) apiPost('/api/cancel');
+    else log('pencarian dibatalkan · lampu padam');
+    releaseFinder();
+    S.book = null; S.sess = 'idle'; S.msg = ''; S.cls = '';
+    setLedVisual(null, null);
+    S.dirty3d = true;
+    if (S.mapMode === '3d') build3d();
+    renderAll();
+  }
+
+  // Interactive 3D Book Preview Modal (CSS 3D — 360° drag + Page 1 flip)
+  const modal = $('#book-modal');
+  const book3dEl = $('#book-3d-object');
+  let rotY = -22, rotX = 6, isPageOpen = false, draggingBook = false, dragSX = 0, dragSY = 0;
+
+  function applyBookRot() {
+    book3dEl.style.transform = `rotateY(${rotY.toFixed(1)}deg) rotateX(${rotX.toFixed(1)}deg)`;
+  }
+
+  function openBookModal(id) {
+    const b = BOOKS.find(x => x.id === id);
+    if (!b) return;
+    S.modalBook = b;
+    isPageOpen = false;
+    rotY = -22; rotX = 6;
+    book3dEl.classList.remove('is-open');
+    applyBookRot();
+
+    $('#toggle-page1-label').textContent = 'Buka Halaman 1';
+    $('#modal-book-title').textContent = b.title;
+    $('#modal-book-author').textContent = `${b.author} • RAK-${b.comp}`;
+    $('#book-front-face').innerHTML = coverMarkup(b, true);
+    $('#book-spine').style.background = b.color || '#973311';
+    $('#book-spine-title').textContent = b.title;
+    $('#book-back-synopsis').textContent = b.synopsis || '';
+    $('#book-back-code').textContent = `${b.code || ''} • RAK-${b.comp}`;
+    $('#book-page1-heading').textContent = b.page1_title || `Bab 1: ${b.title}`;
+    $('#book-page1-text').textContent = b.page1_text || b.synopsis || '';
+    $('#modal-synopsis').textContent = b.synopsis || `Koleksi ${b.cat || 'Umum'} di RAK-${b.comp}.`;
+    $('#modal-rack').textContent = 'RAK-' + b.comp;
+    $('#modal-status').textContent = b.borrowed ? 'Sedang Dipinjam' : 'Tersedia di Rak';
+    $('#modal-status').style.color = b.borrowed ? 'var(--err)' : 'var(--sec)';
+    $('#modal-pub').textContent = [b.publisher, b.year].filter(Boolean).join(' • ') || '-';
+    $('#modal-cat').textContent = b.cat || 'Umum';
+
+    const locBtn = $('#btn-modal-locate');
+    locBtn.disabled = !!b.borrowed;
+    $('#modal-locate-label').textContent = b.borrowed
+      ? 'Sedang Dipinjam'
+      : `Tunjukkan di Rak 3D (RAK-${b.comp})`;
+
+    if (typeof modal.showModal === 'function' && !modal.open) modal.showModal();
+  }
+
+  $('#btn-close-modal').onclick = () => modal.close();
+  $('#btn-modal-close-footer').onclick = () => modal.close();
+  modal.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+
+  $('#btn-toggle-page1').onclick = () => {
+    isPageOpen = !isPageOpen;
+    book3dEl.classList.toggle('is-open', isPageOpen);
+    $('#toggle-page1-label').textContent = isPageOpen ? 'Tutup Sampul' : 'Buka Halaman 1';
+    if (isPageOpen) { rotY = -8; rotX = 4; applyBookRot(); }
+  };
+  $('#btn-reset-rot').onclick = () => {
+    isPageOpen = false;
+    book3dEl.classList.remove('is-open');
+    $('#toggle-page1-label').textContent = 'Buka Halaman 1';
+    rotY = -22; rotX = 6; applyBookRot();
+  };
+  $('#btn-modal-locate').onclick = () => {
+    if (!S.modalBook || S.modalBook.borrowed) return;
+    modal.close();
+    locateBook(S.modalBook, true); // Dari modal langsung masuk Fokus 3D ke rak tujuan
+  };
+
+  book3dEl.addEventListener('pointerdown', e => {
+    draggingBook = true;
+    dragSX = e.clientX; dragSY = e.clientY;
+    book3dEl.classList.add('dragging');
+    book3dEl.setPointerCapture(e.pointerId);
+  });
+  book3dEl.addEventListener('pointermove', e => {
+    if (!draggingBook) return;
+    rotY += (e.clientX - dragSX) * 0.72;
+    rotX = Math.max(-35, Math.min(35, rotX - (e.clientY - dragSY) * 0.42));
+    dragSX = e.clientX; dragSY = e.clientY;
+    applyBookRot();
+  });
+  const stopBookDrag = () => { draggingBook = false; book3dEl.classList.remove('dragging'); };
+  book3dEl.addEventListener('pointerup', stopBookDrag);
+  book3dEl.addEventListener('pointercancel', stopBookDrag);
+
+  // Server WebSocket & State Sync
   function applyServerState(data) {
     if (Array.isArray(data.books) && data.books.length) {
       BOOKS = data.books.map((b, i) => ({
@@ -1018,7 +1557,6 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
     S.unknownUid = data.last_unknown_uid || null;
     S.unknownReader = data.last_unknown_reader || null;
     renderUnknownUidBanner();
-    if (drawerOpen && drawerTab === 'books') renderManageList();
 
     const seqChanged = data.event_seq && data.event_seq !== S.lastSeq;
     if (seqChanged) {
@@ -1030,12 +1568,12 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
     if (data.sess === 'verified' && S.sess !== 'verified') {
       const targetComp = S.book ? S.book.comp : null;
       S.sess = 'verified';
-      S.msg = 'Selamat membaca! Buku berhasil diambil dan dicatat.';
+      S.msg = 'Selamat membaca! Buku berhasil dicatat dan lampu rak sudah padam.';
       S.cls = 'ok';
       if (targetComp) setLedVisual(targetComp, 'ok', 2000);
-      toast('Buku berhasil dicatat ✓ Selamat membaca!', 'ok');
-      go(finder, [[finder.x, 64], [150, 64], [150, 96]], () => setSt(finder, 'menuju meja pinjam'));
-      setTimeout(() => { release(); render(); }, 2800);
+      toast('Buku terverifikasi ✓ Selamat membaca!', 'ok');
+      go(finder, [[finder.x, 64], [150, 64], [150, 96]], () => setSt(finder, 'meja pinjam'));
+      setTimeout(() => { releaseFinder(); S.sess = 'idle'; S.msg = ''; S.book = null; renderAll(); }, 3000);
     } else if (data.active_book_id !== null && data.active_book_id !== undefined) {
       const found = BOOKS.find(x => x.id === data.active_book_id);
       if (found && (!S.book || S.book.id !== found.id || S.sess === 'idle')) {
@@ -1043,8 +1581,8 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
         S.shelf = found.comp[0];
         S.sess = data.sess || 'led';
         finder.x = 120; finder.y = 142; finder.vis = 1;
-        setSt(finder, 'menuju Rak ' + found.comp);
-        go(finder, [[120, 64], [fx(S.shelf), 64], [fx(S.shelf), 59]], () => setSt(finder, 'Rak ' + found.comp));
+        setSt(finder, 'menuju RAK-' + found.comp);
+        go(finder, [[120, 64], [fx(S.shelf), 64], [fx(S.shelf), 59]], () => setSt(finder, 'RAK-' + found.comp));
       }
       S.msg = data.msg || '';
       S.cls = data.cls || '';
@@ -1058,265 +1596,50 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
       }
     } else if (data.sess === 'idle') {
       if (S.sess !== 'idle' && S.sess !== 'verified') {
-        release();
-        S.book = null;
-        S.sess = 'idle';
-        S.msg = '';
-        S.cls = '';
+        releaseFinder();
+        S.book = null; S.sess = 'idle'; S.msg = ''; S.cls = '';
         setLedVisual(null, null);
       } else if (seqChanged && data.last_log) {
-        if (data.last_log.includes('dikembalikan')) toast('Terima kasih! Buku telah dikembalikan ke rak.', 'ok');
+        if (data.last_log.includes('dikembalikan')) toast('Buku berhasil dikembalikan ke rak ✓', 'ok');
         else if (data.last_log.includes('dipinjam langsung')) toast('Buku tercatat sedang dipinjam. Selamat membaca!', 'info');
-        else if (data.last_log.includes('tak dikenal')) toast('Buku tidak dikenali oleh sensor rak.', 'err');
+        else if (data.last_log.includes('tak dikenal')) toast('Stiker RFID belum terdaftar di katalog.', 'err');
       }
-    } else if (data.msg) {
-      S.msg = data.msg;
-      S.cls = data.cls || '';
     }
 
-    updateHeaderAvailability();
-    if (S.view === '3d' && S.dirty3d) build3d();
-    render();
+    if (S.tab === 'map' && S.mapMode === '3d' && S.dirty3d) build3d();
+    renderAll();
   }
 
-  // WebSocket with exponential backoff
   let wsRetry = 1500;
   function connectWS() {
     const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
     const ws = new WebSocket(`${proto}//${location.host}/ws`);
     ws.onopen = () => {
-      S.online = true;
-      wsRetry = 1500;
+      S.online = true; wsRetry = 1500;
       $('#wsBadge').className = 'badge on';
       $('#wsBadge').textContent = 'LIVE';
       $('#wsInfo').textContent = `${location.host}/ws terhubung`;
       updateHeaderAvailability();
-      if (drawerOpen) fetchHardwareStatus();
+      if (drawerOpen && drawerTab === 'iot') fetchHardwareStatus();
     };
-    ws.onmessage = e => {
-      try { applyServerState(JSON.parse(e.data)); } catch (_) {}
-    };
+    ws.onmessage = e => { try { applyServerState(JSON.parse(e.data)); } catch (_) {} };
     ws.onclose = () => {
       S.online = false;
       $('#wsBadge').className = 'badge off';
       $('#wsBadge').textContent = 'OFFLINE';
-      $('#wsInfo').textContent = 'Mencoba menyambung ulang…';
+      $('#wsInfo').textContent = 'Menyambung ulang…';
       updateHeaderAvailability();
       setTimeout(connectWS, wsRetry);
       wsRetry = Math.min(wsRetry * 1.5, 8000);
     };
   }
 
-  // Staff Hardware Diagnostics (only polled while Staff Drawer is open!)
-  async function fetchHardwareStatus() {
-    if (document.hidden) return;
-    try {
-      const r = await fetch('/api/hardware', { cache: 'no-store' });
-      const d = await r.json();
-      const broker = d.broker || {};
-      const connected = !!broker.connected;
-      $('#mqttBadge').className = connected ? 'badge on' : 'badge off';
-      $('#mqttBadge').textContent = connected ? 'ONLINE' : 'OFFLINE';
-      $('#mqttInfo').textContent = d.mode === 'mqtt'
-        ? `${broker.host || '127.0.0.1'}:${broker.port || 1883} · prefix ${broker.topics ? broker.topics.cmd.split('/')[0] : 'libra'}`
-        : `Mode: ${d.mode || 'unknown'}`;
-
-      const nodes = d.nodes ? Object.values(d.nodes) : [];
-      const box = $('#espNodes');
-      if (!nodes.length) {
-        box.innerHTML = '<div class="node-empty">Belum ada node ESP32 terhubung ke broker MQTT.</div>';
-      } else {
-        box.innerHTML = nodes.map(n => {
-          const isOn = !!n.online;
-          const comps = Array.isArray(n.comps) ? n.comps.join(', ') : '-';
-          const rssi = n.rssi !== undefined ? `${n.rssi} dBm` : '';
-          const readers = Array.isArray(n.readers)
-            ? n.readers.map(r => `${r.name}:${r.ok ? r.version : 'ERR'}`).join(' · ')
-            : '';
-          return `<div class="hw-row">
-            <div>
-              <b>${n.node}</b>
-              <small>${n.ip || '-'} ${rssi ? '· ' + rssi : ''}</small>
-              <small>Rak: ${comps}${readers ? ' · ' + readers : ''}</small>
-            </div>
-            <span class="badge ${isOn ? 'on' : 'off'}">${isOn ? 'ONLINE' : 'OFFLINE'}</span>
-          </div>`;
-        }).join('');
-      }
-    } catch (_) {
-      $('#mqttBadge').className = 'badge off';
-      $('#mqttBadge').textContent = 'ERR';
-      $('#mqttInfo').textContent = 'Gagal membaca /api/hardware';
-    }
-  }
-
-  $('#btnRefreshHw').onclick = fetchHardwareStatus;
-  $('#btnTestLed').onclick = async () => {
-    const res = await apiPost('/api/hardware/test/test_led');
-    toast(res && res.data.ok ? 'Perintah Uji LED dikirim ke ESP32' : 'Gagal mengirim Uji LED', res && res.data.ok ? 'info' : 'err');
-  };
-  $('#btnTestBuzz').onclick = async () => {
-    const res = await apiPost('/api/hardware/test/test_buzzer');
-    toast(res && res.data.ok ? 'Perintah Uji Buzzer dikirim ke ESP32' : 'Gagal mengirim Uji Buzzer', res && res.data.ok ? 'info' : 'err');
-  };
-  $('#btnTestClear').onclick = async () => {
-    await apiPost('/api/hardware/test/clear');
-    setLedVisual(null, null);
-    toast('Lampu LED dipadamkan', 'info');
-  };
-  function renderUnknownUidBanner() {
-    const b = $('#uidBanner');
-    if (!b) return;
-    if (S.unknownUid) {
-      b.hidden = false;
-      $('#uidBannerVal').textContent = S.unknownUid;
-      $('#uidBannerRdr').textContent = S.unknownReader ? `(${S.unknownReader})` : '';
-    } else {
-      b.hidden = true;
-    }
-  }
-  $('#btnUseUid').onclick = () => {
-    if (!S.unknownUid) return;
-    $('#fUid').value = S.unknownUid;
-    $('#fUid').focus();
-    toast(`UID ${S.unknownUid} dimasukkan ke form`, 'info');
-  };
-
-  function setFormColor(col) {
-    $('#fColor').value = col;
-    $('#colorSwatches').querySelectorAll('.sw-dot').forEach(d => {
-      d.classList.toggle('on', d.dataset.col.toLowerCase() === col.toLowerCase());
-    });
-  }
-  $('#colorSwatches').onclick = e => {
-    const dot = e.target.closest('.sw-dot');
-    if (dot) setFormColor(dot.dataset.col);
-  };
-  $('#fColor').oninput = e => setFormColor(e.target.value);
-
-  function resetBookForm() {
-    editingBookId = null;
-    $('#bookForm').reset();
-    $('#fComp').value = 'A1';
-    $('#fBorrowed').value = '0';
-    setFormColor('#b54722');
-    $('#formTitle').textContent = 'Tambah Buku Baru';
-    $('#btnSubmitBook').textContent = '+ Tambah Buku ke Katalog';
-    $('#btnCancelEdit').hidden = true;
-  }
-
-  function startEditBook(book) {
-    editingBookId = book.id;
-    $('#fTitle').value = book.title || '';
-    $('#fAuthor').value = book.author || '';
-    $('#fCat').value = book.cat || '';
-    $('#fComp').value = COMPS.includes(book.comp) ? book.comp : 'A1';
-    $('#fUid').value = book.uid || '';
-    $('#fBorrowed').value = book.borrowed ? '1' : '0';
-    setFormColor(book.color || '#b54722');
-    $('#formTitle').textContent = `Edit Buku #${book.id}`;
-    $('#btnSubmitBook').textContent = 'Simpan Perubahan';
-    $('#btnCancelEdit').hidden = false;
-    $('#drawer').scrollTo({ top: 0, behavior: 'smooth' });
-    $('#fTitle').focus();
-  }
-
-  $('#btnCancelEdit').onclick = resetBookForm;
-
-  $('#bookForm').onsubmit = async e => {
-    e.preventDefault();
-    const payload = {
-      title: $('#fTitle').value.trim(),
-      author: $('#fAuthor').value.trim(),
-      cat: $('#fCat').value.trim() || 'Umum',
-      comp: $('#fComp').value,
-      uid: $('#fUid').value.trim().toUpperCase(),
-      borrowed: parseInt($('#fBorrowed').value, 10) || 0,
-      color: $('#fColor').value || '#b54722',
-    };
-    if (!payload.title || !payload.author) {
-      toast('Judul dan pengarang wajib diisi', 'err');
-      return;
-    }
-
-    const url = editingBookId !== null ? `/api/books/${editingBookId}` : '/api/books';
-    const method = editingBookId !== null ? 'PUT' : 'POST';
-    try {
-      const r = await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const res = await r.json();
-      if (!res.ok) {
-        toast(res.error || 'Gagal menyimpan buku', 'err');
-        return;
-      }
-      toast(editingBookId !== null ? 'Data buku berhasil diperbarui ✓' : 'Buku baru ditambahkan ke katalog ✓', 'ok');
-      resetBookForm();
-    } catch (_) {
-      toast('Tidak dapat terhubung ke server Raspi', 'err');
-    }
-  };
-
-  function renderManageList() {
-    const cats = [...new Set(BOOKS.map(b => b.cat).filter(Boolean))];
-    $('#catList').innerHTML = cats.map(c => `<option value="${c}">`).join('');
-    $('#mgCount').textContent = String(BOOKS.length);
-    const q = ($('#mgSearch').value || '').trim().toLowerCase();
-    const rows = BOOKS.filter(b => !q || (b.title + ' ' + b.author + ' ' + b.comp + ' ' + (b.uid || '')).toLowerCase().includes(q));
-    $('#mgList').innerHTML = rows.length
-      ? rows.map(b => `<div class="mg-row" data-id="${b.id}">
-          <i class="mg-sp" style="background:${b.color}"></i>
-          <div class="mg-info">
-            <b>${b.title}</b>
-            <small>Rak ${b.comp} · ${b.borrowed ? 'Dipinjam' : 'Tersedia'} · ${b.uid || 'Tanpa UID'}</small>
-          </div>
-          <div class="mg-acts">
-            <button class="btn sm soft" data-act="edit" type="button">Edit</button>
-            <button class="btn sm danger" data-act="del" type="button">Hapus</button>
-          </div>
-        </div>`).join('')
-      : '<div class="node-empty">Tidak ada buku yang cocok.</div>';
-  }
-
-  $('#mgSearch').oninput = renderManageList;
-  $('#mgList').onclick = async e => {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    const row = btn.closest('.mg-row');
-    if (!row) return;
-    const id = +row.dataset.id;
-    const book = BOOKS.find(b => b.id === id);
-    if (!book) return;
-
-    if (btn.dataset.act === 'edit') {
-      startEditBook(book);
-    } else if (btn.dataset.act === 'del') {
-      if (!confirm(`Hapus buku "${book.title}" dari katalog?`)) return;
-      try {
-        const r = await fetch(`/api/books/${id}`, { method: 'DELETE' });
-        const res = await r.json();
-        if (res.ok) {
-          if (editingBookId === id) resetBookForm();
-          toast(`Buku "${book.title}" dihapus`, 'info');
-        } else {
-          toast(res.error || 'Gagal menghapus buku', 'err');
-        }
-      } catch (_) {
-        toast('Tidak dapat terhubung ke server Raspi', 'err');
-      }
-    }
-  };
-
-  setInterval(() => { if (drawerOpen && drawerTab === 'iot') fetchHardwareStatus(); }, 4000);
-
-  // Agents on 2D map
+  // 2D Top-Down Map + Agents (Opsi 2A — styled to Opsi C palette)
   const P = [[42, 70], [100, 100], [120, 122], [76, 124], [160, 100], [196, 92], [160, 124], [135, 100]];
   const AG = [
-    { k: 'find', n: 'Anda', col: '#236c5b', x: 120, y: 142, sp: 44, vis: 0, q: [] },
-    ...['#b84822', '#d88b16', '#6a5ba8'].map((c, i) => ({
-      k: 'v' + i, n: 'Pengunjung', col: c, x: P[i * 2][0], y: P[i * 2][1], sp: 14 + i * 3, vis: 1, q: [], wait: 2 + i * 2,
+    { k: 'find', n: 'Anda', col: '#366758', x: 120, y: 142, sp: 44, vis: 0, q: [] },
+    ...['#973311', '#B45309', '#57423C'].map((c, i) => ({
+      k: 'v' + i, n: 'Pengunjung', col: c, x: P[i * 2][0], y: P[i * 2][1], sp: 13 + i * 3, vis: 1, q: [], wait: 2 + i * 2,
     })),
   ];
   AG.forEach(a => {
@@ -1325,38 +1648,36 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
     d.style.color = a.col;
     d.innerHTML = `<svg viewBox="0 0 20 20"><path d="M3 2v15l4.3-3.8 3 6.3 2.9-1.4-3-6.2 5.8-.1z" fill="currentColor" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="lab" style="background:${a.col}"></span>`;
     $('#ag').appendChild(d);
-    a.el = d;
-    a.lab = d.querySelector('.lab');
+    a.el = d; a.lab = d.querySelector('.lab');
   });
   function setSt(a, t) { a.lab.textContent = a.n + (t ? ' · ' + t : ''); }
   AG.forEach(a => setSt(a, ''));
   const finder = AG[0];
   function go(a, pts, done) { a.q = pts.slice(); a.done = done || null; }
+  function releaseFinder() {
+    go(finder, [[finder.x, 64], [120, 64], [120, 142]], () => { finder.vis = 0; setSt(finder, ''); });
+    setSt(finder, 'kembali');
+  }
 
   const stage = $('#stage');
   const cv = $('#cv'), g = cv.getContext('2d');
   let sw = 1, sh = 1;
-  new ResizeObserver(() => {
-    sw = cv.clientWidth || 1;
-    sh = cv.clientHeight || 1;
-  }).observe(stage);
+  new ResizeObserver(() => { sw = cv.clientWidth || 1; sh = cv.clientHeight || 1; }).observe(stage);
 
-  function step(dt) {
+  function stepAgents(dt) {
     AG.forEach(a => {
       if (a.q.length) {
         const [tx, ty] = a.q[0], dx = tx - a.x, dy = ty - a.y, d = Math.hypot(dx, dy), s = a.sp * dt;
         if (d <= s) {
           a.x = tx; a.y = ty; a.q.shift();
           if (!a.q.length && a.done) { const f = a.done; a.done = null; f(); }
-        } else {
-          a.x += dx / d * s; a.y += dy / d * s;
-        }
+        } else { a.x += dx / d * s; a.y += dy / d * s; }
       } else if (a !== finder && !reduce) {
         a.wait -= dt;
         if (a.wait <= 0) {
           const t = P[Math.random() * P.length | 0];
           go(a, [[a.x, 66], [t[0], 66], [t[0], t[1]]]);
-          a.wait = 3.5 + Math.random() * 6;
+          a.wait = 4 + Math.random() * 6;
         }
       }
       a.el.style.transform = `translate3d(${(a.x / W * sw).toFixed(1)}px,${(a.y / H * sh).toFixed(1)}px,0)`;
@@ -1364,300 +1685,80 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
     });
   }
 
-  // Book actions
-  function pick(b) {
-    if (b.borrowed) {
-      S.msg = `Maaf, buku “${b.title}” sedang dipinjam pengunjung lain.`;
-      S.cls = 'err';
-      toast(S.msg, 'err');
-      render();
-      return;
-    }
-    S.book = b; S.shelf = b.comp[0]; S.sess = 'wait'; S.msg = ''; S.cls = '';
-    setLedVisual(b.comp, 'search');
-    finder.x = 120; finder.y = 142; finder.vis = 1;
-    setSt(finder, 'menuju Rak ' + b.comp);
-    go(finder, [[120, 64], [fx(S.shelf), 64], [fx(S.shelf), 59]], () => setSt(finder, 'Rak ' + b.comp));
-    say('Lampu panduan menyala di Rak ' + b.comp + ' untuk buku ' + b.title);
-    if (S.online) {
-      apiPost('/api/locate/' + b.id);
-    } else {
-      log(`cari <b>${b.title}</b> → ${b.comp}`);
-      setTimeout(() => {
-        if (S.book === b && S.sess === 'wait') { S.sess = 'led'; render(); S.dirty3d = true; }
-      }, 300);
-    }
-    S.dirty3d = true;
-    if (S.view === '3d') build3d();
-    render();
-  }
-
-  function release() {
-    go(finder, [[finder.x, 64], [120, 64], [120, 142]], () => { finder.vis = 0; setSt(finder, ''); });
-    setSt(finder, 'kembali ke pintu');
-  }
-
-  function cancel() {
-    if (!S.book) return;
-    if (S.online) apiPost('/api/cancel');
-    else log('pencarian dibatalkan · lampu padam');
-    release();
-    S.book = null; S.sess = 'idle'; S.msg = ''; S.cls = '';
-    setLedVisual(null, null);
-    S.dirty3d = true;
-    if (S.view === '3d') build3d();
-    render();
-  }
-
-  function take(ok) {
-    const b = S.book;
-    if (!b || S.sess === 'idle' || S.sess === 'verified') {
-      toast('Pilih buku dan nyalakan panduan rak terlebih dahulu', 'info');
-      return;
-    }
-    if (S.online) { apiPost('/api/simulate-take/' + (ok ? 1 : 0)); return; }
-    if (ok) {
-      b.borrowed = 1; S.sess = 'verified';
-      S.msg = 'Selamat membaca! Buku berhasil diambil dan dicatat.'; S.cls = 'ok';
-      setLedVisual(b.comp, 'ok', 1800);
-      go(finder, [[finder.x, 64], [150, 64], [150, 96]], () => setSt(finder, 'menuju meja pinjam'));
-      setTimeout(() => { release(); render(); }, 2600);
-    } else {
-      const o = BOOKS[(b.id + 5) % BOOKS.length];
-      S.msg = `Sepertinya itu bukan buku yang dicari. Terbaca: “${o.title}”`; S.cls = 'err';
-      setLedVisual(b.comp, 'err', 1000);
-    }
-    updateHeaderAvailability();
-    S.dirty3d = true;
-    if (S.view === '3d') build3d();
-    render();
-  }
-
-  $('#ok').onclick = () => take(true);
-  $('#bad').onclick = () => take(false);
-
-  // Render Customer UI
-  function renderChipsAndTabs() {
-    const cats = ['Semua', ...new Set(BOOKS.map(b => b.cat))];
-    $('#chips').innerHTML = cats.map(c => `<button class="chip ${c === S.cat ? 'on' : ''}" data-c="${c}">${c}</button>`).join('');
-    $('#tabs').innerHTML = SH.map(s => `<button class="btn sm ${s.c === S.shelf && S.view === '3d' ? 'pri' : 'soft'}" data-s="${s.c}">Rak ${s.c}</button>`).join('');
-  }
-
-  function renderList() {
-    const q = $('#q').value.trim().toLowerCase();
-    const r = BOOKS.filter(b => {
-      if (S.cat !== 'Semua' && b.cat !== S.cat) return false;
-      if (S.avail === 'avail' && b.borrowed) return false;
-      if (S.avail === 'out' && !b.borrowed) return false;
-      if (!q) return true;
-      return (b.title + ' ' + b.author + ' ' + b.cat + ' ' + b.comp).toLowerCase().includes(q);
-    });
-    $('#list').innerHTML = r.length
-      ? r.map(b => `<li>
-          <button class="item ${S.book && S.book.id === b.id ? 'sel' : ''} ${b.borrowed ? 'out' : ''}" data-id="${b.id}">
-            <i class="sp" style="background:${b.color}"></i>
-            <span class="item-info"><b>${b.title}</b><small>${b.author} · ${b.cat}</small></span>
-            <span class="tg ${b.borrowed ? 'out' : ''}">${b.borrowed ? 'Dipinjam' : 'Rak ' + b.comp}</span>
-          </button>
-        </li>`).join('')
-      : '<li style="grid-column:1/-1;text-align:center;padding:24px 0;color:var(--mut)">Tidak ada buku yang cocok dengan pencarian Anda.</li>';
-  }
-
-  function renderActive() {
-    const b = S.book, A = $('#active');
-    if (!b) {
-      A.innerHTML = `<div class="welcome-box">
-        <div>
-          <div class="eyebrow">Cara Menemukan Buku</div>
-          <h3>Temukan buku tanpa bingung mencari rak</h3>
-        </div>
-        <ol class="guide-list">
-          <li><span class="guide-num">1</span><div><b>Pilih buku di katalog</b><span>Cari berdasarkan judul, penulis, atau topik favorit Anda.</span></div></li>
-          <li><span class="guide-num">2</span><div><b>Ikuti lampu penuntun rak</b><span>Lampu kuning di rak tujuan akan menyala otomatis bersamaan dengan rute di denah.</span></div></li>
-          <li><span class="guide-num">3</span><div><b>Ambil &amp; tempelkan buku</b><span>Tempelkan buku di titik pindai pada rak untuk mencatat peminjaman dan mematikan lampu.</span></div></li>
-        </ol>
-      </div>`;
-      return;
-    }
-
-    const out = !!b.borrowed && S.sess !== 'verified';
-    const n = S.sess === 'idle' ? -1 : S.sess === 'wait' ? 0 : S.sess === 'led' ? 1 : 2;
-    const lampCls = n === 1 ? 'lit' : n === 2 ? 'ok' : 'off';
-    const lampTitle = out
-      ? 'Sedang dipinjam pengunjung lain'
-      : n === 1 ? `Lampu kuning di Rak ${b.comp} menyala!`
-      : n === 2 ? 'Buku berhasil diambil ✓'
-      : n === 0 ? `Menyalakan lampu Rak ${b.comp}…`
-      : `Siap memandu Anda ke Rak ${b.comp}`;
-    const lampDesc = out
-      ? `Buku ini sementara tidak ada di Rak ${b.comp}. Jika Anda ingin mengembalikannya, cukup tempelkan buku di titik pindai rak.`
-      : n === 1 ? `Silakan menuju Rak ${b.comp}, ambil buku, lalu tempelkan di titik pindai pada rak.`
-      : n === 2 ? 'Peminjaman telah tercatat secara otomatis dan lampu rak sudah padam.'
-      : 'Tekan tombol di bawah agar lampu pada rak tujuan menyala.';
-
-    A.innerHTML = `
-      <div class="hero">
-        <i class="sp" style="background:linear-gradient(120deg,${b.color},${b.color}cc);${out ? 'filter:grayscale(.75);opacity:.65' : ''}"></i>
-        <div class="hero-body">
-          <h2>${b.title}</h2>
-          <p>${b.author} · ${b.cat}</p>
-          <span class="loc ${out ? 'out' : ''}">${out ? 'Sedang Dipinjam · Rak ' + b.comp : 'Tersedia di Rak ' + b.comp}</span>
-        </div>
-      </div>
-      ${n < 0 ? '' : `<div class="steps ${S.sess === 'verified' ? 'v' : ''}">
-        <div class="${n >= 0 ? 'd' : ''}">Dipilih</div>
-        <div class="${n >= 1 ? 'd' : ''}">Lampu Menyala</div>
-        <div class="${n >= 2 ? 'd' : ''}">Terambil</div>
-      </div>`}
-      <div class="lamp ${lampCls}">
-        <i></i>
-        <span><b>${lampTitle}</b><br>${lampDesc}</span>
-      </div>
-      ${S.msg ? `<div class="msg ${S.cls}">${S.msg}</div>` : ''}
-      <div class="row">
-        ${out
-          ? '<button class="btn soft" disabled>Belum Tersedia di Rak</button>'
-          : n < 0
-            ? '<button class="btn pri" id="go">Tunjukkan Lokasi &amp; Nyalakan Lampu</button>'
-            : '<button class="btn soft" id="cn">Batalkan Pencarian</button>'}
-        ${S.view === '2d' ? '<button class="btn soft" id="v">Lihat Rak 3D</button>' : ''}
-      </div>`;
-    const on = (i, f) => { const e = $(i); if (e) e.onclick = f; };
-    on('#go', () => pick(b));
-    on('#cn', cancel);
-    on('#v', () => enter(b.comp[0]));
-  }
-
-  function render() {
-    renderChipsAndTabs();
-    renderList();
-    renderActive();
-    $('#shl').textContent = 'Rak ' + S.shelf;
-  }
-
-  $('#q').oninput = renderList;
-  $('#availFilter').onclick = e => {
-    const btn = e.target.closest('button');
-    if (!btn) return;
-    S.avail = btn.dataset.f;
-    $('#availFilter').querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
-    renderList();
-  };
-  $('#list').onclick = e => {
-    const x = e.target.closest('.item');
-    if (!x) return;
-    const b = BOOKS.find(item => item.id === +x.dataset.id);
-    if (!b) return;
-    if (S.sess === 'led' || S.sess === 'wait') cancel();
-    S.book = b; S.shelf = b.comp[0]; S.sess = 'idle'; S.msg = ''; S.cls = '';
-    S.dirty3d = true;
-    if (S.view === '3d') build3d();
-    render();
-  };
-  $('#chips').onclick = e => {
-    const c = e.target.closest('.chip');
-    if (c) { S.cat = c.dataset.c; renderChipsAndTabs(); renderList(); }
-  };
-  $('#tabs').onclick = e => {
-    const c = e.target.closest('button');
-    if (!c) return;
-    if (S.view === '3d') {
-      S.shelf = c.dataset.s;
-      S.dirty3d = true;
-      build3d();
-      render();
-    } else {
-      enter(c.dataset.s);
-    }
-  };
-
-  // 2D Top-Down Canvas (lightweight)
-  function fit() {
+  function fit2d() {
     const d = Math.min(devicePixelRatio || 1, 1.75);
     const w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d);
     if (w && (cv.width !== w || cv.height !== h)) { cv.width = w; cv.height = h; }
     return cv.width / W;
   }
-  const RR = (x, y, w, h, r, c) => {
-    g.fillStyle = c;
-    g.beginPath();
-    g.roundRect(x, y, w, h, r);
-    g.fill();
-  };
-  const TX = (t, x, y, c, s, w = 700) => {
-    g.fillStyle = c;
-    g.font = `${w} ${s}px 'Plus Jakarta Sans',system-ui,sans-serif`;
-    g.textAlign = 'center';
-    g.fillText(t, x, y);
-  };
+  const RR = (x, y, w, h, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+  const TX = (t, x, y, c, s, w = 700) => { g.fillStyle = c; g.font = `${w} ${s}px 'Hanken Grotesk',system-ui,sans-serif`; g.textAlign = 'center'; g.fillText(t, x, y); };
 
   function drawV(t) {
-    const k = fit();
+    if (!cv.clientWidth) return;
+    const k = fit2d();
     g.setTransform(k, 0, 0, k, 0, 0);
     g.clearRect(0, 0, W, H);
     const isDark = document.documentElement.dataset.theme === 'dark' ||
       (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
 
-    const gr = g.createLinearGradient(0, 0, 0, H);
-    gr.addColorStop(0, isDark ? '#241e1a' : '#faf3e8');
-    gr.addColorStop(1, isDark ? '#1a1512' : '#efe3d1');
-    g.fillStyle = gr;
+    g.fillStyle = isDark ? '#1C1C19' : '#F6F3EE';
     g.fillRect(0, 0, W, H);
 
-    g.strokeStyle = isDark ? 'rgba(255,255,255,.04)' : '#e4d5c0';
+    g.strokeStyle = isDark ? 'rgba(255,255,255,.04)' : '#E5E2DD';
     g.lineWidth = .45;
     for (let x = 20; x < W; x += 20) { g.beginPath(); g.moveTo(x, 3); g.lineTo(x, H - 3); g.stroke(); }
     for (let y = 20; y < H; y += 20) { g.beginPath(); g.moveTo(3, y); g.lineTo(W - 3, y); g.stroke(); }
 
-    g.strokeStyle = isDark ? '#54453a' : '#8c7468';
-    g.lineWidth = 2.6;
+    g.strokeStyle = isDark ? '#57423C' : '#DEC0B8';
+    g.lineWidth = 2.4;
     g.strokeRect(1.5, 1.5, W - 3, H - 3);
-    RR(101, H - 5.5, 38, 5.5, 2, '#236c5b');
-    TX('PINTU MASUK', 120, H - 8, isDark ? '#8cdbc6' : '#236c5b', 4.8, 800);
+    RR(100, H - 5.5, 40, 5.5, 2, '#366758');
+    TX('PINTU MASUK', 120, H - 8, isDark ? '#9DD1BE' : '#366758', 4.7, 700);
 
     const tg = S.book && (S.sess === 'wait' || S.sess === 'led') ? S.book.comp[0] : null;
     if (tg) {
       const p = .5 + .5 * Math.sin(t / 280);
-      RR(fx(tg) - 36, SY - 5, SW + 10, SHH + 10, 8, `rgba(255,185,56,${(.22 + .24 * p).toFixed(2)})`);
+      RR(fx(tg) - 36, SY - 5, SW + 10, SHH + 10, 7, `rgba(217,119,6,${(.18 + .22 * p).toFixed(2)})`);
     }
 
     SH.forEach(s => {
-      RR(s.x + 1, SY + 2, SW, SHH, 6, 'rgba(0,0,0,.12)');
-      RR(s.x, SY, SW, SHH, 6, '#9e6b47');
-      RR(s.x + 2, SY + 2, SW - 4, SHH - 4, 4, isDark ? '#2f2722' : s.col);
+      RR(s.x + 1, SY + 2, SW, SHH, 5, 'rgba(0,0,0,.10)');
+      RR(s.x, SY, SW, SHH, 5, isDark ? '#6D544A' : '#8B716A');
+      RR(s.x + 2, SY + 2, SW - 4, SHH - 4, 3.5, isDark ? '#2A2A27' : s.col);
       [1, 2].forEach(n => {
         const comp = s.c + n;
         const cx0 = s.x + (n - 1) * SW / 2;
         const isHit = S.book && S.book.comp === comp && (S.sess === 'led' || S.sess === 'wait');
-        RR(cx0 + 4, SY + 5, SW / 2 - 8, SHH - 14, 3, isHit ? 'rgba(255,185,56,.44)' : 'rgba(0,0,0,.09)');
+        RR(cx0 + 4, SY + 5, SW / 2 - 8, SHH - 14, 2.5, isHit ? 'rgba(245,158,11,.42)' : 'rgba(0,0,0,.08)');
         let x = cx0 + 6;
         BOOKS.filter(b => b.comp === comp && !b.borrowed).forEach(b => {
           const w = 3.2 + b.th * 10;
-          RR(x, SY + 8, w, SHH - 18, 1, b.color);
+          RR(x, SY + 8, w, SHH - 18, 1, b.color || '#973311');
           x += w + 1;
         });
-        TX(comp, cx0 + SW / 4, SY + SHH - 3.5, isDark ? '#f2e6da' : '#3d2a20', 6.5, 800);
+        TX(comp, cx0 + SW / 4, SY + SHH - 3.5, isDark ? '#E5E2DD' : '#1C1C19', 6.4, 700);
       });
-      RR(s.x + SW / 2 - 1, SY + 2, 2, SHH - 4, 1, '#9e6b47');
-      TX('RAK ' + s.c, s.x + SW / 2, SY - 6, s.c === tg ? '#d88b16' : (isDark ? '#cbb9aa' : '#56423c'), 8, 800);
+      RR(s.x + SW / 2 - 1, SY + 2, 2, SHH - 4, 1, isDark ? '#6D544A' : '#8B716A');
+      TX('RAK ' + s.c, s.x + SW / 2, SY - 6, s.c === tg ? '#B45309' : (isDark ? '#DEC0B8' : '#57423C'), 7.8, 700);
     });
 
-    const furn1 = isDark ? '#3a2e25' : '#d8b798';
-    const furn2 = isDark ? '#332922' : '#e6c9a8';
-    const labelC = isDark ? '#e6d7c8' : '#4a3326';
-    RR(14, 78, 56, 15, 5, furn1); RR(28, 73, 11, 7, 2, '#236c5b'); TX('MEJA LAYANAN', 42, 88, labelC, 5.1, 800);
-    RR(14, 112, 44, 22, 7, furn2); TX('AREA BACA', 36, 126, labelC, 5.2, 800);
-    [[18, 108], [48, 108], [18, 136], [48, 136]].forEach(p => RR(p[0], p[1], 8, 5, 2.5, '#b84822'));
-    RR(176, 108, 52, 34, 8, isDark ? '#3b2b29' : '#e8c7c0');
-    RR(181, 112, 20, 11, 4, '#b84822'); RR(205, 112, 20, 11, 4, '#d88b16');
-    TX('SUDUT SANTAI', 202, 134, labelC, 5.2, 800);
-    RR(138, 91, 24, 9, 3, isDark ? '#1e4a3e' : '#b8eada');
-    TX('PINJAM', 150, 97.5, isDark ? '#8cdbc6' : '#1b5042', 4.9, 800);
+    const f1 = isDark ? '#2A2A27' : '#EBE8E3';
+    const f2 = isDark ? '#252522' : '#F0EDE9';
+    const lc = isDark ? '#DEC0B8' : '#57423C';
+    RR(14, 78, 56, 15, 4, f1); RR(28, 73, 11, 7, 2, '#366758'); TX('MEJA LAYANAN', 42, 88, lc, 5, 700);
+    RR(14, 112, 44, 22, 5, f2); TX('AREA BACA', 36, 126, lc, 5.1, 700);
+    [[18, 108], [48, 108], [18, 136], [48, 136]].forEach(p => RR(p[0], p[1], 8, 5, 2, '#973311'));
+    RR(176, 108, 52, 34, 6, f1);
+    RR(181, 112, 20, 11, 3, '#973311'); RR(205, 112, 20, 11, 3, '#B45309');
+    TX('SUDUT SANTAI', 202, 134, lc, 5.1, 700);
+    RR(138, 91, 24, 9, 3, isDark ? '#1E5243' : '#B9EEDA');
+    TX('PINDAI', 150, 97.5, isDark ? '#9DD1BE' : '#1C4F41', 4.8, 700);
 
     if (tg) {
       const f = fx(tg);
       g.save();
-      g.strokeStyle = '#d88b16';
+      g.strokeStyle = '#B45309';
       g.lineWidth = 2.2;
       g.lineCap = 'round';
       g.setLineDash([1.5, 4.5]);
@@ -1677,24 +1778,29 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
     const x = (e.clientX - r.left) / r.width * W;
     const y = (e.clientY - r.top) / r.height * H;
     const s = SH.find(s => x >= s.x && x <= s.x + SW && y >= SY - 10 && y <= SY + SHH);
-    if (s) enter(s.c);
+    if (s) enter3d(s.c);
   };
 
-  // Lazy-initialized & leak-free 3D Three.js View
+  // Lazy-initialized & leak-free 3D Three.js Shelf Focus
   let RN = null, scene = null, cam = null, ray = null;
   let mesh = [], ptr = null, az = 0, el = Math.PI / 2, locked = true, glFail = false;
   const texCache = new Map();
   let disposableGeo = [], disposableMat = [];
+
+  function resize3d() {
+    const v = $('#v3');
+    if (!v.clientWidth || !RN) return;
+    RN.setSize(v.clientWidth, v.clientHeight);
+    cam.aspect = v.clientWidth / v.clientHeight;
+    cam.updateProjectionMatrix();
+  }
 
   function ensure3dInit() {
     if (RN || glFail) return !!RN;
     if (!window.THREE) { glFail = true; return false; }
     try {
       RN = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
-    } catch (_) {
-      glFail = true;
-      return false;
-    }
+    } catch (_) { glFail = true; return false; }
     RN.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
     $('#v3').appendChild(RN.domElement);
     cam = new THREE.PerspectiveCamera(38, 1, .1, 50);
@@ -1712,13 +1818,7 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
       el = Math.max(.05, Math.min(.6, d.el + dy * .004));
     };
     c.onpointerup = e => { if (d && !d.m && !locked) click3d(e); d = null; };
-    new ResizeObserver(() => {
-      const v = $('#v3');
-      if (!v.clientWidth || !RN) return;
-      RN.setSize(v.clientWidth, v.clientHeight);
-      cam.aspect = v.clientWidth / v.clientHeight;
-      cam.updateProjectionMatrix();
-    }).observe($('#v3'));
+    new ResizeObserver(resize3d).observe($('#v3'));
     return true;
   }
 
@@ -1728,7 +1828,7 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
     const c = document.createElement('canvas');
     c.width = 64; c.height = 256;
     const x = c.getContext('2d');
-    x.fillStyle = b.color; x.fillRect(0, 0, 64, 256);
+    x.fillStyle = b.color || '#973311'; x.fillRect(0, 0, 64, 256);
     x.fillStyle = '#fff3'; x.fillRect(0, 0, 6, 256);
     x.fillStyle = '#0003'; x.fillRect(58, 0, 6, 256);
     x.fillStyle = '#fff8'; x.fillRect(0, 20, 64, 3); x.fillRect(0, 233, 64, 3);
@@ -1745,11 +1845,9 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
   function disposeScene() {
     disposableGeo.forEach(geo => geo.dispose());
     disposableMat.forEach(mat => mat.dispose());
-    disposableGeo = [];
-    disposableMat = [];
+    disposableGeo = []; disposableMat = [];
     if (scene) while (scene.children.length) scene.remove(scene.children[0]);
-    mesh = [];
-    ptr = null;
+    mesh = []; ptr = null;
   }
 
   function build3d() {
@@ -1757,14 +1855,14 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
     disposeScene();
     S.dirty3d = false;
 
-    scene.add(new THREE.HemisphereLight(0xfff4ea, 0xcab39e, 1.0));
-    const k = new THREE.DirectionalLight(0xffffff, .75);
+    scene.add(new THREE.HemisphereLight(0xfff8f0, 0xcab9ab, 1.0));
+    const k = new THREE.DirectionalLight(0xffffff, .72);
     k.position.set(2, 4, 4);
     scene.add(k);
 
     const sc = SH.find(s => s.c === S.shelf) || SH[0];
-    const clay = new THREE.MeshStandardMaterial({ color: new THREE.Color(sc.col).multiplyScalar(.9), roughness: .95 });
-    const pl = new THREE.MeshStandardMaterial({ color: 0xf0e6da, roughness: 1 });
+    const clay = new THREE.MeshStandardMaterial({ color: new THREE.Color(sc.col).multiplyScalar(.92), roughness: .95 });
+    const pl = new THREE.MeshStandardMaterial({ color: 0xf0ede9, roughness: 1 });
     disposableMat.push(clay, pl);
 
     const box = (w, h, d, x, y, z, m) => {
@@ -1791,7 +1889,7 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
     [1, 2].forEach(n => {
       const code = S.shelf + n, cx = n === 1 ? -.85 : .85, mine = tg && tg.comp === code;
       const ledMat = new THREE.MeshBasicMaterial({
-        color: mine && on ? 0xffb938 : mine && S.sess === 'verified' ? 0x236c5b : 0xc9b8aa,
+        color: mine && on ? 0xf59e0b : mine && S.sess === 'verified' ? 0x366758 : 0xc9b8aa,
       });
       disposableMat.push(ledMat);
       box(1.5, .035, .035, cx, H3 - t / 2 - .02, D / 2 - .04, ledMat);
@@ -1799,24 +1897,21 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
       let x = cx - .72;
       BOOKS.filter(b => b.comp === code && !b.borrowed).forEach(b => {
         const hit = tg && tg.id === b.id;
-        const em = hit && on ? 0xffb938 : 0;
-        const m = new THREE.MeshStandardMaterial({ color: b.color, roughness: .88, emissive: em, emissiveIntensity: .38 });
+        const em = hit && on ? 0xf59e0b : 0;
+        const m = new THREE.MeshStandardMaterial({ color: b.color || '#973311', roughness: .88, emissive: em, emissiveIntensity: .38 });
         const f = new THREE.MeshStandardMaterial({ map: getBookTex(b), roughness: .88, emissive: em, emissiveIntensity: .25 });
         const geo = new THREE.BoxGeometry(b.th, b.h, .42);
-        disposableGeo.push(geo);
-        disposableMat.push(m, f);
+        disposableGeo.push(geo); disposableMat.push(m, f);
         const o = new THREE.Mesh(geo, [m, m, m, m, f, m]);
         o.position.set(x + b.th / 2, t / 2 + b.h / 2, hit ? .2 : .02);
         o.userData = { b };
-        scene.add(o);
-        mesh.push(o);
+        scene.add(o); mesh.push(o);
         x += b.th + .025;
 
         if (hit && on) {
           const pGeo = new THREE.ConeGeometry(.1, .22, 4);
-          const pMat = new THREE.MeshStandardMaterial({ color: 0x236c5b, roughness: .75 });
-          disposableGeo.push(pGeo);
-          disposableMat.push(pMat);
+          const pMat = new THREE.MeshStandardMaterial({ color: 0x366758, roughness: .75 });
+          disposableGeo.push(pGeo); disposableMat.push(pMat);
           ptr = new THREE.Mesh(pGeo, pMat);
           ptr.rotation.x = Math.PI;
           ptr.userData.y = t / 2 + b.h + .3;
@@ -1835,11 +1930,8 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
       y: -((e.clientY - r.top) / r.height) * 2 + 1,
     }, cam);
     const h = ray.intersectObjects(mesh)[0];
-    if (h && S.sess === 'idle') {
-      S.book = h.object.userData.b;
-      S.dirty3d = true;
-      build3d();
-      render();
+    if (h && h.object.userData.b) {
+      openBookModal(h.object.userData.b.id);
     }
   }
 
@@ -1856,56 +1948,296 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
     })();
   }
 
-  function enter(c) {
-    if (S.view === '3d') return;
-    if (!ensure3dInit()) {
-      toast('Tampilan 3D tidak tersedia di browser ini', 'info');
-      return;
-    }
-    S.shelf = c; S.view = '3d'; az = 0; el = Math.PI / 2;
+  function updateMapSubtitle() {
+    $('#btn-view-2d').classList.toggle('active', S.mapMode === '2d');
+    $('#btn-view-3d').classList.toggle('active', S.mapMode === '3d');
+    $('#shl').textContent = 'RAK ' + S.shelf;
+    $('#map-subtitle').textContent = S.mapMode === '3d'
+      ? `Fokus 3D • Rak ${S.shelf} (klik buku di rak untuk putar 3D & baca Halaman 1)`
+      : 'Tampilan atas 2D • Klik rak untuk masuk ke Fokus 3D';
+  }
+
+  function enter3d(c) {
+    if (!ensure3dInit()) { toast('Tampilan 3D WebGL tidak tersedia di browser ini', 'info'); return; }
+    S.shelf = c; S.mapMode = '3d'; az = 0; el = Math.PI / 2;
     S.dirty3d = true;
     build3d();
+    resize3d();
     $('#pane').style.transformOrigin = `${fx(c) / W * 100}% ${(SY + SHH / 2) / H * 100}%`;
     $('#pane').classList.add('out');
     $('#v3').classList.add('in');
     $('#bar').hidden = false;
-    tween(Math.PI / 2, .14, 900, () => {
+    tween(Math.PI / 2, .14, 750, () => {
       locked = false;
       $('#hint').classList.add('in');
-      setTimeout(() => $('#hint').classList.remove('in'), 3200);
+      setTimeout(() => $('#hint').classList.remove('in'), 3600);
     });
-    render();
-    say('Tampilan 3D Rak ' + c);
+    renderFilters();
+    updateMapSubtitle();
   }
 
-  function leave() {
-    if (S.view !== '3d') return;
+  function leave3d(instant = false) {
+    if (S.mapMode !== '3d') { updateMapSubtitle(); return; }
     az = 0;
     $('#hint').classList.remove('in');
-    tween(el, Math.PI / 2, 700, () => {});
-    setTimeout(() => {
-      S.view = '2d';
+    const done = () => {
+      S.mapMode = '2d';
       $('#v3').classList.remove('in');
       $('#pane').classList.remove('out');
       $('#bar').hidden = true;
-      render();
-      say('Kembali ke denah');
-    }, reduce ? 150 : 650);
+      renderFilters();
+      updateMapSubtitle();
+    };
+    if (instant || reduce) { done(); return; }
+    tween(el, Math.PI / 2, 550, () => {});
+    setTimeout(done, 480);
   }
 
-  $('#back').onclick = leave;
+  $('#btn-view-2d').onclick = () => leave3d(false);
+  $('#btn-view-3d').onclick = () => enter3d(S.shelf);
+  $('#back').onclick = () => leave3d(false);
+  $('#shelfTabs').onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (S.mapMode === '3d') { S.shelf = b.dataset.shelf; S.dirty3d = true; build3d(); renderFilters(); updateMapSubtitle(); }
+    else enter3d(b.dataset.shelf);
+  };
 
-  // Throttled animation loop (30fps in 2D, 60fps in 3D, paused when hidden)
+  // Staff Drawer (Kelola Buku + IoT/Demo)
+  function setDrawerTab(tab) {
+    drawerTab = tab;
+    $('#drawerTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    $('#paneBooks').hidden = tab !== 'books';
+    $('#paneIot').hidden = tab !== 'iot';
+    if (tab === 'iot' && drawerOpen) fetchHardwareStatus();
+    if (tab === 'books') renderManageList();
+  }
+  function setDrawer(open) {
+    drawerOpen = open;
+    $('#drawer').classList.toggle('open', open);
+    $('#drawerBg').classList.toggle('open', open);
+    if (open) {
+      if (drawerTab === 'iot') fetchHardwareStatus();
+      renderManageList();
+      renderUnknownUidBanner();
+    }
+  }
+  $('#btnStaff').onclick = () => setDrawer(true);
+  $('#btnCloseStaff').onclick = () => setDrawer(false);
+  $('#drawerBg').onclick = () => setDrawer(false);
+  $('#drawerTabs').onclick = e => {
+    const btn = e.target.closest('button');
+    if (btn) setDrawerTab(btn.dataset.tab);
+  };
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (drawerOpen) setDrawer(false);
+      else if (S.tab === 'map' && S.mapMode === '3d' && !modal.open) leave3d(false);
+    }
+  });
+
+  function renderUnknownUidBanner() {
+    const b = $('#uidBanner');
+    if (!b) return;
+    if (S.unknownUid) {
+      b.hidden = false;
+      $('#uidBannerVal').textContent = S.unknownUid;
+      $('#uidBannerRdr').textContent = S.unknownReader ? `(${S.unknownReader})` : '';
+    } else {
+      b.hidden = true;
+    }
+  }
+  $('#btnUseUid').onclick = () => {
+    if (!S.unknownUid) return;
+    $('#fUid').value = S.unknownUid;
+    $('#fUid').focus();
+    toast(`UID ${S.unknownUid} dimasukkan ke form`, 'info');
+  };
+
+  function setFormColor(col) {
+    $('#fColor').value = col;
+    $('#colorSwatches').querySelectorAll('.sw-dot').forEach(d => {
+      d.classList.toggle('on', d.dataset.col.toLowerCase() === col.toLowerCase());
+    });
+  }
+  $('#colorSwatches').onclick = e => { const d = e.target.closest('.sw-dot'); if (d) setFormColor(d.dataset.col); };
+  $('#fColor').oninput = e => setFormColor(e.target.value);
+
+  function resetBookForm() {
+    editingBookId = null;
+    $('#bookForm').reset();
+    $('#fComp').value = 'A1';
+    $('#fBorrowed').value = '0';
+    setFormColor('#973311');
+    $('#formTitle').textContent = 'Tambah Buku Baru';
+    $('#btnSubmitBook').textContent = '+ Tambah Buku ke Katalog';
+    $('#btnCancelEdit').hidden = true;
+  }
+
+  function startEditBook(book) {
+    editingBookId = book.id;
+    $('#fTitle').value = book.title || '';
+    $('#fAuthor').value = book.author || '';
+    $('#fCat').value = book.cat || '';
+    $('#fPub').value = book.publisher || '';
+    $('#fYear').value = book.year || '';
+    $('#fComp').value = COMPS.includes(book.comp) ? book.comp : 'A1';
+    $('#fBorrowed').value = book.borrowed ? '1' : '0';
+    $('#fUid').value = book.uid || '';
+    $('#fCover').value = book.cover_url || '';
+    $('#fSyn').value = book.synopsis || '';
+    $('#fP1Title').value = book.page1_title || '';
+    $('#fP1Text').value = book.page1_text || '';
+    setFormColor(book.color || '#973311');
+    $('#formTitle').textContent = `Edit Buku #${book.id}`;
+    $('#btnSubmitBook').textContent = 'Simpan Perubahan';
+    $('#btnCancelEdit').hidden = false;
+    $('#drawer').scrollTo({ top: 0, behavior: 'smooth' });
+    $('#fTitle').focus();
+  }
+  $('#btnCancelEdit').onclick = resetBookForm;
+
+  $('#bookForm').onsubmit = async e => {
+    e.preventDefault();
+    const payload = {
+      title: $('#fTitle').value.trim(),
+      author: $('#fAuthor').value.trim(),
+      cat: $('#fCat').value.trim() || 'Umum',
+      publisher: $('#fPub').value.trim(),
+      year: $('#fYear').value.trim(),
+      comp: $('#fComp').value,
+      borrowed: parseInt($('#fBorrowed').value, 10) || 0,
+      uid: $('#fUid').value.trim().toUpperCase(),
+      cover_url: $('#fCover').value.trim(),
+      synopsis: $('#fSyn').value.trim(),
+      page1_title: $('#fP1Title').value.trim(),
+      page1_text: $('#fP1Text').value.trim(),
+      color: $('#fColor').value || '#973311',
+    };
+    if (!payload.title || !payload.author) {
+      toast('Judul dan pengarang wajib diisi', 'err');
+      return;
+    }
+    const url = editingBookId !== null ? `/api/books/${editingBookId}` : '/api/books';
+    const method = editingBookId !== null ? 'PUT' : 'POST';
+    try {
+      const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const res = await r.json();
+      if (!res.ok) { toast(res.error || 'Gagal menyimpan buku', 'err'); return; }
+      toast(editingBookId !== null ? 'Data buku diperbarui ✓' : 'Buku baru ditambahkan ✓', 'ok');
+      resetBookForm();
+    } catch (_) {
+      toast('Tidak dapat terhubung ke server', 'err');
+    }
+  };
+
+  function renderManageList() {
+    const cats = [...new Set(BOOKS.map(b => b.cat).filter(Boolean))];
+    $('#catList').innerHTML = cats.map(c => `<option value="${esc(c)}">`).join('');
+    $('#mgCount').textContent = String(BOOKS.length);
+    const q = ($('#mgSearch').value || '').trim().toLowerCase();
+    const rows = BOOKS.filter(b => !q || (`${b.title} ${b.author} ${b.comp} ${b.uid || ''}`).toLowerCase().includes(q));
+    $('#mgList').innerHTML = rows.length
+      ? rows.map(b => `<div class="mg-row" data-id="${b.id}">
+          <i class="mg-sp" style="background:${esc(b.color || '#973311')}"></i>
+          <div class="mg-info">
+            <b>${esc(b.title)}</b>
+            <small>RAK-${esc(b.comp)} · ${b.borrowed ? 'Dipinjam' : 'Tersedia'} · ${esc(b.uid || 'Tanpa UID')}</small>
+          </div>
+          <div class="mg-acts">
+            <button class="btn sm soft" data-act="edit" type="button">Edit</button>
+            <button class="btn sm danger" data-act="del" type="button">Hapus</button>
+          </div>
+        </div>`).join('')
+      : '<div class="node-empty">Tidak ada buku yang cocok.</div>';
+  }
+  $('#mgSearch').oninput = renderManageList;
+  $('#mgList').onclick = async e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const row = btn.closest('.mg-row');
+    if (!row) return;
+    const id = +row.dataset.id;
+    const book = BOOKS.find(b => b.id === id);
+    if (!book) return;
+    if (btn.dataset.act === 'edit') { startEditBook(book); }
+    else if (btn.dataset.act === 'del') {
+      if (!confirm(`Hapus buku “${book.title}” dari katalog?`)) return;
+      try {
+        const r = await fetch(`/api/books/${id}`, { method: 'DELETE' });
+        const res = await r.json();
+        if (res.ok) { if (editingBookId === id) resetBookForm(); toast(`Buku “${book.title}” dihapus`, 'info'); }
+        else toast(res.error || 'Gagal menghapus buku', 'err');
+      } catch (_) { toast('Tidak dapat terhubung ke server', 'err'); }
+    }
+  };
+
+  // Staff IoT & Hardware Diagnostics
+  async function fetchHardwareStatus() {
+    if (document.hidden) return;
+    try {
+      const r = await fetch('/api/hardware', { cache: 'no-store' });
+      const d = await r.json();
+      const broker = d.broker || {};
+      const connected = !!broker.connected;
+      $('#mqttBadge').className = connected ? 'badge on' : 'badge off';
+      $('#mqttBadge').textContent = connected ? 'ONLINE' : 'OFFLINE';
+      $('#mqttInfo').textContent = d.mode === 'mqtt'
+        ? `${broker.host || '127.0.0.1'}:${broker.port || 1883} · prefix ${broker.topics ? broker.topics.cmd.split('/')[0] : 'libra'}`
+        : `Mode: ${d.mode || 'unknown'}`;
+      const nodes = d.nodes ? Object.values(d.nodes) : [];
+      $('#espNodes').innerHTML = nodes.length
+        ? nodes.map(n => {
+            const readers = Array.isArray(n.readers) ? n.readers.map(r => `${r.name}:${r.ok ? r.version : 'ERR'}`).join(' · ') : '';
+            return `<div class="hw-row">
+              <div>
+                <b>${esc(n.node)}</b>
+                <small>${esc(n.ip || '-')} ${n.rssi !== undefined ? '· ' + n.rssi + ' dBm' : ''}</small>
+                <small>Rak: ${esc(Array.isArray(n.comps) ? n.comps.join(', ') : '-')}${readers ? ' · ' + esc(readers) : ''}</small>
+              </div>
+              <span class="badge ${n.online ? 'on' : 'off'}">${n.online ? 'ONLINE' : 'OFFLINE'}</span>
+            </div>`;
+          }).join('')
+        : '<div class="node-empty">Belum ada node ESP32 terhubung ke broker MQTT.</div>';
+    } catch (_) {
+      $('#mqttBadge').className = 'badge off';
+      $('#mqttBadge').textContent = 'ERR';
+    }
+  }
+  $('#btnRefreshHw').onclick = fetchHardwareStatus;
+  $('#btnTestLed').onclick = async () => {
+    const res = await apiPost('/api/hardware/test/test_led');
+    toast(res && res.data.ok ? 'Perintah Uji LED dikirim ke ESP32' : 'Gagal kirim Uji LED', res && res.data.ok ? 'info' : 'err');
+  };
+  $('#btnTestBuzz').onclick = async () => {
+    const res = await apiPost('/api/hardware/test/test_buzzer');
+    toast(res && res.data.ok ? 'Perintah Uji Buzzer dikirim ke ESP32' : 'Gagal kirim Uji Buzzer', res && res.data.ok ? 'info' : 'err');
+  };
+  $('#btnTestClear').onclick = async () => {
+    await apiPost('/api/hardware/test/clear');
+    setLedVisual(null, null);
+    toast('Lampu LED dipadamkan', 'info');
+  };
+  $('#ok').onclick = () => {
+    if (!S.book || S.sess === 'idle' || S.sess === 'verified') { toast('Pilih buku dan nyalakan lampu rak dulu', 'info'); return; }
+    apiPost('/api/simulate-take/1');
+  };
+  $('#bad').onclick = () => {
+    if (!S.book || S.sess === 'idle' || S.sess === 'verified') { toast('Pilih buku dan nyalakan lampu rak dulu', 'info'); return; }
+    apiPost('/api/simulate-take/0');
+  };
+  setInterval(() => { if (drawerOpen && drawerTab === 'iot') fetchHardwareStatus(); }, 4000);
+
+  // Throttled Animation Loop (only runs when Map tab is visible!)
   let lastDraw2d = 0;
   function loop(t) {
     requestAnimationFrame(loop);
-    if (document.hidden) { lastDraw2d = 0; return; }
-
-    if (S.view === '2d') {
+    if (document.hidden || S.tab !== 'map') { lastDraw2d = 0; return; }
+    if (S.mapMode === '2d') {
       if (!lastDraw2d || t - lastDraw2d >= 32) {
         const dt = Math.min(.08, lastDraw2d ? (t - lastDraw2d) / 1000 : .032);
         lastDraw2d = t;
-        step(dt);
+        stepAgents(dt);
         drawV(t);
       }
     } else if (RN && scene && cam) {
@@ -1917,10 +2249,9 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
     }
   }
 
-  updateHeaderAvailability();
   renderLedDots();
-  render();
-  log('UI pengunjung v3 siap · menghubungkan ke server');
+  renderAll();
+  log('LIBRA-TWIN Opsi C UI siap');
   connectWS();
   requestAnimationFrame(loop);
 })();
