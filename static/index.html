@@ -1128,6 +1128,10 @@ dialog.book-modal::backdrop{
       <div class="sec-block">
         <h4>Koneksi Server &amp; MQTT</h4>
         <div class="hw-row">
+          <div><b>Raspberry Pi 5 (Server)</b><small id="piNetInfo">Memeriksa IP &amp; WiFi…</small></div>
+          <span class="badge on" id="piIpBadge">-</span>
+        </div>
+        <div class="hw-row">
           <div><b>Server WebSocket</b><small id="wsInfo">Menghubungkan…</small></div>
           <span class="badge warn" id="wsBadge">WAIT</span>
         </div>
@@ -2472,6 +2476,10 @@ dialog.book-modal::backdrop{
     try {
       const r = await fetch('/api/hardware', { cache: 'no-store' });
       const d = await r.json();
+      if (d.server) {
+        $('#piNetInfo').textContent = `WiFi: ${d.server.wifi || '-'} · Tailscale: ${d.server.tailscale_ip || '-'}`;
+        $('#piIpBadge').textContent = d.server.lan_ip || '-';
+      }
       const broker = d.broker || {};
       const connected = !!broker.connected;
       $('#mqttBadge').className = connected ? 'badge on' : 'badge off';

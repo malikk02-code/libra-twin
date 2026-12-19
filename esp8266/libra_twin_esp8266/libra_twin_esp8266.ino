@@ -31,27 +31,37 @@
 #include <Arduino.h>
 #include <SPI.h>
 #include <ESP8266WiFi.h>
+#include <WiFiUdp.h>
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 #include <MFRC522.h>
 #include <Adafruit_NeoPixel.h>
 
 // ============================================================================
-// 1. KONFIGURASI WIFI & MQTT
+// 1. KONFIGURASI MULTI-WIFI & MQTT AUTO-SWITCH (HOLID <-> TELU-GUEST)
 // ============================================================================
-const char* WIFI_SSID   = "NAMA_WIFI_ANDA";
-const char* WIFI_PASS   = "PASSWORD_WIFI_ANDA";
-const char* MQTT_HOST   = "10.219.0.8";
-const uint16_t MQTT_PORT = 1883;
-const char* MQTT_USER   = "";
-const char* MQTT_PASS   = "";
+struct NetProfile {
+  const char* ssid;
+  const char* pass;
+  const char* mqttHost;
+  uint16_t mqttPort;
+};
+
+const NetProfile NET_PROFILES[] = {
+  { "NAMA_WIFI_1",      "PASSWORD_WIFI_1",      "10.129.58.154", 1883 }, // Hotspot sementara
+  { "NAMA_WIFI_2", "PASSWORD_WIFI_2", "10.219.0.8",    1883 }  // WiFi kampus Tel-U
+};
+const int NET_PROFILE_COUNT = sizeof(NET_PROFILES) / sizeof(NET_PROFILES[0]);
+const char* MQTT_USER = "";
+const char* MQTT_PASS = "";
 
 // ============================================================================
 // 2. KONFIGURASI NODE & PINOUT ESP8266 (NODEMCU / WEMOS D1 MINI)
 // ============================================================================
 const char* NODE_ID      = "esp8266-rak-a";
 const char* TOPIC_PREFIX = "libra";
-const char* FW_VERSION   = "3.2.0-esp8266";
+const char* FW_VERSION   = "3.2.2-esp8266";
+const uint16_t DISCOVERY_UDP_PORT = 18830;
 
 // Pinout sesuai wiring fisik NodeMCU v3 Anda:
 //   - SPI bersama : SCK=D5 (GPIO14), MISO=D6 (GPIO12), MOSI=D7 (GPIO13)
@@ -738,29 +748,135 @@ void onMqttMessage(char* topic, byte* payload, unsigned int length) {
 }
 
 // ============================================================================
-// 8. KONEKSI WIFI & MQTT AUTO-RECONNECT
+// 8. KONEKSI MULTI-WIFI + AUTO-DISCOVERY IP RASPBERRY PI (UDP PORT 18830)
 // ============================================================================
-unsigned long lastWifiAttemptMs = 0;
-unsigned long lastMqttAttemptMs = 0;
+WiFiUDP discoveryUdp;
+int curProfileIdx = 0;
+unsigned long wifiAttemptStartMs = 0;
+bool wifiConnecting = false;
 bool wifiWasConnected = false;
+unsigned long lastMqttAttemptMs = 0;
+uint8_t mqttFailCount = 0;
+String activeMqttHost = "";
+uint16_t activeMqttPort = 1883;
+bool discoveryTriedThisWifi = false;
+
+bool discoverMqttBroker() {
+  if (WiFi.status() != WL_CONNECTED) return false;
+  Serial.println("[DISCOVERY] Mencari IP terbaru Raspberry Pi 5 lewat UDP broadcast...");
+
+  discoveryUdp.stop();
+  if (!discoveryUdp.begin(0)) return false;
+
+  const char* req = "LIBRA_DISCOVER";
+  // Kirim ke global broadcast + subnet broadcast agar tembus hotspot maupun router
+  IPAddress globalBcast(255, 255, 255, 255);
+  IPAddress ip = WiFi.localIP();
+  IPAddress mask = WiFi.subnetMask();
+  IPAddress subBcast(
+    (ip[0] & mask[0]) | (~mask[0] & 0xFF),
+    (ip[1] & mask[1]) | (~mask[1] & 0xFF),
+    (ip[2] & mask[2]) | (~mask[2] & 0xFF),
+    (ip[3] & mask[3]) | (~mask[3] & 0xFF)
+  );
+
+  for (int attempt = 0; attempt < 2; attempt++) {
+    discoveryUdp.beginPacket(globalBcast, DISCOVERY_UDP_PORT);
+    discoveryUdp.write((const uint8_t*)req, strlen(req));
+    discoveryUdp.endPacket();
+
+    discoveryUdp.beginPacket(subBcast, DISCOVERY_UDP_PORT);
+    discoveryUdp.write((const uint8_t*)req, strlen(req));
+    discoveryUdp.endPacket();
+
+    unsigned long t0 = millis();
+    while (millis() - t0 < 500) {
+      int pktLen = discoveryUdp.parsePacket();
+      if (pktLen > 0) {
+        char buf[160];
+        int n = discoveryUdp.read(buf, sizeof(buf) - 1);
+        if (n > 0) {
+          buf[n] = '\0';
+          if (strstr(buf, "libra-mqtt") != nullptr) {
+            IPAddress piIp = discoveryUdp.remoteIP();
+            activeMqttHost = piIp.toString();
+            activeMqttPort = 1883;
+#if ARDUINOJSON_VERSION_MAJOR >= 7
+            JsonDocument d;
+#else
+            StaticJsonDocument<160> d;
+#endif
+            if (!deserializeJson(d, buf)) {
+              activeMqttPort = d["port"] | 1883;
+            }
+            discoveryUdp.stop();
+            Serial.printf("[DISCOVERY] Raspberry Pi 5 ditemukan otomatis di %s:%u!\n",
+                          activeMqttHost.c_str(), activeMqttPort);
+            return true;
+          }
+        }
+      }
+      yield();
+    }
+  }
+
+  discoveryUdp.stop();
+  Serial.println("[DISCOVERY] Tidak ada balasan UDP, memakai IP fallback profil.");
+  return false;
+}
+
+void startWifiProfile(int idx) {
+  curProfileIdx = idx % NET_PROFILE_COUNT;
+  const NetProfile& p = NET_PROFILES[curProfileIdx];
+  mqtt.disconnect();
+  WiFi.disconnect(false);
+  WiFi.mode(WIFI_STA);
+  activeMqttHost = p.mqttHost;
+  activeMqttPort = p.mqttPort;
+  discoveryTriedThisWifi = false;
+  mqtt.setServer(activeMqttHost.c_str(), activeMqttPort);
+  Serial.printf("[WiFi] Auto-Switch -> profil #%d: SSID='%s' | Fallback MQTT=%s:%u ...\n",
+                curProfileIdx + 1, p.ssid, p.mqttHost, p.mqttPort);
+  WiFi.begin(p.ssid, p.pass);
+  wifiAttemptStartMs = millis();
+  wifiConnecting = true;
+  wifiWasConnected = false;
+  mqttFailCount = 0;
+}
 
 void ensureWifiConnected() {
   if (WiFi.status() == WL_CONNECTED) {
     if (!wifiWasConnected) {
       wifiWasConnected = true;
-      Serial.printf("[WiFi] Terhubung! IP=%s RSSI=%d dBm\n",
-                    WiFi.localIP().toString().c_str(), WiFi.RSSI());
+      wifiConnecting = false;
+      discoveryTriedThisWifi = false;
+      const NetProfile& p = NET_PROFILES[curProfileIdx];
+      Serial.printf("[WiFi] Terhubung ke '%s'! IP=%s RSSI=%d dBm\n",
+                    p.ssid, WiFi.localIP().toString().c_str(), WiFi.RSSI());
+      lastMqttAttemptMs = 0; // langsung cari IP Pi & konek MQTT
     }
     return;
   }
-  wifiWasConnected = false;
-  unsigned long now = millis();
-  if (now - lastWifiAttemptMs < 6000) return;
-  lastWifiAttemptMs = now;
 
-  Serial.printf("[WiFi] Menghubungkan ke %s ...\n", WIFI_SSID);
-  WiFi.mode(WIFI_STA);
-  WiFi.begin(WIFI_SSID, WIFI_PASS);
+  unsigned long now = millis();
+  if (wifiWasConnected) {
+    wifiWasConnected = false;
+    Serial.println("[WiFi] Koneksi terputus, mencoba hubung ulang...");
+    startWifiProfile(curProfileIdx);
+    return;
+  }
+
+  if (!wifiConnecting) {
+    startWifiProfile(curProfileIdx);
+    return;
+  }
+
+  // Jika 10 detik belum berhasil konek WiFi, otomatis pindah ke profil WiFi berikutnya!
+  if (now - wifiAttemptStartMs >= 10000) {
+    Serial.printf("[WiFi] Timeout '%s' (10 dtk), pindah ke WiFi berikutnya...\n",
+                  NET_PROFILES[curProfileIdx].ssid);
+    startWifiProfile((curProfileIdx + 1) % NET_PROFILE_COUNT);
+  }
 }
 
 void ensureMqttConnected() {
@@ -768,11 +884,23 @@ void ensureMqttConnected() {
   if (mqtt.connected()) return;
 
   unsigned long now = millis();
-  if (now - lastMqttAttemptMs < 3000) return;
+  if (lastMqttAttemptMs != 0 && (now - lastMqttAttemptMs < 3000)) return;
   lastMqttAttemptMs = now;
 
+  const NetProfile& p = NET_PROFILES[curProfileIdx];
+  // Coba cari IP terbaru Raspberry Pi secara otomatis via UDP sebelum konek MQTT!
+  if (!discoveryTriedThisWifi || mqttFailCount == 1) {
+    discoveryTriedThisWifi = true;
+    if (!discoverMqttBroker()) {
+      activeMqttHost = p.mqttHost;
+      activeMqttPort = p.mqttPort;
+    }
+  }
+
+  mqtt.setServer(activeMqttHost.c_str(), activeMqttPort);
   String lwtPayload = String("{\"node\":\"") + NODE_ID + "\",\"online\":false}";
-  Serial.printf("[MQTT] Menghubungkan ke %s:%u sebagai %s ...\n", MQTT_HOST, MQTT_PORT, NODE_ID);
+  Serial.printf("[MQTT] Menghubungkan ke %s:%u (via '%s') sebagai %s ...\n",
+                activeMqttHost.c_str(), activeMqttPort, p.ssid, NODE_ID);
 
   bool ok;
   if (strlen(MQTT_USER) > 0) {
@@ -784,12 +912,19 @@ void ensureMqttConnected() {
   }
 
   if (ok) {
+    mqttFailCount = 0;
     Serial.println("[MQTT] Terhubung!");
     mqtt.subscribe(topicCmd.c_str(), 1);
     publishOnlineStatus();
     playBuzzerCue("locate");
   } else {
-    Serial.printf("[MQTT] Gagal konek (state=%d), coba lagi dalam 3 dtk...\n", mqtt.state());
+    mqttFailCount++;
+    Serial.printf("[MQTT] Gagal konek (%u/3, state=%d)...\n", mqttFailCount, mqtt.state());
+    // Jika 3x gagal konek ke broker MQTT di WiFi ini, pindah ke WiFi & broker profil lainnya!
+    if (mqttFailCount >= 3 && NET_PROFILE_COUNT > 1) {
+      Serial.println("[MQTT] Broker tidak merespons di WiFi ini -> Auto-Switch ke profil berikutnya!");
+      startWifiProfile((curProfileIdx + 1) % NET_PROFILE_COUNT);
+    }
   }
 }
 
@@ -816,11 +951,13 @@ void handleSerialCommands() {
     initRfidReaders();
     if (mqtt.connected()) publishOnlineStatus();
   } else if (cmd == "status") {
-    Serial.printf("[STATUS] Node=%s | WiFi=%s (%s) | MQTT=%s | RC522 A=0x%02X B=0x%02X\n",
+    const NetProfile& p = NET_PROFILES[curProfileIdx];
+    Serial.printf("[STATUS] Node=%s | Profil='%s' | MQTT=%s:%u (%s) | WiFi=%s (%s) | RC522 A=0x%02X B=0x%02X\n",
                   NODE_ID,
+                  p.ssid, activeMqttHost.c_str(), activeMqttPort,
+                  mqtt.connected() ? "OK" : "OFF",
                   WiFi.status() == WL_CONNECTED ? "OK" : "OFF",
                   WiFi.localIP().toString().c_str(),
-                  mqtt.connected() ? "OK" : "OFF",
                   rfidVersions[0], rfidVersions[1]);
   } else {
     Serial.println("[HELP] Perintah Serial: test_led | test_buzzer | clear | rescan | status");
@@ -851,12 +988,12 @@ void setup() {
 
   initRfidReaders();
 
-  mqtt.setServer(MQTT_HOST, MQTT_PORT);
+  mqtt.setServer(NET_PROFILES[0].mqttHost, NET_PROFILES[0].mqttPort);
   mqtt.setBufferSize(512);
   mqtt.setKeepAlive(20);
   mqtt.setCallback(onMqttMessage);
 
-  ensureWifiConnected();
+  startWifiProfile(0);
   Serial.println("[INFO] Ketik 'test_led', 'test_buzzer', 'status', atau 'rescan' di Serial Monitor.");
 }
 

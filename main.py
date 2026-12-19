@@ -1,7 +1,10 @@
 import asyncio
+import json
 import logging
 import os
+import socket
 import sqlite3
+import subprocess
 import time
 from contextlib import asynccontextmanager
 from typing import Any, Dict, List, Optional
@@ -491,6 +494,67 @@ def _on_esp32_node_online(node_id: str) -> None:
             logger.warning("[SYNC] Gagal sinkron ulang %s ke %s: %s", comp, node_id, exc)
 
 
+DISCOVERY_UDP_PORT = 18830
+
+
+class _DiscoveryProtocol(asyncio.DatagramProtocol):
+    """UDP Auto-Discovery responder: balas broadcast LIBRA_DISCOVER dari ESP8266/ESP32
+    agar mikrokontroler otomatis menemukan IP lokal terbaru Raspberry Pi 5."""
+
+    def connection_made(self, transport):
+        self.transport = transport
+
+    def datagram_received(self, data: bytes, addr):
+        try:
+            msg = data.decode("utf-8", errors="ignore").strip()
+            if "LIBRA_DISCOVER" in msg:
+                reply = json.dumps({
+                    "service": "libra-mqtt",
+                    "port": int(os.getenv("MQTT_PORT", "1883")),
+                    "host": socket.gethostname(),
+                }).encode("utf-8")
+                self.transport.sendto(reply, addr)
+                logger.info("[DISCOVERY] Membalas auto-discovery ESP dari %s", addr[0])
+        except Exception as exc:
+            logger.debug("[DISCOVERY] Error: %s", exc)
+
+
+def get_server_net_info() -> dict:
+    """Ambil WiFi aktif, IP lokal LAN, dan IP Tailscale Raspberry Pi 5 untuk panel Petugas."""
+    info = {
+        "hostname": socket.gethostname(),
+        "wifi": "-",
+        "lan_ip": "-",
+        "tailscale_ip": "-",
+    }
+    try:
+        out = subprocess.check_output(["hostname", "-I"], text=True, timeout=1.5).strip()
+        for ip in out.split():
+            if ":" in ip:
+                continue
+            if ip.startswith("100."):
+                if info["tailscale_ip"] == "-":
+                    info["tailscale_ip"] = ip
+            elif info["lan_ip"] == "-":
+                info["lan_ip"] = ip
+    except Exception:
+        pass
+    try:
+        out = subprocess.check_output(
+            ["nmcli", "-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "dev", "status"],
+            text=True,
+            timeout=1.5,
+        )
+        for line in out.splitlines():
+            parts = line.split(":")
+            if len(parts) >= 4 and parts[1] == "wifi" and parts[2] == "connected":
+                info["wifi"] = parts[3] or "-"
+                break
+    except Exception:
+        pass
+    return info
+
+
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     global hw, _event_loop
@@ -506,12 +570,25 @@ async def lifespan(_app: FastAPI):
         )
 
     hw.start()
+    discovery_transport = None
+    try:
+        discovery_transport, _ = await _event_loop.create_datagram_endpoint(
+            _DiscoveryProtocol,
+            local_addr=("0.0.0.0", DISCOVERY_UDP_PORT),
+            allow_broadcast=True,
+        )
+        logger.info("UDP Auto-Discovery aktif pada port %d", DISCOVERY_UDP_PORT)
+    except Exception as exc:
+        logger.warning("UDP Auto-Discovery gagal bind port %d: %s", DISCOVERY_UDP_PORT, exc)
+
     watchdog_task = asyncio.create_task(_expiry_watchdog())
     logger.info("LIBRA-TWIN v3 Multi-User siap (mode=%s) | Status: %s", hw_mode, hw.status())
     try:
         yield
     finally:
         watchdog_task.cancel()
+        if discovery_transport is not None:
+            discovery_transport.close()
         if hw is not None:
             hw.close()
             hw = None
@@ -862,7 +939,7 @@ async def api_delete_book(book_id: int):
 def api_hardware():
     if hw is None:
         return {"ok": False, "error": "Hardware manager belum aktif"}
-    return {"ok": True, **hw.status()}
+    return {"ok": True, "server": get_server_net_info(), **hw.status()}
 
 
 @app.post("/api/hardware/test/{action}")
