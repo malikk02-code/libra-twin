@@ -32,6 +32,8 @@
 #include <SPI.h>
 #include <ESP8266WiFi.h>
 #include <WiFiUdp.h>
+#include <WiFiClientSecureBearSSL.h>
+#include <ESP8266HTTPClient.h>
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 #include <MFRC522.h>
@@ -62,6 +64,7 @@ const char* NODE_ID      = "esp8266-rak-a";
 const char* TOPIC_PREFIX = "libra";
 const char* FW_VERSION   = "3.2.2-esp8266";
 const uint16_t DISCOVERY_UDP_PORT = 18830;
+const char* FUNNEL_HW_URL = "https://raspberrypi.tail70b346.ts.net/api/hardware";
 
 // Pinout sesuai wiring fisik NodeMCU v3 Anda:
 //   - SPI bersama : SCK=D5 (GPIO14), MISO=D6 (GPIO12), MOSI=D7 (GPIO13)
@@ -821,7 +824,42 @@ bool discoverMqttBroker() {
   }
 
   discoveryUdp.stop();
-  Serial.println("[DISCOVERY] Tidak ada balasan UDP, memakai IP fallback profil.");
+  Serial.println("[DISCOVERY] UDP tidak dibalas, cek IP Pi 5 lewat Tailscale Funnel HTTPS...");
+
+  // Lapis 2: Tanya langsung IP lokal terbaru Pi 5 lewat URL publik Funnel (tembus hotspot Android!)
+  if (strlen(FUNNEL_HW_URL) > 0) {
+    BearSSL::WiFiClientSecure secClient;
+    secClient.setInsecure();
+    secClient.setBufferSizes(1024, 512);
+    HTTPClient http;
+    http.setTimeout(4500);
+    if (http.begin(secClient, FUNNEL_HW_URL)) {
+      int code = http.GET();
+      if (code == 200) {
+        String body = http.getString();
+#if ARDUINOJSON_VERSION_MAJOR >= 7
+        JsonDocument d;
+#else
+        StaticJsonDocument<768> d;
+#endif
+        if (!deserializeJson(d, body)) {
+          String piLan = d["server"]["lan_ip"] | "";
+          String piWifi = d["server"]["wifi"] | "";
+          if (piLan.length() >= 7 && piLan != "-") {
+            activeMqttHost = piLan;
+            activeMqttPort = 1883;
+            http.end();
+            Serial.printf("[DISCOVERY] IP terbaru Pi 5 dari Funnel: %s (WiFi Pi: %s)\n",
+                          activeMqttHost.c_str(), piWifi.c_str());
+            return true;
+          }
+        }
+      }
+      http.end();
+    }
+  }
+
+  Serial.println("[DISCOVERY] Memakai IP fallback profil.");
   return false;
 }
 
