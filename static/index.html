@@ -422,12 +422,12 @@ header{
 .drawer-backdrop.open{opacity:1;pointer-events:auto}
 .drawer{
   position:fixed;top:0;right:0;bottom:0;z-index:61;
-  width:min(430px,94vw);
+  width:min(460px,95vw);
   background:var(--surf);
   border-left:1px solid var(--line);
   box-shadow:-16px 0 42px rgba(0,0,0,.25);
   padding:20px;
-  display:flex;flex-direction:column;gap:16px;
+  display:flex;flex-direction:column;gap:15px;
   overflow-y:auto;
   transform:translateX(100%);
   transition:transform .26s cubic-bezier(.25,.8,.25,1);
@@ -435,11 +435,59 @@ header{
 .drawer.open{transform:translateX(0)}
 .drawer-head{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding-bottom:12px;border-bottom:1px solid var(--line);
+  padding-bottom:10px;border-bottom:1px solid var(--line);
 }
 .drawer-head h3{margin:2px 0 0;font-size:17px;font-weight:800}
+.drawer-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:13px}
+.drawer-tabs button{
+  border:0;background:transparent;color:var(--mut);
+  font:700 12.5px 'Plus Jakarta Sans',system-ui,sans-serif;
+  padding:8px 10px;border-radius:9px;cursor:pointer;transition:all .15s;
+}
+.drawer-tabs button.on{background:var(--surf);color:var(--ink);box-shadow:var(--sh-sm)}
+.drawer-pane{display:flex;flex-direction:column;gap:15px}
+.drawer-pane[hidden]{display:none}
 .sec-block{display:flex;flex-direction:column;gap:9px}
-.sec-block h4{margin:0;font-size:13px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.sec-block h4{margin:0;font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
+
+.uid-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;border-radius:12px;
+  background:var(--amb-soft);border:1px solid var(--amb-bright);
+  font-size:12.5px;
+}
+.uid-banner[hidden]{display:none}
+.uid-banner b{font-family:'IBM Plex Mono',monospace;color:var(--ink)}
+
+.bform{display:grid;gap:10px;padding:13px;border-radius:15px;background:var(--surf2);border:1px solid var(--line)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:11.5px;font-weight:700;color:var(--mut)}
+.fld input,.fld select{
+  width:100%;border:1px solid var(--line-strong);border-radius:10px;
+  padding:8px 10px;background:var(--surf);color:var(--ink);
+  font:600 13px 'Plus Jakarta Sans',system-ui,sans-serif;
+}
+.fld input.mono{font-family:'IBM Plex Mono',monospace;text-transform:uppercase}
+.color-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sw-dot{
+  width:22px;height:22px;border-radius:7px;border:2px solid transparent;cursor:pointer;padding:0;
+}
+.sw-dot.on{border-color:var(--ink);transform:scale(1.08)}
+.fld input[type="color"]{width:30px;height:26px;padding:2px;border-radius:7px;cursor:pointer}
+
+.mg-list{display:grid;gap:7px;max-height:260px;overflow:auto;padding-right:2px}
+.mg-row{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 10px;border-radius:12px;background:var(--surf2);border:1px solid var(--line);
+}
+.mg-sp{width:10px;height:34px;border-radius:4px;flex:none}
+.mg-info{min-width:0;flex:1}
+.mg-info b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mg-info small{display:block;color:var(--mut);font:500 11px 'IBM Plex Mono',monospace;margin-top:1px}
+.mg-acts{display:flex;gap:5px;flex:none}
+.btn.danger{color:var(--err);border-color:var(--err-soft);background:var(--err-soft)}
+.btn.danger:hover{border-color:var(--err)}
 
 .hw-row{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
@@ -605,76 +653,159 @@ header{
   </section>
 </div>
 
-<!-- Drawer Khusus Petugas / Demo IoT (tersembunyi dari pengunjung umum) -->
+<!-- Drawer Khusus Petugas / Admin (tersembunyi dari pengunjung umum) -->
 <div class="drawer-backdrop" id="drawerBg"></div>
-<aside class="drawer" id="drawer" aria-label="Panel Petugas dan Diagnostik IoT">
+<aside class="drawer" id="drawer" aria-label="Panel Petugas Perpustakaan">
   <div class="drawer-head">
     <div>
-      <div class="eyebrow" style="color:var(--pri)">Mode Petugas / Teknis</div>
-      <h3>Diagnostik IoT &amp; Simulasi</h3>
+      <div class="eyebrow" style="color:var(--pri)">Mode Petugas</div>
+      <h3>Kelola Buku &amp; Perangkat</h3>
     </div>
     <button class="btn sm soft" id="btnCloseStaff">Tutup ✕</button>
   </div>
 
-  <div class="sec-block">
-    <h4>Koneksi Server &amp; MQTT</h4>
-    <div class="hw-row">
-      <div>
-        <b>Server WebSocket</b>
-        <small id="wsInfo">Menghubungkan…</small>
+  <div class="drawer-tabs sunk" id="drawerTabs">
+    <button data-tab="books" class="on">Kelola Buku</button>
+    <button data-tab="iot">IoT &amp; Demo</button>
+  </div>
+
+  <!-- TAB 1: KELOLA BUKU -->
+  <div class="drawer-pane" id="paneBooks">
+    <div class="uid-banner" id="uidBanner" hidden>
+      <div>Tag RFID baru terbaca: <b id="uidBannerVal">-</b> <span id="uidBannerRdr"></span></div>
+      <button class="btn sm pri" id="btnUseUid" type="button">Pakai UID</button>
+    </div>
+
+    <form class="bform" id="bookForm">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b id="formTitle" style="font-size:13.5px">Tambah Buku Baru</b>
+        <button class="btn sm soft" id="btnCancelEdit" type="button" hidden>Batal Edit</button>
       </div>
-      <span class="badge warn" id="wsBadge">WAIT</span>
-    </div>
-    <div class="hw-row">
-      <div>
-        <b>Broker MQTT (Mosquitto)</b>
-        <small id="mqttInfo">Memeriksa…</small>
+      <div class="fld">
+        <label for="fTitle">Judul Buku *</label>
+        <input id="fTitle" required placeholder="Contoh: Pemrograman Mikrokontroler">
       </div>
-      <span class="badge warn" id="mqttBadge">WAIT</span>
-    </div>
-    <div class="hw-row">
-      <div>
-        <b>Latensi Respons Terakhir</b>
-        <small>Waktu klik web → ACK server</small>
+      <div class="fld">
+        <label for="fAuthor">Pengarang *</label>
+        <input id="fAuthor" required placeholder="Contoh: Syahban Rangkuti">
       </div>
-      <span class="badge on" id="stLat">-</span>
+      <div class="fgrid">
+        <div class="fld">
+          <label for="fCat">Kategori</label>
+          <input id="fCat" list="catList" placeholder="Teknologi / Novel">
+          <datalist id="catList"></datalist>
+        </div>
+        <div class="fld">
+          <label for="fComp">Lokasi Rak</label>
+          <select id="fComp">
+            <option value="A1">Rak A1 (LED D1)</option>
+            <option value="A2">Rak A2 (LED D2)</option>
+            <option value="B1">Rak B1 (LED D3)</option>
+            <option value="B2">Rak B2 (LED D4)</option>
+            <option value="C1">Rak C1 (LED D5)</option>
+            <option value="C2">Rak C2 (LED D6)</option>
+          </select>
+        </div>
+      </div>
+      <div class="fgrid">
+        <div class="fld">
+          <label for="fUid">UID RFID (opsional)</label>
+          <input id="fUid" class="mono" placeholder="Contoh: E6348005">
+        </div>
+        <div class="fld">
+          <label for="fBorrowed">Status Buku</label>
+          <select id="fBorrowed">
+            <option value="0">Tersedia di Rak</option>
+            <option value="1">Sedang Dipinjam</option>
+          </select>
+        </div>
+      </div>
+      <div class="fld">
+        <label>Warna Punggung Buku</label>
+        <div class="color-row" id="colorSwatches">
+          <button type="button" class="sw-dot on" data-col="#b54722" style="background:#b54722"></button>
+          <button type="button" class="sw-dot" data-col="#2f6f6a" style="background:#2f6f6a"></button>
+          <button type="button" class="sw-dot" data-col="#35507a" style="background:#35507a"></button>
+          <button type="button" class="sw-dot" data-col="#d9a441" style="background:#d9a441"></button>
+          <button type="button" class="sw-dot" data-col="#8a4f7d" style="background:#8a4f7d"></button>
+          <button type="button" class="sw-dot" data-col="#4c6b4a" style="background:#4c6b4a"></button>
+          <input id="fColor" type="color" value="#b54722" title="Pilih warna bebas">
+        </div>
+      </div>
+      <button class="btn pri" id="btnSubmitBook" type="submit">+ Tambah Buku ke Katalog</button>
+    </form>
+
+    <div class="sec-block">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <h4>Daftar Koleksi (<span id="mgCount">0</span>)</h4>
+        <input id="mgSearch" type="search" placeholder="Filter daftar…" style="width:155px;border:1px solid var(--line-strong);border-radius:9px;padding:5px 9px;background:var(--surf2);color:var(--ink);font:600 12px inherit">
+      </div>
+      <div class="mg-list" id="mgList"></div>
     </div>
   </div>
 
-  <div class="sec-block">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <h4>Node ESP32 Terhubung</h4>
-      <button class="btn sm soft" id="btnRefreshHw">Refresh</button>
+  <!-- TAB 2: IOT & DEMO -->
+  <div class="drawer-pane" id="paneIot" hidden>
+    <div class="sec-block">
+      <h4>Koneksi Server &amp; MQTT</h4>
+      <div class="hw-row">
+        <div>
+          <b>Server WebSocket</b>
+          <small id="wsInfo">Menghubungkan…</small>
+        </div>
+        <span class="badge warn" id="wsBadge">WAIT</span>
+      </div>
+      <div class="hw-row">
+        <div>
+          <b>Broker MQTT (Mosquitto)</b>
+          <small id="mqttInfo">Memeriksa…</small>
+        </div>
+        <span class="badge warn" id="mqttBadge">WAIT</span>
+      </div>
+      <div class="hw-row">
+        <div>
+          <b>Latensi Respons Terakhir</b>
+          <small>Waktu klik web → ACK server</small>
+        </div>
+        <span class="badge on" id="stLat">-</span>
+      </div>
     </div>
-    <div id="espNodes" style="display:grid;gap:7px">
-      <div class="node-empty">Belum ada ESP32 terhubung ke broker MQTT.</div>
-    </div>
-  </div>
 
-  <div class="sec-block">
-    <h4>Status 6 LED Rak (WS2812B)</h4>
-    <div class="led-dots" id="ledDots"></div>
-    <div class="row">
-      <button class="btn sm soft" id="btnTestLed">Uji LED</button>
-      <button class="btn sm soft" id="btnTestBuzz">Uji Buzzer</button>
-      <button class="btn sm soft" id="btnTestClear">Padamkan</button>
+    <div class="sec-block">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h4>Node ESP32 Terhubung</h4>
+        <button class="btn sm soft" id="btnRefreshHw">Refresh</button>
+      </div>
+      <div id="espNodes" style="display:grid;gap:7px">
+        <div class="node-empty">Belum ada ESP32 terhubung ke broker MQTT.</div>
+      </div>
     </div>
-  </div>
 
-  <div class="sec-block">
-    <h4>Simulasi Pindai RFID (Untuk Demo)</h4>
-    <div class="row">
-      <button class="btn sm sec" id="ok">Simulasi Ambil Benar ✓</button>
-      <button class="btn sm soft" id="bad">Simulasi Salah Buku</button>
+    <div class="sec-block">
+      <h4>Status 6 LED Rak (WS2812B)</h4>
+      <div class="led-dots" id="ledDots"></div>
+      <div class="row">
+        <button class="btn sm soft" id="btnTestLed">Uji LED</button>
+        <button class="btn sm soft" id="btnTestBuzz">Uji Buzzer</button>
+        <button class="btn sm soft" id="btnTestClear">Padamkan</button>
+      </div>
     </div>
-  </div>
 
-  <div class="sec-block">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <h4>Log Aktivitas Sistem</h4>
-      <button class="btn sm soft" id="btnClearLog">Bersihkan</button>
+    <div class="sec-block">
+      <h4>Simulasi Pindai RFID (Untuk Demo)</h4>
+      <div class="row">
+        <button class="btn sm sec" id="ok">Simulasi Ambil Benar ✓</button>
+        <button class="btn sm soft" id="bad">Simulasi Salah Buku</button>
+      </div>
     </div>
-    <div id="log" class="sunk" role="log"></div>
+
+    <div class="sec-block">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h4>Log Aktivitas Sistem</h4>
+        <button class="btn sm soft" id="btnClearLog">Bersihkan</button>
+      </div>
+      <div id="log" class="sunk" role="log"></div>
+    </div>
   </div>
 </aside>
 
@@ -701,17 +832,37 @@ header{
     drawV(performance.now());
   };
 
-  // Staff Drawer
+  // Staff Drawer + Tabs
   let drawerOpen = false;
+  let drawerTab = 'books';
+  let editingBookId = null;
+
+  function setDrawerTab(tab) {
+    drawerTab = tab;
+    $('#drawerTabs').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    $('#paneBooks').hidden = tab !== 'books';
+    $('#paneIot').hidden = tab !== 'iot';
+    if (tab === 'iot' && drawerOpen) fetchHardwareStatus();
+    if (tab === 'books') renderManageList();
+  }
+
   function setDrawer(open) {
     drawerOpen = open;
     $('#drawer').classList.toggle('open', open);
     $('#drawerBg').classList.toggle('open', open);
-    if (open) fetchHardwareStatus();
+    if (open) {
+      if (drawerTab === 'iot') fetchHardwareStatus();
+      renderManageList();
+      renderUnknownUidBanner();
+    }
   }
   $('#btnStaff').onclick = () => setDrawer(true);
   $('#btnCloseStaff').onclick = () => setDrawer(false);
   $('#drawerBg').onclick = () => setDrawer(false);
+  $('#drawerTabs').onclick = e => {
+    const btn = e.target.closest('button');
+    if (btn) setDrawerTab(btn.dataset.tab);
+  };
   addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       if (drawerOpen) setDrawer(false);
@@ -769,6 +920,8 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
     ledState: {},
     lastLatencyMs: null,
     dirty3d: true,
+    unknownUid: null,
+    unknownReader: null,
   };
 
   let ledResetTimer = null;
@@ -857,10 +1010,15 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
       }));
       if (S.book) {
         const updated = BOOKS.find(x => x.id === S.book.id);
-        if (updated) S.book = updated;
+        S.book = updated || null;
       }
       S.dirty3d = true;
     }
+
+    S.unknownUid = data.last_unknown_uid || null;
+    S.unknownReader = data.last_unknown_reader || null;
+    renderUnknownUidBanner();
+    if (drawerOpen && drawerTab === 'books') renderManageList();
 
     const seqChanged = data.event_seq && data.event_seq !== S.lastSeq;
     if (seqChanged) {
@@ -1006,7 +1164,152 @@ C2|Kimia Dasar|Raymond Chang|Sains|#5f7f30|04A1B4BF`;
     setLedVisual(null, null);
     toast('Lampu LED dipadamkan', 'info');
   };
-  setInterval(() => { if (drawerOpen) fetchHardwareStatus(); }, 4000);
+  function renderUnknownUidBanner() {
+    const b = $('#uidBanner');
+    if (!b) return;
+    if (S.unknownUid) {
+      b.hidden = false;
+      $('#uidBannerVal').textContent = S.unknownUid;
+      $('#uidBannerRdr').textContent = S.unknownReader ? `(${S.unknownReader})` : '';
+    } else {
+      b.hidden = true;
+    }
+  }
+  $('#btnUseUid').onclick = () => {
+    if (!S.unknownUid) return;
+    $('#fUid').value = S.unknownUid;
+    $('#fUid').focus();
+    toast(`UID ${S.unknownUid} dimasukkan ke form`, 'info');
+  };
+
+  function setFormColor(col) {
+    $('#fColor').value = col;
+    $('#colorSwatches').querySelectorAll('.sw-dot').forEach(d => {
+      d.classList.toggle('on', d.dataset.col.toLowerCase() === col.toLowerCase());
+    });
+  }
+  $('#colorSwatches').onclick = e => {
+    const dot = e.target.closest('.sw-dot');
+    if (dot) setFormColor(dot.dataset.col);
+  };
+  $('#fColor').oninput = e => setFormColor(e.target.value);
+
+  function resetBookForm() {
+    editingBookId = null;
+    $('#bookForm').reset();
+    $('#fComp').value = 'A1';
+    $('#fBorrowed').value = '0';
+    setFormColor('#b54722');
+    $('#formTitle').textContent = 'Tambah Buku Baru';
+    $('#btnSubmitBook').textContent = '+ Tambah Buku ke Katalog';
+    $('#btnCancelEdit').hidden = true;
+  }
+
+  function startEditBook(book) {
+    editingBookId = book.id;
+    $('#fTitle').value = book.title || '';
+    $('#fAuthor').value = book.author || '';
+    $('#fCat').value = book.cat || '';
+    $('#fComp').value = COMPS.includes(book.comp) ? book.comp : 'A1';
+    $('#fUid').value = book.uid || '';
+    $('#fBorrowed').value = book.borrowed ? '1' : '0';
+    setFormColor(book.color || '#b54722');
+    $('#formTitle').textContent = `Edit Buku #${book.id}`;
+    $('#btnSubmitBook').textContent = 'Simpan Perubahan';
+    $('#btnCancelEdit').hidden = false;
+    $('#drawer').scrollTo({ top: 0, behavior: 'smooth' });
+    $('#fTitle').focus();
+  }
+
+  $('#btnCancelEdit').onclick = resetBookForm;
+
+  $('#bookForm').onsubmit = async e => {
+    e.preventDefault();
+    const payload = {
+      title: $('#fTitle').value.trim(),
+      author: $('#fAuthor').value.trim(),
+      cat: $('#fCat').value.trim() || 'Umum',
+      comp: $('#fComp').value,
+      uid: $('#fUid').value.trim().toUpperCase(),
+      borrowed: parseInt($('#fBorrowed').value, 10) || 0,
+      color: $('#fColor').value || '#b54722',
+    };
+    if (!payload.title || !payload.author) {
+      toast('Judul dan pengarang wajib diisi', 'err');
+      return;
+    }
+
+    const url = editingBookId !== null ? `/api/books/${editingBookId}` : '/api/books';
+    const method = editingBookId !== null ? 'PUT' : 'POST';
+    try {
+      const r = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const res = await r.json();
+      if (!res.ok) {
+        toast(res.error || 'Gagal menyimpan buku', 'err');
+        return;
+      }
+      toast(editingBookId !== null ? 'Data buku berhasil diperbarui ✓' : 'Buku baru ditambahkan ke katalog ✓', 'ok');
+      resetBookForm();
+    } catch (_) {
+      toast('Tidak dapat terhubung ke server Raspi', 'err');
+    }
+  };
+
+  function renderManageList() {
+    const cats = [...new Set(BOOKS.map(b => b.cat).filter(Boolean))];
+    $('#catList').innerHTML = cats.map(c => `<option value="${c}">`).join('');
+    $('#mgCount').textContent = String(BOOKS.length);
+    const q = ($('#mgSearch').value || '').trim().toLowerCase();
+    const rows = BOOKS.filter(b => !q || (b.title + ' ' + b.author + ' ' + b.comp + ' ' + (b.uid || '')).toLowerCase().includes(q));
+    $('#mgList').innerHTML = rows.length
+      ? rows.map(b => `<div class="mg-row" data-id="${b.id}">
+          <i class="mg-sp" style="background:${b.color}"></i>
+          <div class="mg-info">
+            <b>${b.title}</b>
+            <small>Rak ${b.comp} · ${b.borrowed ? 'Dipinjam' : 'Tersedia'} · ${b.uid || 'Tanpa UID'}</small>
+          </div>
+          <div class="mg-acts">
+            <button class="btn sm soft" data-act="edit" type="button">Edit</button>
+            <button class="btn sm danger" data-act="del" type="button">Hapus</button>
+          </div>
+        </div>`).join('')
+      : '<div class="node-empty">Tidak ada buku yang cocok.</div>';
+  }
+
+  $('#mgSearch').oninput = renderManageList;
+  $('#mgList').onclick = async e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const row = btn.closest('.mg-row');
+    if (!row) return;
+    const id = +row.dataset.id;
+    const book = BOOKS.find(b => b.id === id);
+    if (!book) return;
+
+    if (btn.dataset.act === 'edit') {
+      startEditBook(book);
+    } else if (btn.dataset.act === 'del') {
+      if (!confirm(`Hapus buku "${book.title}" dari katalog?`)) return;
+      try {
+        const r = await fetch(`/api/books/${id}`, { method: 'DELETE' });
+        const res = await r.json();
+        if (res.ok) {
+          if (editingBookId === id) resetBookForm();
+          toast(`Buku "${book.title}" dihapus`, 'info');
+        } else {
+          toast(res.error || 'Gagal menghapus buku', 'err');
+        }
+      } catch (_) {
+        toast('Tidak dapat terhubung ke server Raspi', 'err');
+      }
+    }
+  };
+
+  setInterval(() => { if (drawerOpen && drawerTab === 'iot') fetchHardwareStatus(); }, 4000);
 
   // Agents on 2D map
   const P = [[42, 70], [100, 100], [120, 122], [76, 124], [160, 100], [196, 92], [160, 124], [135, 100]];

@@ -8,6 +8,7 @@ from typing import Any, List, Optional
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
 
 from mqtt_hardware import MqttHardwareManager
 
@@ -139,7 +140,20 @@ state = {
     "cls": "",
     "event_seq": 0,
     "last_log": None,
+    "last_unknown_uid": None,
+    "last_unknown_reader": None,
 }
+
+
+class BookPayload(BaseModel):
+    title: str
+    author: str
+    cat: str = "Umum"
+    comp: str = "A1"
+    color: str = "#b54722"
+    uid: str = ""
+    code: Optional[str] = None
+    borrowed: int = 0
 
 clients: List[WebSocket] = []
 hw: Optional[Any] = None
@@ -251,6 +265,8 @@ async def process_rfid_event(
     if not scanned:
         conn.close()
         state["event_seq"] += 1
+        state["last_unknown_uid"] = uid_clean
+        state["last_unknown_reader"] = reader_clean
         state["last_log"] = f"[{reader_clean}] tag RFID tak dikenal ({uid_clean})"
         if hw is not None:
             hw.on_unknown_tag(
@@ -340,6 +356,119 @@ def index():
 @app.get("/api/state")
 def api_state():
     return build_payload()
+
+
+@app.post("/api/books")
+async def api_create_book(payload: BookPayload):
+    title = payload.title.strip()
+    author = payload.author.strip()
+    cat = payload.cat.strip() or "Umum"
+    comp = payload.comp.strip().upper() or "A1"
+    color = payload.color.strip() or "#b54722"
+    uid = payload.uid.strip().upper()
+    borrowed = 1 if payload.borrowed else 0
+
+    if not title or not author:
+        return {"ok": False, "error": "Judul dan pengarang wajib diisi."}
+
+    conn = get_db()
+    if uid:
+        dup = conn.execute("SELECT id, title FROM books WHERE UPPER(uid) = ?", (uid,)).fetchone()
+        if dup:
+            conn.close()
+            return {"ok": False, "error": f"UID {uid} sudah dipakai buku “{dup['title']}”."}
+
+    row = conn.execute("SELECT COALESCE(MAX(id), -1) + 1 AS next_id FROM books").fetchone()
+    next_id = int(row["next_id"])
+    code = (payload.code or "").strip() or f"BK-{1000 + next_id * 37}"
+
+    conn.execute(
+        "INSERT INTO books (id, comp, title, author, cat, color, code, uid, borrowed) VALUES (?,?,?,?,?,?,?,?,?)",
+        (next_id, comp, title, author, cat, color, code, uid, borrowed),
+    )
+    conn.commit()
+    created = dict(conn.execute("SELECT * FROM books WHERE id = ?", (next_id,)).fetchone())
+    conn.close()
+
+    if uid and state.get("last_unknown_uid") == uid:
+        state["last_unknown_uid"] = None
+        state["last_unknown_reader"] = None
+    state["event_seq"] += 1
+    state["last_log"] = f"petugas menambahkan buku <b>{title}</b> ({comp})"
+    await broadcast()
+    return {"ok": True, "book": created}
+
+
+@app.put("/api/books/{book_id}")
+async def api_update_book(book_id: int, payload: BookPayload):
+    title = payload.title.strip()
+    author = payload.author.strip()
+    cat = payload.cat.strip() or "Umum"
+    comp = payload.comp.strip().upper() or "A1"
+    color = payload.color.strip() or "#b54722"
+    uid = payload.uid.strip().upper()
+    borrowed = 1 if payload.borrowed else 0
+
+    if not title or not author:
+        return {"ok": False, "error": "Judul dan pengarang wajib diisi."}
+
+    conn = get_db()
+    existing = conn.execute("SELECT * FROM books WHERE id = ?", (book_id,)).fetchone()
+    if not existing:
+        conn.close()
+        return {"ok": False, "error": "Buku tidak ditemukan."}
+
+    if uid:
+        dup = conn.execute(
+            "SELECT id, title FROM books WHERE UPPER(uid) = ? AND id != ?",
+            (uid, book_id),
+        ).fetchone()
+        if dup:
+            conn.close()
+            return {"ok": False, "error": f"UID {uid} sudah dipakai buku “{dup['title']}”."}
+
+    code = (payload.code or "").strip() or existing["code"]
+    conn.execute(
+        "UPDATE books SET comp=?, title=?, author=?, cat=?, color=?, code=?, uid=?, borrowed=? WHERE id=?",
+        (comp, title, author, cat, color, code, uid, borrowed, book_id),
+    )
+    conn.commit()
+    updated = dict(conn.execute("SELECT * FROM books WHERE id = ?", (book_id,)).fetchone())
+    conn.close()
+
+    if uid and state.get("last_unknown_uid") == uid:
+        state["last_unknown_uid"] = None
+        state["last_unknown_reader"] = None
+    state["event_seq"] += 1
+    state["last_log"] = f"petugas memperbarui buku <b>{title}</b> ({comp})"
+    await broadcast()
+    return {"ok": True, "book": updated}
+
+
+@app.delete("/api/books/{book_id}")
+async def api_delete_book(book_id: int):
+    conn = get_db()
+    existing = conn.execute("SELECT * FROM books WHERE id = ?", (book_id,)).fetchone()
+    if not existing:
+        conn.close()
+        return {"ok": False, "error": "Buku tidak ditemukan."}
+
+    conn.execute("DELETE FROM books WHERE id = ?", (book_id,))
+    conn.commit()
+    conn.close()
+
+    if state["active_book_id"] == book_id:
+        state["active_book_id"] = None
+        state["sess"] = "idle"
+        state["msg"] = ""
+        state["cls"] = ""
+        if hw is not None:
+            hw.on_clear()
+
+    state["event_seq"] += 1
+    state["last_log"] = f"petugas menghapus buku <b>{existing['title']}</b>"
+    await broadcast()
+    return {"ok": True, "deleted_id": book_id}
 
 
 @app.get("/api/hardware")
