@@ -1049,12 +1049,8 @@ dialog.book-modal::backdrop{
           <div class="fld">
             <label for="fComp">Lokasi Rak</label>
             <select id="fComp">
-              <option value="A1">RAK-A1 (LED D1)</option>
-              <option value="A2">RAK-A2 (LED D2)</option>
-              <option value="B1">RAK-B1 (LED D3)</option>
-              <option value="B2">RAK-B2 (LED D4)</option>
-              <option value="C1">RAK-C1 (LED D5)</option>
-              <option value="C2">RAK-C2 (LED D6)</option>
+              <option value="A1">RAK-A1 (LED 1–5)</option>
+              <option value="A2">RAK-A2 (LED 6–10)</option>
             </select>
           </div>
           <div class="fld">
@@ -1140,8 +1136,8 @@ dialog.book-modal::backdrop{
       </div>
 
       <div class="sec-block">
-        <h4>Status 6 LED Rak (WS2812B)</h4>
-        <div class="led-dots" id="ledDots"></div>
+        <h4>Status LED Rak (10 LED WS2812B)</h4>
+        <div class="led-dots" id="ledDots" style="grid-template-columns:1fr 1fr"></div>
         <div style="display:flex;gap:7px">
           <button class="btn sm soft" id="btnTestLed" type="button" style="flex:1">Uji LED</button>
           <button class="btn sm soft" id="btnTestBuzz" type="button" style="flex:1">Uji Buzzer</button>
@@ -1192,13 +1188,17 @@ dialog.book-modal::backdrop{
   };
 
   const SH = [
-    { c: 'A', x: 14, col: '#D4EAE0' },
-    { c: 'B', x: 89, col: '#F5D4C6' },
-    { c: 'C', x: 164, col: '#DDDCE6' },
+    { c: 'A', x: 48, w: 144, col: '#D4EAE0' },
   ];
-  const COMPS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-  const SY = 20, SW = 62, SHH = 36, W = 240, H = 150;
-  const fx = c => (SH.find(s => s.c === c) || SH[0]).x + 31;
+  const COMPS = ['A1', 'A2'];
+  const SY = 20, SW = 144, SHH = 40, W = 240, H = 150;
+  const fx = compOrShelf => {
+    const s = SH[0];
+    const u = String(compOrShelf || 'A').toUpperCase();
+    if (u === 'A1') return s.x + s.w * 0.25;
+    if (u === 'A2') return s.x + s.w * 0.75;
+    return s.x + s.w * 0.5;
+  };
 
   let BOOKS = [];
   const S = {
@@ -1349,9 +1349,10 @@ dialog.book-modal::backdrop{
     }
   }
   function renderLedDots() {
-    $('#ledDots').innerHTML = COMPS.map((c, idx) => {
+    const labels = { A1: 'RAK-A1 (LED 1–5)', A2: 'RAK-A2 (LED 6–10)' };
+    $('#ledDots').innerHTML = COMPS.map(c => {
       const st = S.ledState[c] || '';
-      return `<span class="led-dot ${st}" title="LED D${idx + 1} (RAK-${c})"><i></i>D${idx + 1}·${c}</span>`;
+      return `<span class="led-dot ${st}" title="${labels[c] || c}"><i></i>${labels[c] || c}</span>`;
     }).join('');
   }
 
@@ -1420,7 +1421,7 @@ dialog.book-modal::backdrop{
   function renderFilters() {
     const cats = ['Semua', ...new Set(BOOKS.map(b => b.cat).filter(Boolean))];
     $('#catPills').innerHTML = cats.map(c => `<button type="button" class="cat-pill ${c === S.cat ? 'on' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
-    $('#shelfTabs').innerHTML = SH.map(s => `<button type="button" class="seg-btn ${s.c === S.shelf && S.mapMode === '3d' ? 'active' : ''}" data-shelf="${s.c}">Rak ${s.c}</button>`).join('');
+    $('#shelfTabs').innerHTML = `<button type="button" class="seg-btn ${S.mapMode === '3d' ? 'active' : ''}" data-shelf="A">Rak A (A1 &amp; A2)</button>`;
   }
 
   function renderTable() {
@@ -1547,7 +1548,7 @@ dialog.book-modal::backdrop{
 
     finder.x = 120; finder.y = 142; finder.vis = 1;
     setSt(finder, 'menuju RAK-' + b.comp);
-    go(finder, [[120, 64], [fx(S.shelf), 64], [fx(S.shelf), 59]], () => setSt(finder, 'RAK-' + b.comp));
+    go(finder, [[120, 68], [fx(b.comp), 68], [fx(b.comp), 63]], () => setSt(finder, 'RAK-' + b.comp));
     say(`Lampu panduan menyala di RAK-${b.comp} untuk ${b.title}`);
 
     if (S.online) {
@@ -1711,7 +1712,7 @@ dialog.book-modal::backdrop{
         S.sess = data.sess || 'led';
         finder.x = 120; finder.y = 142; finder.vis = 1;
         setSt(finder, 'menuju RAK-' + found.comp);
-        go(finder, [[120, 64], [fx(S.shelf), 64], [fx(S.shelf), 59]], () => setSt(finder, 'RAK-' + found.comp));
+        go(finder, [[120, 68], [fx(found.comp), 68], [fx(found.comp), 63]], () => setSt(finder, 'RAK-' + found.comp));
       }
       S.msg = data.msg || '';
       S.cls = data.cls || '';
@@ -1729,7 +1730,8 @@ dialog.book-modal::backdrop{
         S.book = null; S.sess = 'idle'; S.msg = ''; S.cls = '';
         setLedVisual(null, null);
       } else if (seqChanged && data.last_log) {
-        if (data.last_log.includes('dikembalikan')) toast('Buku berhasil dikembalikan ke rak ✓', 'ok');
+        if (data.last_log.includes('lokasi berpindah')) toast('Buku dikembalikan & lokasi otomatis pindah sesuai sensor rak ✓', 'ok');
+        else if (data.last_log.includes('dikembalikan')) toast('Buku berhasil dikembalikan ke rak ✓', 'ok');
         else if (data.last_log.includes('dipinjam langsung')) toast('Buku tercatat sedang dipinjam. Selamat membaca!', 'info');
         else if (data.last_log.includes('tak dikenal')) toast('Stiker RFID belum terdaftar di katalog.', 'err');
       }
@@ -1845,32 +1847,35 @@ dialog.book-modal::backdrop{
     RR(100, H - 5.5, 40, 5.5, 2, '#366758');
     TX('PINTU MASUK', 120, H - 8, isDark ? '#9DD1BE' : '#366758', 4.7, 700);
 
-    const tg = S.book && (S.sess === 'wait' || S.sess === 'led') ? S.book.comp[0] : null;
-    if (tg) {
+    const tgComp = S.book && (S.sess === 'wait' || S.sess === 'led') ? S.book.comp : null;
+    const s = SH[0];
+    if (tgComp) {
       const p = .5 + .5 * Math.sin(t / 280);
-      RR(fx(tg) - 36, SY - 5, SW + 10, SHH + 10, 7, hexToRgba(S.ledColor, (.20 + .24 * p).toFixed(2)));
+      const halfX = tgComp === 'A1' ? s.x - 4 : s.x + s.w / 2;
+      RR(halfX, SY - 5, s.w / 2 + 4, SHH + 10, 7, hexToRgba(S.ledColor, (.22 + .24 * p).toFixed(2)));
     }
 
-    SH.forEach(s => {
-      RR(s.x + 1, SY + 2, SW, SHH, 5, 'rgba(0,0,0,.10)');
-      RR(s.x, SY, SW, SHH, 5, isDark ? '#6D544A' : '#8B716A');
-      RR(s.x + 2, SY + 2, SW - 4, SHH - 4, 3.5, isDark ? '#2A2A27' : s.col);
-      [1, 2].forEach(n => {
-        const comp = s.c + n;
-        const cx0 = s.x + (n - 1) * SW / 2;
-        const isHit = S.book && S.book.comp === comp && (S.sess === 'led' || S.sess === 'wait');
-        RR(cx0 + 4, SY + 5, SW / 2 - 8, SHH - 14, 2.5, isHit ? hexToRgba(S.ledColor, '.44') : 'rgba(0,0,0,.08)');
-        let x = cx0 + 6;
-        BOOKS.filter(b => b.comp === comp && !b.borrowed).forEach(b => {
-          const w = 3.2 + b.th * 10;
-          RR(x, SY + 8, w, SHH - 18, 1, b.color || '#973311');
-          x += w + 1;
-        });
-        TX(comp, cx0 + SW / 4, SY + SHH - 3.5, isDark ? '#E5E2DD' : '#1C1C19', 6.4, 700);
+    RR(s.x + 1, SY + 2, s.w, SHH, 5, 'rgba(0,0,0,.10)');
+    RR(s.x, SY, s.w, SHH, 5, isDark ? '#6D544A' : '#8B716A');
+    RR(s.x + 2, SY + 2, s.w - 4, SHH - 4, 3.5, isDark ? '#2A2A27' : s.col);
+    [1, 2].forEach(n => {
+      const comp = 'A' + n;
+      const cx0 = s.x + (n - 1) * (s.w / 2);
+      const cw = s.w / 2;
+      const isHit = tgComp === comp;
+      RR(cx0 + 4, SY + 5, cw - 8, SHH - 15, 2.5, isHit ? hexToRgba(S.ledColor, '.44') : 'rgba(0,0,0,.08)');
+      const inComp = BOOKS.filter(b => b.comp === comp && !b.borrowed);
+      const maxW = cw - 12;
+      const bw = inComp.length ? Math.min(5.2, (maxW - (inComp.length - 1) * 1.1) / inComp.length) : 4;
+      let x = cx0 + 6;
+      inComp.forEach(b => {
+        RR(x, SY + 8, bw, SHH - 20, 1, b.color || '#973311');
+        x += bw + 1.1;
       });
-      RR(s.x + SW / 2 - 1, SY + 2, 2, SHH - 4, 1, isDark ? '#6D544A' : '#8B716A');
-      TX('RAK ' + s.c, s.x + SW / 2, SY - 6, s.c === tg ? '#B45309' : (isDark ? '#DEC0B8' : '#57423C'), 7.8, 700);
+      TX(`RAK ${comp} (${inComp.length} buku)`, cx0 + cw / 2, SY + SHH - 3.5, isDark ? '#E5E2DD' : '#1C1C19', 5.8, 700);
     });
+    RR(s.x + s.w / 2 - 1, SY + 2, 2, SHH - 4, 1, isDark ? '#6D544A' : '#8B716A');
+    TX('RAK UTAMA A (A1 & A2)', s.x + s.w / 2, SY - 6, tgComp ? (S.ledColor || '#B45309') : (isDark ? '#DEC0B8' : '#57423C'), 7.6, 700);
 
     const f1 = isDark ? '#2A2A27' : '#EBE8E3';
     const f2 = isDark ? '#252522' : '#F0EDE9';
@@ -1884,8 +1889,8 @@ dialog.book-modal::backdrop{
     RR(138, 91, 24, 9, 3, isDark ? '#1E5243' : '#B9EEDA');
     TX('PINDAI', 150, 97.5, isDark ? '#9DD1BE' : '#1C4F41', 4.8, 700);
 
-    if (tg) {
-      const f = fx(tg);
+    if (tgComp) {
+      const f = fx(tgComp);
       g.save();
       g.strokeStyle = S.ledColor || '#B45309';
       g.lineWidth = 2.2;
@@ -1894,8 +1899,8 @@ dialog.book-modal::backdrop{
       g.lineDashOffset = -t / 60;
       g.beginPath();
       g.moveTo(120, H - 8);
-      g.lineTo(120, 64);
-      g.lineTo(f, 64);
+      g.lineTo(120, 68);
+      g.lineTo(f, 68);
       g.lineTo(f, SY + SHH + 4);
       g.stroke();
       g.restore();
@@ -2003,8 +2008,8 @@ dialog.book-modal::backdrop{
       return o;
     };
 
-    box(6, .1, 4, 0, -.1, .6, pl);
-    const W3 = 3.4, H3 = 1.4, D = .6, t = .09;
+    box(6.4, .1, 4, 0, -.1, .6, pl);
+    const W3 = 4.2, H3 = 1.4, D = .6, t = .09;
     box(W3, t, D, 0, 0, 0);
     box(W3, t, D, 0, H3, 0);
     box(t, H3, D, -W3 / 2, H3 / 2, 0);
@@ -2016,27 +2021,32 @@ dialog.book-modal::backdrop{
     const on = S.sess === 'led' || S.sess === 'wait';
 
     [1, 2].forEach(n => {
-      const code = S.shelf + n, cx = n === 1 ? -.85 : .85, mine = tg && tg.comp === code;
+      const code = S.shelf + n, cx = n === 1 ? -1.05 : 1.05, mine = tg && tg.comp === code;
       const ledHexInt = parseInt((S.ledColor || '#F59E0B').replace('#', ''), 16);
       const ledMat = new THREE.MeshBasicMaterial({
         color: mine && on ? ledHexInt : mine && S.sess === 'verified' ? 0x366758 : 0xc9b8aa,
       });
       disposableMat.push(ledMat);
-      box(1.5, .035, .035, cx, H3 - t / 2 - .02, D / 2 - .04, ledMat);
+      box(1.9, .04, .04, cx, H3 - t / 2 - .02, D / 2 - .04, ledMat);
 
-      let x = cx - .72;
-      BOOKS.filter(b => b.comp === code && !b.borrowed).forEach(b => {
+      const shelfBooks = BOOKS.filter(b => b.comp === code && !b.borrowed);
+      const availW = 1.84;
+      const totalRaw = shelfBooks.reduce((acc, b) => acc + b.th + 0.02, 0);
+      const scaleW = totalRaw > availW ? availW / totalRaw : 1;
+      let x = cx - availW / 2;
+      shelfBooks.forEach(b => {
+        const bw = b.th * scaleW;
         const hit = tg && tg.id === b.id;
         const em = hit && on ? ledHexInt : 0;
         const m = new THREE.MeshStandardMaterial({ color: b.color || '#973311', roughness: .88, emissive: em, emissiveIntensity: .38 });
         const f = new THREE.MeshStandardMaterial({ map: getBookTex(b), roughness: .88, emissive: em, emissiveIntensity: .25 });
-        const geo = new THREE.BoxGeometry(b.th, b.h, .42);
+        const geo = new THREE.BoxGeometry(bw, b.h, .42);
         disposableGeo.push(geo); disposableMat.push(m, f);
         const o = new THREE.Mesh(geo, [m, m, m, m, f, m]);
-        o.position.set(x + b.th / 2, t / 2 + b.h / 2, hit ? .2 : .02);
+        o.position.set(x + bw / 2, t / 2 + b.h / 2, hit ? .2 : .02);
         o.userData = { b };
         scene.add(o); mesh.push(o);
-        x += b.th + .025;
+        x += bw + 0.02 * scaleW;
 
         if (hit && on) {
           const pGeo = new THREE.ConeGeometry(.1, .22, 4);

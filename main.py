@@ -29,19 +29,19 @@ INITIAL_BOOKS = [
     (4, "A2", "Algoritma dan Pemrograman", "Rinaldi Munir", "Teknologi", "#2c4c74", "BK-1148", "04A1B204", 0),
     (5, "A2", "Sistem Digital", "Morris Mano", "Teknik", "#366758", "BK-1185", "04A1B205", 0),
     (6, "A2", "Mikroprosesor", "Barry Brey", "Teknik", "#6e4268", "BK-1222", "04A1B206", 0),
-    (7, "B1", "Sapiens", "Yuval Noah Harari", "Sejarah", "#9c6830", "BK-1259", "04A1B207", 0),
-    (8, "B1", "Cantik Itu Luka", "Eka Kurniawan", "Novel", "#8b3333", "BK-1296", "04A1B208", 0),
-    (9, "B1", "Negeri 5 Menara", "Ahmad Fuadi", "Novel", "#2e6d94", "BK-1333", "04A1B209", 0),
-    (10, "B2", "Clean Code", "Robert C. Martin", "Teknologi", "#263b52", "BK-1370", "C7BD7F05", 0),
-    (11, "B2", "Embedded Systems", "Jonathan Valvano", "Teknik", "#4c6e32", "BK-1407", "04A1B20B", 0),
-    (12, "B2", "Internet of Things", "Rajkumar Buyya", "Teknologi", "#914928", "BK-1444", "04A1B20C", 0),
-    (13, "B2", "Basis Data", "Fathansyah", "Teknologi", "#4f4078", "BK-1481", "04A1B20D", 0),
-    (14, "C1", "Pengantar Ekonomi", "N. Gregory Mankiw", "Ekonomi", "#8a5d29", "BK-1518", "04A1B20E", 0),
-    (15, "C1", "Psikologi Sosial", "Shelley Taylor", "Psikologi", "#733659", "BK-1555", "04A1B20F", 0),
-    (16, "C1", "Pancasila", "Kaelan", "Sosial", "#335e50", "BK-1592", "04A1B210", 0),
-    (17, "C2", "Fisika Dasar", "David Halliday", "Sains", "#27537a", "BK-1629", "04A1B211", 0),
-    (18, "C2", "Kalkulus", "James Stewart", "Matematika", "#7d3528", "BK-1666", "04A1B212", 0),
-    (19, "C2", "Kimia Dasar", "Raymond Chang", "Sains", "#4e6b29", "BK-1703", "04A1B213", 0),
+    (7, "A1", "Sapiens", "Yuval Noah Harari", "Sejarah", "#9c6830", "BK-1259", "04A1B207", 0),
+    (8, "A1", "Cantik Itu Luka", "Eka Kurniawan", "Novel", "#8b3333", "BK-1296", "04A1B208", 0),
+    (9, "A1", "Negeri 5 Menara", "Ahmad Fuadi", "Novel", "#2e6d94", "BK-1333", "04A1B209", 0),
+    (10, "A2", "Clean Code", "Robert C. Martin", "Teknologi", "#263b52", "BK-1370", "C7BD7F05", 0),
+    (11, "A2", "Embedded Systems", "Jonathan Valvano", "Teknik", "#4c6e32", "BK-1407", "04A1B20B", 0),
+    (12, "A2", "Internet of Things", "Rajkumar Buyya", "Teknologi", "#914928", "BK-1444", "04A1B20C", 0),
+    (13, "A2", "Basis Data", "Fathansyah", "Teknologi", "#4f4078", "BK-1481", "04A1B20D", 0),
+    (14, "A1", "Pengantar Ekonomi", "N. Gregory Mankiw", "Ekonomi", "#8a5d29", "BK-1518", "04A1B20E", 0),
+    (15, "A1", "Psikologi Sosial", "Shelley Taylor", "Psikologi", "#733659", "BK-1555", "04A1B20F", 0),
+    (16, "A1", "Pancasila", "Kaelan", "Sosial", "#335e50", "BK-1592", "04A1B210", 0),
+    (17, "A2", "Fisika Dasar", "David Halliday", "Sains", "#27537a", "BK-1629", "04A1B211", 0),
+    (18, "A2", "Kalkulus", "James Stewart", "Matematika", "#7d3528", "BK-1666", "04A1B212", 0),
+    (19, "A2", "Kimia Dasar", "Raymond Chang", "Sains", "#4e6b29", "BK-1703", "04A1B213", 0),
 ]
 
 # Metadata editorial bawaan (diisi otomatis untuk buku yang belum punya sinopsis/halaman 1)
@@ -299,6 +299,10 @@ def init_db() -> None:
                 (pub, yr, syn, p1_title, p1_text, r["id"]),
             )
 
+    # Konsolidasi prototipe aktif ke RAK A1 & A2 (B1/C1 -> A1, B2/C2 -> A2)
+    conn.execute("UPDATE books SET comp = 'A1' WHERE comp IN ('B1', 'C1')")
+    conn.execute("UPDATE books SET comp = 'A2' WHERE comp IN ('B2', 'C2')")
+
     conn.commit()
     conn.close()
 
@@ -436,13 +440,26 @@ async def broadcast() -> None:
             clients.remove(ws)
 
 
+def reader_to_comp(reader: str) -> Optional[str]:
+    """Memetakan nama reader RFID ('RAK A1', 'RAK A2', 'A1', 'A2', 'RAK A', 'RAK B') -> kode kompartemen."""
+    r = reader.strip().upper().replace("RAK-", "").replace("RAK ", "").strip()
+    if r in ("A1", "A"):
+        return "A1"
+    if r in ("A2", "B"):
+        return "A2"
+    if len(r) == 2 and r[0].isalpha() and r[1].isdigit():
+        return r
+    return None
+
+
 async def process_rfid_event(
     uid: str,
-    reader: str = "RAK A",
+    reader: str = "RAK A1",
     status: Optional[str] = None,
 ) -> dict:
     uid_clean = uid.strip().upper()
     reader_clean = reader.strip().upper()
+    scanned_comp = reader_to_comp(reader_clean)
     status_clean = status.strip().upper() if status else None
 
     conn = get_db()
@@ -470,7 +487,9 @@ async def process_rfid_event(
         return {"ok": False, "reason": "unknown_uid", "uid": uid_clean}
 
     if status_clean == "TERSEDIA":
-        conn.execute("UPDATE books SET borrowed = 0 WHERE id = ?", (scanned["id"],))
+        old_comp = scanned["comp"]
+        new_comp = scanned_comp or old_comp
+        conn.execute("UPDATE books SET borrowed = 0, comp = ? WHERE id = ?", (new_comp, scanned["id"]))
         conn.commit()
         conn.close()
         if state["active_book_id"] is None and state["sess"] == "verified":
@@ -478,11 +497,14 @@ async def process_rfid_event(
             state["msg"] = ""
             state["cls"] = ""
         state["event_seq"] += 1
-        state["last_log"] = f"[{reader_clean}] <b>{scanned['title']}</b> dikembalikan · tersedia di rak {scanned['comp']}"
+        if new_comp != old_comp:
+            state["last_log"] = f"[{reader_clean}] <b>{scanned['title']}</b> dikembalikan · lokasi berpindah {old_comp} → <b>{new_comp}</b>"
+        else:
+            state["last_log"] = f"[{reader_clean}] <b>{scanned['title']}</b> dikembalikan · tersedia di rak {new_comp}"
         if hw is not None and state["active_book_id"] is None:
-            hw.on_returned(scanned["comp"])
+            hw.on_returned(new_comp)
         await broadcast()
-        return {"ok": True, "action": "returned"}
+        return {"ok": True, "action": "returned", "comp": new_comp, "moved_from": old_comp if new_comp != old_comp else None}
 
     # --- Kasus 1: Sedang ada pencarian aktif ---
     if active_book is not None:
@@ -511,22 +533,28 @@ async def process_rfid_event(
         await broadcast()
         return {"ok": False, "action": "wrong_book", "scanned_title": scanned["title"]}
 
-    # --- Kasus 2: Idle -> Mode Tap Toggle ---
+    # --- Kasus 2: Idle -> Mode Tap Toggle + Dynamic Relocation ---
     if state["sess"] == "verified":
         state["sess"] = "idle"
         state["msg"] = ""
         state["cls"] = ""
 
     if scanned["borrowed"] == 1:
-        conn.execute("UPDATE books SET borrowed = 0 WHERE id = ?", (scanned["id"],))
+        # Buku dikembalikan -> lokasi otomatis mengikuti rak tempat buku di-scan!
+        old_comp = scanned["comp"]
+        new_comp = scanned_comp or old_comp
+        conn.execute("UPDATE books SET borrowed = 0, comp = ? WHERE id = ?", (new_comp, scanned["id"]))
         conn.commit()
         conn.close()
         state["event_seq"] += 1
-        state["last_log"] = f"[{reader_clean}] <b>{scanned['title']}</b> dikembalikan · tersedia di rak {scanned['comp']}"
+        if new_comp != old_comp:
+            state["last_log"] = f"[{reader_clean}] <b>{scanned['title']}</b> dikembalikan · lokasi berpindah {old_comp} → <b>{new_comp}</b>"
+        else:
+            state["last_log"] = f"[{reader_clean}] <b>{scanned['title']}</b> dikembalikan · tersedia di rak {new_comp}"
         if hw is not None:
-            hw.on_returned(scanned["comp"])
+            hw.on_returned(new_comp)
         await broadcast()
-        return {"ok": True, "action": "returned"}
+        return {"ok": True, "action": "returned", "comp": new_comp, "moved_from": old_comp if new_comp != old_comp else None}
 
     conn.execute("UPDATE books SET borrowed = 1 WHERE id = ?", (scanned["id"],))
     conn.commit()
@@ -534,7 +562,7 @@ async def process_rfid_event(
     state["event_seq"] += 1
     state["last_log"] = f"[{reader_clean}] <b>{scanned['title']}</b> dipinjam langsung · tidak ada di rak"
     if hw is not None:
-        hw.on_direct_borrow(scanned["comp"])
+        hw.on_direct_borrow(scanned_comp or scanned["comp"])
     await broadcast()
     return {"ok": True, "action": "borrowed"}
 
@@ -780,7 +808,7 @@ async def api_simulate_take(is_correct: int):
 @app.post("/api/rfid-event/{uid}")
 async def api_rfid_event(
     uid: str,
-    reader: str = "RAK A",
+    reader: str = "RAK A1",
     status: Optional[str] = None,
 ):
     return await process_rfid_event(uid=uid, reader=reader, status=status)
