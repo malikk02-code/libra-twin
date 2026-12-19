@@ -230,14 +230,22 @@ class MqttHardwareManager:
 
     # --- High-Level Semantic Events (dipanggil oleh main.py) ---
 
-    def on_search(self, comp: str, uid: str = "", title: str = "", rgb: Optional[list] = None) -> None:
+    def on_search(
+        self,
+        comp: str,
+        uid: str = "",
+        title: str = "",
+        rgb: Optional[list] = None,
+        effect: str = "solid",
+    ) -> None:
         payload: Dict[str, Any] = {
             "action": "search",
             "comp": comp.upper(),
             "uid": uid.upper(),
+            "effect": effect,
             "buzzer": "locate",
         }
-        if rgb and len(rgb) == 3:
+        if effect != "rainbow" and rgb and len(rgb) == 3:
             payload["rgb"] = [int(rgb[0]), int(rgb[1]), int(rgb[2])]
         self._publish_cmd(payload)
 
@@ -249,13 +257,19 @@ class MqttHardwareManager:
             "buzzer": "verified",
         })
 
-    def on_wrong_book(self, target_comp: str, rgb: Optional[list] = None) -> None:
+    def on_wrong_book(
+        self,
+        target_comp: str,
+        rgb: Optional[list] = None,
+        effect: str = "solid",
+    ) -> None:
         payload: Dict[str, Any] = {
             "action": "wrong_book",
             "comp": target_comp.upper(),
+            "effect": effect,
             "buzzer": "wrong_book",
         }
-        if rgb and len(rgb) == 3:
+        if effect != "rainbow" and rgb and len(rgb) == 3:
             payload["rgb"] = [int(rgb[0]), int(rgb[1]), int(rgb[2])]
         self._publish_cmd(payload)
 
@@ -275,15 +289,22 @@ class MqttHardwareManager:
             "buzzer": "ok",
         })
 
-    def on_unknown_tag(self, reader: str, restore_comp: Optional[str] = None, rgb: Optional[list] = None) -> None:
+    def on_unknown_tag(
+        self,
+        reader: str,
+        restore_comp: Optional[str] = None,
+        rgb: Optional[list] = None,
+        effect: str = "solid",
+    ) -> None:
         payload: Dict[str, Any] = {
             "action": "unknown",
             "reader": reader.upper(),
+            "effect": effect,
             "buzzer": "unknown",
         }
         if restore_comp:
             payload["restore_comp"] = restore_comp.upper()
-        if rgb and len(rgb) == 3:
+        if effect != "rainbow" and rgb and len(rgb) == 3:
             payload["rgb"] = [int(rgb[0]), int(rgb[1]), int(rgb[2])]
         self._publish_cmd(payload)
 

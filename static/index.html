@@ -278,10 +278,17 @@ main{
 }
 .lamp-sw:hover{transform:scale(1.15)}
 .lamp-sw.on{border-color:var(--ink);transform:scale(1.15);box-shadow:0 0 0 2px var(--surf),0 0 10px var(--sw)}
-.lamp-custom{
-  width:20px;height:20px;padding:0;border:1px solid var(--line);
-  border-radius:50%;overflow:hidden;cursor:pointer;background:transparent;
+.lamp-sw.rgb{
+  background:conic-gradient(#ff3b30,#ff9500,#ffcc00,#34c759,#00c7be,#007aff,#af52de,#ff2d55,#ff3b30);
+  --sw:#a855f7;
+  animation:spinRgb 2.4s linear infinite;
 }
+.guide-lamp.rgb{
+  background:conic-gradient(#ff3b30,#ff9500,#ffcc00,#34c759,#007aff,#af52de,#ff3b30)!important;
+  box-shadow:0 0 12px #a855f7!important;
+  animation:spinRgb 1.6s linear infinite!important;
+}
+@keyframes spinRgb{to{transform:rotate(360deg)}}
 
 /* Opsi C Editorial Book Table */
 .table-shell{
@@ -814,7 +821,7 @@ dialog.book-modal::backdrop{
             <button type="button" class="lamp-sw" data-lcol="#EC4899" style="background:#EC4899;--sw:#EC4899" title="Merah Muda"></button>
             <button type="button" class="lamp-sw" data-lcol="#10B981" style="background:#10B981;--sw:#10B981" title="Hijau Mint"></button>
             <button type="button" class="lamp-sw" data-lcol="#FFE8B3" style="background:#FFE8B3;--sw:#FFE8B3;border-color:var(--line)" title="Putih Hangat"></button>
-            <input type="color" class="lamp-custom" data-lamp-custom value="#F59E0B" title="Pilih warna bebas">
+            <button type="button" class="lamp-sw rgb" data-lcol="RAINBOW" title="RGB Bergerak (Pelangi)"></button>
           </div>
         </div>
         <button id="btnGuideMap" type="button" class="btn sm">Lihat Denah</button>
@@ -971,7 +978,7 @@ dialog.book-modal::backdrop{
             <button type="button" class="lamp-sw" data-lcol="#EC4899" style="background:#EC4899;--sw:#EC4899" title="Merah Muda"></button>
             <button type="button" class="lamp-sw" data-lcol="#10B981" style="background:#10B981;--sw:#10B981" title="Hijau Mint"></button>
             <button type="button" class="lamp-sw" data-lcol="#FFE8B3" style="background:#FFE8B3;--sw:#FFE8B3;border-color:var(--line)" title="Putih Hangat"></button>
-            <input type="color" class="lamp-custom" data-lamp-custom value="#F59E0B" title="Pilih warna bebas">
+            <button type="button" class="lamp-sw rgb" data-lcol="RAINBOW" title="RGB Bergerak (Pelangi)"></button>
           </div>
         </div>
 
@@ -1223,8 +1230,24 @@ dialog.book-modal::backdrop{
     ledColor: localStorage.getItem('libra_led_color') || '#F59E0B',
   };
 
-  function hexToRgba(hex, alpha) {
-    const h = (hex || '#F59E0B').replace('#', '');
+  function isRainbowMode() {
+    return String(S.ledColor || '').toUpperCase() === 'RAINBOW';
+  }
+
+  function activeLampStroke(t) {
+    if (isRainbowMode()) {
+      const hue = Math.round(((t || performance.now()) / 12) % 360);
+      return `hsl(${hue},90%,54%)`;
+    }
+    return S.ledColor || '#F59E0B';
+  }
+
+  function activeLampGlow(t, alpha) {
+    if (isRainbowMode()) {
+      const hue = Math.round(((t || performance.now()) / 12) % 360);
+      return `hsla(${hue},92%,56%,${alpha})`;
+    }
+    const h = (S.ledColor || '#F59E0B').replace('#', '');
     if (h.length !== 6) return `rgba(245,158,11,${alpha})`;
     const r = parseInt(h.slice(0, 2), 16), gr = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
     return `rgba(${r},${gr},${b},${alpha})`;
@@ -1232,14 +1255,13 @@ dialog.book-modal::backdrop{
 
   function syncLampColorUI() {
     const cur = (S.ledColor || '#F59E0B').toUpperCase();
-    document.querySelectorAll('[data-lamp-custom]').forEach(inp => { inp.value = cur; });
     document.querySelectorAll('[data-lamp-swatches] .lamp-sw').forEach(btn => {
       btn.classList.toggle('on', btn.dataset.lcol.toUpperCase() === cur);
     });
   }
 
-  function selectLampColor(hex) {
-    S.ledColor = hex.toUpperCase();
+  function selectLampColor(val) {
+    S.ledColor = String(val || '#F59E0B').toUpperCase();
     localStorage.setItem('libra_led_color', S.ledColor);
     syncLampColorUI();
     S.dirty3d = true;
@@ -1248,7 +1270,7 @@ dialog.book-modal::backdrop{
       if (S.mapMode === '3d') build3d();
       else drawV(performance.now());
     }
-    // Jika lampu rak sedang menyala, langsung ubah warna LED fisik secara live!
+    // Jika lampu rak sedang menyala, langsung ubah warna/efek LED fisik secara live!
     if (S.book && (S.sess === 'led' || S.sess === 'wait') && S.online) {
       apiPost(`/api/locate/${S.book.id}?color=${encodeURIComponent(S.ledColor)}`);
     }
@@ -1258,9 +1280,6 @@ dialog.book-modal::backdrop{
       const sw = e.target.closest('.lamp-sw');
       if (sw) selectLampColor(sw.dataset.lcol);
     });
-  });
-  document.querySelectorAll('[data-lamp-custom]').forEach(inp => {
-    inp.addEventListener('input', e => selectLampColor(e.target.value));
   });
 
   let ledResetTimer = null;
@@ -1394,8 +1413,10 @@ dialog.book-modal::backdrop{
       strip.className = S.cls === 'err' ? 'guide-strip err' : 'guide-strip';
       const lampDot = strip.querySelector('.guide-lamp');
       if (lampDot) {
-        lampDot.style.background = S.cls === 'err' ? '' : S.ledColor;
-        lampDot.style.boxShadow = S.cls === 'err' ? '' : `0 0 10px ${S.ledColor}`;
+        const useRgb = S.cls !== 'err' && isRainbowMode();
+        lampDot.classList.toggle('rgb', useRgb);
+        lampDot.style.background = (S.cls === 'err' || useRgb) ? '' : S.ledColor;
+        lampDot.style.boxShadow = (S.cls === 'err' || useRgb) ? '' : `0 0 10px ${S.ledColor}`;
       }
       $('#guideText').innerHTML = S.cls === 'err' && S.msg
         ? `${esc(S.msg)} · Lampu <b>RAK-${esc(S.book.comp)}</b> tetap menyala.`
@@ -1852,7 +1873,7 @@ dialog.book-modal::backdrop{
     if (tgComp) {
       const p = .5 + .5 * Math.sin(t / 280);
       const halfX = tgComp === 'A1' ? s.x - 4 : s.x + s.w / 2;
-      RR(halfX, SY - 5, s.w / 2 + 4, SHH + 10, 7, hexToRgba(S.ledColor, (.22 + .24 * p).toFixed(2)));
+      RR(halfX, SY - 5, s.w / 2 + 4, SHH + 10, 7, activeLampGlow(t, (.22 + .24 * p).toFixed(2)));
     }
 
     RR(s.x + 1, SY + 2, s.w, SHH, 5, 'rgba(0,0,0,.10)');
@@ -1863,7 +1884,7 @@ dialog.book-modal::backdrop{
       const cx0 = s.x + (n - 1) * (s.w / 2);
       const cw = s.w / 2;
       const isHit = tgComp === comp;
-      RR(cx0 + 4, SY + 5, cw - 8, SHH - 15, 2.5, isHit ? hexToRgba(S.ledColor, '.44') : 'rgba(0,0,0,.08)');
+      RR(cx0 + 4, SY + 5, cw - 8, SHH - 15, 2.5, isHit ? activeLampGlow(t, '.44') : 'rgba(0,0,0,.08)');
       const inComp = BOOKS.filter(b => b.comp === comp && !b.borrowed);
       const maxW = cw - 12;
       const bw = inComp.length ? Math.min(5.2, (maxW - (inComp.length - 1) * 1.1) / inComp.length) : 4;
@@ -1875,7 +1896,7 @@ dialog.book-modal::backdrop{
       TX(`RAK ${comp} (${inComp.length} buku)`, cx0 + cw / 2, SY + SHH - 3.5, isDark ? '#E5E2DD' : '#1C1C19', 5.8, 700);
     });
     RR(s.x + s.w / 2 - 1, SY + 2, 2, SHH - 4, 1, isDark ? '#6D544A' : '#8B716A');
-    TX('RAK UTAMA A (A1 & A2)', s.x + s.w / 2, SY - 6, tgComp ? (S.ledColor || '#B45309') : (isDark ? '#DEC0B8' : '#57423C'), 7.6, 700);
+    TX('RAK UTAMA A (A1 & A2)', s.x + s.w / 2, SY - 6, tgComp ? activeLampStroke(t) : (isDark ? '#DEC0B8' : '#57423C'), 7.6, 700);
 
     const f1 = isDark ? '#2A2A27' : '#EBE8E3';
     const f2 = isDark ? '#252522' : '#F0EDE9';
@@ -1892,7 +1913,7 @@ dialog.book-modal::backdrop{
     if (tgComp) {
       const f = fx(tgComp);
       g.save();
-      g.strokeStyle = S.ledColor || '#B45309';
+      g.strokeStyle = activeLampStroke(t);
       g.lineWidth = 2.2;
       g.lineCap = 'round';
       g.setLineDash([1.5, 4.5]);
@@ -1917,7 +1938,8 @@ dialog.book-modal::backdrop{
 
   // Lazy-initialized & leak-free 3D Three.js Shelf Focus
   let RN = null, scene = null, cam = null, ray = null;
-  let mesh = [], ptr = null, az = 0, el = Math.PI / 2, locked = true, glFail = false;
+  let mesh = [], ptr = null, activeLedMat3d = null, activeBookMats3d = [];
+  let az = 0, el = Math.PI / 2, locked = true, glFail = false;
   const texCache = new Map();
   let disposableGeo = [], disposableMat = [];
 
@@ -1981,7 +2003,7 @@ dialog.book-modal::backdrop{
     disposableMat.forEach(mat => mat.dispose());
     disposableGeo = []; disposableMat = [];
     if (scene) while (scene.children.length) scene.remove(scene.children[0]);
-    mesh = []; ptr = null;
+    mesh = []; ptr = null; activeLedMat3d = null; activeBookMats3d = [];
   }
 
   function build3d() {
@@ -2022,10 +2044,11 @@ dialog.book-modal::backdrop{
 
     [1, 2].forEach(n => {
       const code = S.shelf + n, cx = n === 1 ? -1.05 : 1.05, mine = tg && tg.comp === code;
-      const ledHexInt = parseInt((S.ledColor || '#F59E0B').replace('#', ''), 16);
+      const ledHexInt = isRainbowMode() ? 0xa855f7 : parseInt((S.ledColor || '#F59E0B').replace('#', ''), 16);
       const ledMat = new THREE.MeshBasicMaterial({
         color: mine && on ? ledHexInt : mine && S.sess === 'verified' ? 0x366758 : 0xc9b8aa,
       });
+      if (mine && on) activeLedMat3d = ledMat;
       disposableMat.push(ledMat);
       box(1.9, .04, .04, cx, H3 - t / 2 - .02, D / 2 - .04, ledMat);
 
@@ -2040,6 +2063,7 @@ dialog.book-modal::backdrop{
         const em = hit && on ? ledHexInt : 0;
         const m = new THREE.MeshStandardMaterial({ color: b.color || '#973311', roughness: .88, emissive: em, emissiveIntensity: .38 });
         const f = new THREE.MeshStandardMaterial({ map: getBookTex(b), roughness: .88, emissive: em, emissiveIntensity: .25 });
+        if (hit && on) activeBookMats3d.push(m, f);
         const geo = new THREE.BoxGeometry(bw, b.h, .42);
         disposableGeo.push(geo); disposableMat.push(m, f);
         const o = new THREE.Mesh(geo, [m, m, m, m, f, m]);
@@ -2382,6 +2406,11 @@ dialog.book-modal::backdrop{
       }
     } else if (RN && scene && cam) {
       if (ptr) ptr.position.y = ptr.userData.y + Math.sin(t / 220) * .055;
+      if (isRainbowMode() && (activeLedMat3d || activeBookMats3d.length)) {
+        const hue = ((t / 4000) % 1);
+        if (activeLedMat3d) activeLedMat3d.color.setHSL(hue, 0.9, 0.56);
+        activeBookMats3d.forEach(mat => mat.emissive.setHSL(hue, 0.9, 0.52));
+      }
       const r = 4.6;
       cam.position.set(r * Math.sin(az) * Math.cos(el), .7 + r * Math.sin(el), r * Math.cos(az) * Math.cos(el));
       cam.lookAt(0, .7, 0);

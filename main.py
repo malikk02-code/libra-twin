@@ -180,7 +180,7 @@ class _LegacyRpiAdapter:
     def start(self) -> None:
         self._hw.start()
 
-    def on_search(self, comp: str, uid: str = "", title: str = "", rgb: Optional[list] = None) -> None:
+    def on_search(self, comp: str, uid: str = "", title: str = "", rgb: Optional[list] = None, effect: str = "solid") -> None:
         self._hw.led.show_searching(comp)
         self._hw.buzzer.beep_locate()
 
@@ -188,7 +188,7 @@ class _LegacyRpiAdapter:
         self._hw.led.show_verified(comp, hold_sec=hold_ms / 1000.0)
         self._hw.buzzer.beep_verified()
 
-    def on_wrong_book(self, target_comp: str, rgb: Optional[list] = None) -> None:
+    def on_wrong_book(self, target_comp: str, rgb: Optional[list] = None, effect: str = "solid") -> None:
         self._hw.led.show_wrong_book(target_comp)
         self._hw.buzzer.beep_wrong_book()
 
@@ -200,7 +200,7 @@ class _LegacyRpiAdapter:
         self._hw.led.show_direct_borrow(comp, hold_sec=hold_ms / 1000.0)
         self._hw.buzzer.beep_ok()
 
-    def on_unknown_tag(self, reader: str, restore_comp: Optional[str] = None, rgb: Optional[list] = None) -> None:
+    def on_unknown_tag(self, reader: str, restore_comp: Optional[str] = None, rgb: Optional[list] = None, effect: str = "solid") -> None:
         self._hw.led.show_unknown_tag(reader, restore_comp=restore_comp)
         self._hw.buzzer.beep_unknown()
 
@@ -320,24 +320,28 @@ state = {
     "last_unknown_reader": None,
     "led_color": "#F59E0B",
     "led_rgb": [245, 158, 11],
+    "led_effect": "solid",
 }
 
 
-def parse_hex_color(raw: Optional[str]) -> tuple[str, list[int]]:
-    """Konversi hex '#RRGGBB' -> ('#RRGGBB', [r, g, b]) dengan fallback kuning hangat."""
+def parse_led_choice(raw: Optional[str]) -> tuple[str, Optional[list[int]], str]:
+    """Konversi 'RAINBOW' atau hex '#RRGGBB' -> (color_label, rgb_or_none, effect)."""
     default_hex, default_rgb = "#F59E0B", [245, 158, 11]
     if not raw:
-        return default_hex, default_rgb
-    s = raw.strip().lstrip("#")
+        return default_hex, default_rgb, "solid"
+    cleaned = raw.strip().upper()
+    if cleaned == "RAINBOW":
+        return "RAINBOW", None, "rainbow"
+    s = cleaned.lstrip("#")
     if len(s) == 6:
         try:
             r = int(s[0:2], 16)
             g = int(s[2:4], 16)
             b = int(s[4:6], 16)
-            return f"#{s.upper()}", [r, g, b]
+            return f"#{s}", [r, g, b], "solid"
         except ValueError:
             pass
-    return default_hex, default_rgb
+    return default_hex, default_rgb, "solid"
 
 
 class BookPayload(BaseModel):
@@ -387,6 +391,7 @@ def _on_esp32_node_online(node_id: str) -> None:
                 uid=book["uid"] or "",
                 title=book["title"] or "",
                 rgb=state.get("led_rgb"),
+                effect=state.get("led_effect", "solid"),
             )
     except Exception as exc:
         logger.warning("[SYNC] Gagal sinkron ulang ke %s: %s", node_id, exc)
@@ -482,6 +487,7 @@ async def process_rfid_event(
                 reader_clean,
                 restore_comp=active_book["comp"] if active_book else None,
                 rgb=state.get("led_rgb"),
+                effect=state.get("led_effect", "solid"),
             )
         await broadcast()
         return {"ok": False, "reason": "unknown_uid", "uid": uid_clean}
@@ -529,7 +535,7 @@ async def process_rfid_event(
         state["event_seq"] += 1
         state["last_log"] = f"[{reader_clean}] buku salah terpindai (<b>{scanned['title']}</b>) · lampu tetap menyala"
         if hw is not None:
-            hw.on_wrong_book(active_book["comp"], rgb=state.get("led_rgb"))
+            hw.on_wrong_book(active_book["comp"], rgb=state.get("led_rgb"), effect=state.get("led_effect", "solid"))
         await broadcast()
         return {"ok": False, "action": "wrong_book", "scanned_title": scanned["title"]}
 
@@ -745,19 +751,20 @@ async def api_locate(book_id: int, color: Optional[str] = None):
         await broadcast()
         return {"ok": False, "reason": "borrowed"}
 
-    hex_col, rgb_col = parse_hex_color(color or state.get("led_color"))
-    state["led_color"] = hex_col
+    col_label, rgb_col, effect = parse_led_choice(color or state.get("led_color"))
+    state["led_color"] = col_label
     state["led_rgb"] = rgb_col
+    state["led_effect"] = effect
     state["active_book_id"] = book_id
     state["sess"] = "led"
     state["msg"] = ""
     state["cls"] = ""
     state["event_seq"] += 1
-    state["last_log"] = f"cari <b>{book['title']}</b> → {book['comp']} (LED {hex_col})"
+    state["last_log"] = f"cari <b>{book['title']}</b> → {book['comp']} (LED {col_label})"
     if hw is not None:
-        hw.on_search(book["comp"], uid=book["uid"] or "", title=book["title"] or "", rgb=rgb_col)
+        hw.on_search(book["comp"], uid=book["uid"] or "", title=book["title"] or "", rgb=rgb_col, effect=effect)
     await broadcast()
-    return {"ok": True, "color": hex_col, "rgb": rgb_col}
+    return {"ok": True, "color": col_label, "rgb": rgb_col, "effect": effect}
 
 
 @app.post("/api/cancel")
@@ -799,7 +806,7 @@ async def api_simulate_take(is_correct: int):
         state["event_seq"] += 1
         state["last_log"] = f"buku salah (<b>{other['title']}</b>) · lampu tetap menyala"
         if hw is not None:
-            hw.on_wrong_book(book["comp"], rgb=state.get("led_rgb"))
+            hw.on_wrong_book(book["comp"], rgb=state.get("led_rgb"), effect=state.get("led_effect", "solid"))
     conn.close()
     await broadcast()
     return {"ok": True}
