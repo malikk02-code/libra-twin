@@ -5,11 +5,12 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 
-# Runtime database & backup files
+# Runtime database, uploaded covers & backup files
 *.db
 *.sqlite
 *.sqlite3
 *.bak
+static/covers/
 
 # OS / Editor
 .DS_Store

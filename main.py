@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from mqtt_hardware import MqttHardwareManager
+import ai_engine
 
 logging.basicConfig(
     level=logging.INFO,
@@ -1130,6 +1131,98 @@ async def api_rfid_event(
     status: Optional[str] = None,
 ):
     return await process_rfid_event(uid=uid, reader=reader, status=status)
+
+
+class AiChatPayload(BaseModel):
+    message: str
+    client_id: str = "default"
+    default_color: Optional[str] = "#F59E0B"
+
+
+class VisionPayload(BaseModel):
+    image_data: str = ""
+    ocr_text: str = ""
+
+
+@app.post("/api/ai/chat")
+async def api_ai_chat(payload: AiChatPayload):
+    _expire_stale_sessions()
+    msg = (payload.message or "").strip()
+    if not msg:
+        return {"ok": False, "error": "Pesan tidak boleh kosong."}
+
+    conn = get_db()
+    books = [dict(r) for r in conn.execute("SELECT * FROM books ORDER BY id").fetchall()]
+    conn.close()
+
+    res = ai_engine.build_ai_chat_response(msg, books, active_sessions)
+    action = res["intent"].get("action")
+    chosen_color = res["intent"].get("color") or payload.default_color or "#F59E0B"
+    locate_result = None
+
+    if action == "cancel":
+        locate_result = await api_cancel(client_id=payload.client_id)
+    elif action == "locate" and res.get("target_book"):
+        tb = res["target_book"]
+        locate_result = await api_locate(tb["id"], color=chosen_color, client_id=payload.client_id)
+        if locate_result and locate_result.get("status") == "queued":
+            res["reply"] = (
+                f"Saya menemukan “{tb['title']}” di RAK-{tb['comp']} (kecocokan {tb.get('ai_score', 90)}%). "
+                f"Anda masuk antrean #{locate_result['position']} karena RAK-{tb['comp']} sedang dipakai pengunjung lain. "
+                f"Lampu akan otomatis menyala sesuai pilihan Anda saat giliran tiba!"
+            )
+
+    return {
+        "ok": True,
+        "reply": res["reply"],
+        "intent": res["intent"],
+        "chosen_color": chosen_color,
+        "matches": res["matches"],
+        "locate_result": locate_result,
+        "latency_ms": res["latency_ms"],
+        "engine": res["engine"],
+    }
+
+
+@app.get("/api/ai/recommend/{book_id}")
+def api_ai_recommend(book_id: int):
+    conn = get_db()
+    books = [dict(r) for r in conn.execute("SELECT * FROM books ORDER BY id").fetchall()]
+    conn.close()
+    recs = ai_engine.recommend_similar_books(book_id, books, top_k=3)
+    return {
+        "ok": True,
+        "book_id": book_id,
+        "recommendations": [
+            {
+                "id": b["id"],
+                "title": b["title"],
+                "author": b["author"],
+                "comp": b["comp"],
+                "cat": b.get("cat", ""),
+                "borrowed": b.get("borrowed", 0),
+                "color": b.get("color", "#973311"),
+                "ai_score": b["ai_score"],
+            }
+            for b in recs
+        ],
+    }
+
+
+@app.post("/api/ai/vision-catalog")
+def api_ai_vision_catalog(payload: VisionPayload):
+    covers_dir = os.path.join(STATIC_DIR, "covers")
+    result = ai_engine.analyze_cover_image(payload.image_data, payload.ocr_text, save_dir=covers_dir)
+    return {"ok": True, **result}
+
+
+@app.post("/api/ai/vision-find")
+def api_ai_vision_find(payload: VisionPayload):
+    conn = get_db()
+    books = [dict(r) for r in conn.execute("SELECT * FROM books ORDER BY id").fetchall()]
+    conn.close()
+    result = ai_engine.vision_find_books(payload.image_data, payload.ocr_text, books, top_k=3)
+    return {"ok": True, **result}
 
 
 @app.websocket("/ws")

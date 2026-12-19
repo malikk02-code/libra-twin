@@ -2,6 +2,7 @@ fastapi>=0.115.0
 uvicorn>=0.32.0
 websockets>=13.0
 paho-mqtt>=2.0.0
+pillow>=10.0.0
 # Dependensi legacy Pi 5 Direct Wiring (hanya jika LIBRA_HW_MODE=rpi):
 # Pi5Neo>=1.1.0
 # spidev>=3.6
