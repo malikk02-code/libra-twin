@@ -805,6 +805,18 @@ dialog.book-modal::backdrop{
         <span id="guideText">Lampu panduan rak sedang menyala.</span>
       </div>
       <div class="guide-actions">
+        <div class="lamp-picker" id="guideLampPicker" title="Pilih warna lampu LED rak">
+          <span>Warna:</span>
+          <div class="lamp-swatches" data-lamp-swatches>
+            <button type="button" class="lamp-sw on" data-lcol="#F59E0B" style="background:#F59E0B;--sw:#F59E0B" title="Kuning Hangat"></button>
+            <button type="button" class="lamp-sw" data-lcol="#0EA5E9" style="background:#0EA5E9;--sw:#0EA5E9" title="Biru Langit"></button>
+            <button type="button" class="lamp-sw" data-lcol="#A855F7" style="background:#A855F7;--sw:#A855F7" title="Ungu Lavender"></button>
+            <button type="button" class="lamp-sw" data-lcol="#EC4899" style="background:#EC4899;--sw:#EC4899" title="Merah Muda"></button>
+            <button type="button" class="lamp-sw" data-lcol="#10B981" style="background:#10B981;--sw:#10B981" title="Hijau Mint"></button>
+            <button type="button" class="lamp-sw" data-lcol="#FFE8B3" style="background:#FFE8B3;--sw:#FFE8B3;border-color:var(--line)" title="Putih Hangat"></button>
+            <input type="color" class="lamp-custom" data-lamp-custom value="#F59E0B" title="Pilih warna bebas">
+          </div>
+        </div>
         <button id="btnGuideMap" type="button" class="btn sm">Lihat Denah</button>
         <button id="btnGuideCancel" type="button" class="btn sm pri">Padamkan Lampu</button>
       </div>
@@ -826,24 +838,10 @@ dialog.book-modal::backdrop{
 
       <div class="filter-bar">
         <div class="cat-pills" id="catPills"></div>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
-          <div class="lamp-picker" title="Pilih warna lampu LED rak saat mencari buku">
-            <span>Warna Lampu:</span>
-            <div class="lamp-swatches" id="lampSwatches">
-              <button type="button" class="lamp-sw on" data-lcol="#F59E0B" style="background:#F59E0B;--sw:#F59E0B" title="Kuning Hangat"></button>
-              <button type="button" class="lamp-sw" data-lcol="#0EA5E9" style="background:#0EA5E9;--sw:#0EA5E9" title="Biru Langit"></button>
-              <button type="button" class="lamp-sw" data-lcol="#A855F7" style="background:#A855F7;--sw:#A855F7" title="Ungu Lavender"></button>
-              <button type="button" class="lamp-sw" data-lcol="#EC4899" style="background:#EC4899;--sw:#EC4899" title="Merah Muda"></button>
-              <button type="button" class="lamp-sw" data-lcol="#10B981" style="background:#10B981;--sw:#10B981" title="Hijau Mint"></button>
-              <button type="button" class="lamp-sw" data-lcol="#FFE8B3" style="background:#FFE8B3;--sw:#FFE8B3;border-color:var(--line)" title="Putih Hangat"></button>
-              <input id="lampCustomColor" type="color" class="lamp-custom" value="#F59E0B" title="Pilih warna lampu bebas">
-            </div>
-          </div>
-          <div class="seg-nav" id="availFilter" role="group" aria-label="Filter status ketersediaan">
-            <button data-f="all" type="button" class="seg-btn active">Semua</button>
-            <button data-f="avail" type="button" class="seg-btn">Tersedia</button>
-            <button data-f="out" type="button" class="seg-btn">Dipinjam</button>
-          </div>
+        <div class="seg-nav" id="availFilter" role="group" aria-label="Filter status ketersediaan">
+          <button data-f="all" type="button" class="seg-btn active">Semua</button>
+          <button data-f="avail" type="button" class="seg-btn">Tersedia</button>
+          <button data-f="out" type="button" class="seg-btn">Dipinjam</button>
         </div>
       </div>
 
@@ -962,6 +960,19 @@ dialog.book-modal::backdrop{
           <div class="meta-cell"><span>Status</span><b id="modal-status">Tersedia</b></div>
           <div class="meta-cell"><span>Penerbit &amp; Tahun</span><b id="modal-pub">-</b></div>
           <div class="meta-cell"><span>Kategori</span><b id="modal-cat">-</b></div>
+        </div>
+
+        <div class="lamp-picker" id="modalLampPicker" style="width:100%;justify-content:space-between;border-radius:10px;padding:8px 12px" title="Pilih warna lampu LED rak untuk buku ini">
+          <span>Warna Lampu Rak</span>
+          <div class="lamp-swatches" data-lamp-swatches>
+            <button type="button" class="lamp-sw on" data-lcol="#F59E0B" style="background:#F59E0B;--sw:#F59E0B" title="Kuning Hangat"></button>
+            <button type="button" class="lamp-sw" data-lcol="#0EA5E9" style="background:#0EA5E9;--sw:#0EA5E9" title="Biru Langit"></button>
+            <button type="button" class="lamp-sw" data-lcol="#A855F7" style="background:#A855F7;--sw:#A855F7" title="Ungu Lavender"></button>
+            <button type="button" class="lamp-sw" data-lcol="#EC4899" style="background:#EC4899;--sw:#EC4899" title="Merah Muda"></button>
+            <button type="button" class="lamp-sw" data-lcol="#10B981" style="background:#10B981;--sw:#10B981" title="Hijau Mint"></button>
+            <button type="button" class="lamp-sw" data-lcol="#FFE8B3" style="background:#FFE8B3;--sw:#FFE8B3;border-color:var(--line)" title="Putih Hangat"></button>
+            <input type="color" class="lamp-custom" data-lamp-custom value="#F59E0B" title="Pilih warna bebas">
+          </div>
         </div>
 
         <button id="btn-toggle-page1" type="button" class="btn sec" style="width:100%;padding:10px 16px">
@@ -1221,8 +1232,8 @@ dialog.book-modal::backdrop{
 
   function syncLampColorUI() {
     const cur = (S.ledColor || '#F59E0B').toUpperCase();
-    $('#lampCustomColor').value = cur;
-    $('#lampSwatches').querySelectorAll('.lamp-sw').forEach(btn => {
+    document.querySelectorAll('[data-lamp-custom]').forEach(inp => { inp.value = cur; });
+    document.querySelectorAll('[data-lamp-swatches] .lamp-sw').forEach(btn => {
       btn.classList.toggle('on', btn.dataset.lcol.toUpperCase() === cur);
     });
   }
@@ -1242,11 +1253,15 @@ dialog.book-modal::backdrop{
       apiPost(`/api/locate/${S.book.id}?color=${encodeURIComponent(S.ledColor)}`);
     }
   }
-  $('#lampSwatches').onclick = e => {
-    const sw = e.target.closest('.lamp-sw');
-    if (sw) selectLampColor(sw.dataset.lcol);
-  };
-  $('#lampCustomColor').oninput = e => selectLampColor(e.target.value);
+  document.querySelectorAll('[data-lamp-swatches]').forEach(box => {
+    box.addEventListener('click', e => {
+      const sw = e.target.closest('.lamp-sw');
+      if (sw) selectLampColor(sw.dataset.lcol);
+    });
+  });
+  document.querySelectorAll('[data-lamp-custom]').forEach(inp => {
+    inp.addEventListener('input', e => selectLampColor(e.target.value));
+  });
 
   let ledResetTimer = null;
   let drawerOpen = false;
@@ -1384,12 +1399,14 @@ dialog.book-modal::backdrop{
       $('#guideText').innerHTML = S.cls === 'err' && S.msg
         ? `${esc(S.msg)} · Lampu <b>RAK-${esc(S.book.comp)}</b> tetap menyala.`
         : `Lampu <b>RAK-${esc(S.book.comp)}</b> sedang menyala untuk <b>${esc(S.book.title)}</b> — Ikuti denah lalu tempelkan buku di titik pindai.`;
+      $('#guideLampPicker').hidden = false;
       $('#btnGuideMap').hidden = S.tab === 'map';
       $('#btnGuideCancel').hidden = false;
     } else if (S.sess === 'verified' && S.msg) {
       strip.hidden = false;
       strip.className = 'guide-strip ok';
       $('#guideText').textContent = S.msg;
+      $('#guideLampPicker').hidden = true;
       $('#btnGuideMap').hidden = true;
       $('#btnGuideCancel').hidden = true;
     } else {
@@ -1596,6 +1613,7 @@ dialog.book-modal::backdrop{
 
     const locBtn = $('#btn-modal-locate');
     locBtn.disabled = !!b.borrowed;
+    $('#modalLampPicker').hidden = !!b.borrowed;
     $('#modal-locate-label').textContent = b.borrowed
       ? 'Sedang Dipinjam'
       : `Tunjukkan di Rak 3D (RAK-${b.comp})`;
