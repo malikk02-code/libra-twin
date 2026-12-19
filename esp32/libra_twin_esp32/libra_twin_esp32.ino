@@ -47,7 +47,7 @@
 // ============================================================================
 const char* WIFI_SSID   = "NAMA_WIFI_ATAU_HOTSPOT";   // Ganti dengan SSID WiFi / Hotspot HP
 const char* WIFI_PASS   = "PASSWORD_WIFI";            // Ganti dengan password WiFi
-const char* MQTT_HOST   = "192.168.1.33";             // Ganti dengan IP Raspberry Pi (di jaringan yg sama!)
+const char* MQTT_HOST   = "10.219.0.8";               // IP Raspberry Pi (di jaringan yg sama dengan ESP32)
 const uint16_t MQTT_PORT = 1883;
 const char* MQTT_USER   = "";                         // Kosongkan jika Mosquitto allow_anonymous
 const char* MQTT_PASS   = "";
