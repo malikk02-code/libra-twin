@@ -1155,7 +1155,7 @@ async def api_ai_chat(payload: AiChatPayload):
     books = [dict(r) for r in conn.execute("SELECT * FROM books ORDER BY id").fetchall()]
     conn.close()
 
-    res = ai_engine.build_ai_chat_response(msg, books, active_sessions)
+    res = ai_engine.build_ai_chat_response(msg, books, active_sessions, client_id=payload.client_id)
     action = res["intent"].get("action")
     chosen_color = res["intent"].get("color") or payload.default_color or "#F59E0B"
     locate_result = None

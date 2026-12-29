@@ -1,21 +1,25 @@
 """
-LIBRA-TWIN v3.5 — Embedded AI/ML Engine (100% Edge-Ready for Raspberry Pi 5)
+LIBRA-TWIN v3.6 — Embedded AI/ML Engine (100% Edge-Ready for Raspberry Pi 5)
 =============================================================================
 Fitur AI/ML yang berjalan ringan & offline langsung di Raspberry Pi 5:
-1. Indonesian NLP Semantic Search (TF-IDF + Cosine Similarity + Stemming +
-   Lexicon Sinonim/Mood) untuk pencarian makna kalimat bebas & rekomendasi
-   buku serupa.
-2. Intent, Mood, & Color Extractor ("Jarvis Pustakawan" Voice-to-Light):
-   memahami perintah natural (cari/nyalakan lampu/padamkan/warna/mood) dan
-   langsung terhubung ke sistem Multi-User + Antrean FIFO + LED WS2812B.
+1. Multi-Intent Indonesian NLU + Conversation Context Memory:
+   - Memahami sapaan, terima kasih, bantuan/cara pakai, daftar & jumlah katalog,
+     cek isi rak tertentu, cek keberadaan buku di rak spesifik, pertanyaan detail
+     (lokasi, status pinjam/tersedia, penulis, sinopsis), pencarian topik/penulis,
+     rekomendasi berbasis mood, serta perintah Voice-to-Light (nyalakan/matikan).
+   - Jujur & tidak halusinasi: jika buku/topik/rak tidak ada di database, AI
+     menjawab langsung sesuai input user dan TIDAK memaksa skor kecocokan palsu
+     atau menyalakan lampu untuk buku yang salah.
+2. Indonesian Semantic & Fuzzy Search (TF-IDF + Cosine Similarity + Stemmer +
+   Fuzzy SequenceMatcher + Lexicon Sinonim/Mood).
 3. Vision Cover Analyzer (K-Means Dominant Color Extraction + Penyimpanan
-   Sampul 3D + Klasifikasi Kategori ML) untuk fitur Snap-to-Catalog &
-   Snap-to-Find.
+   Sampul 3D + Klasifikasi Kategori ML) untuk Snap-to-Catalog & Snap-to-Find.
 4. Optional Local LLM Hook (Ollama Qwen2.5 / Llama3.2) dengan instant fallback
-   ke Deterministic RAG Responder (<15 ms) jika Ollama tidak aktif.
+   ke Deterministic Context-Aware RAG Responder (<15 ms).
 """
 
 import base64
+import difflib
 import io
 import json
 import math
@@ -32,49 +36,86 @@ try:
 except ImportError:
     HAS_PIL = False
 
-# Stopwords umum Bahasa Indonesia & Inggris
+# Stopwords umum Bahasa Indonesia & Inggris untuk indexing/pencarian isi buku
 STOPWORDS = {
     "yang", "dan", "di", "ke", "dari", "ini", "itu", "untuk", "pada", "dengan",
     "adalah", "sebagai", "atau", "dalam", "tidak", "ada", "bisa", "juga", "saya",
     "aku", "kamu", "anda", "kita", "kami", "mereka", "nya", "ya", "dong", "nih",
     "sih", "lah", "deh", "tolong", "coba", "mau", "ingin", "lagi", "sedang",
-    "buat", "tentang", "soal", "mengenai", "buku", "dong", "banget", "sekali",
-    "the", "and", "for", "with", "about", "book", "please", "find", "me", "a",
-    "an", "of", "to", "in", "is", "are", "cari", "carikan", "cariin", "libra",
-    "halo", "hai", "hello", "hi", "apa", "aja", "saja", "dong", "gak", "nggak",
-    "tidak", "punya", "rekomendasi", "rekomendasiin", "rekomendasikan", "kasih",
-    "tahu", "tau", "mana", "rak", "lampu", "warna", "nyalain", "nyalakan",
-    "hidupkan", "tunjukkan", "tunjukin", "arahkan", "terus", "lalu", "sama",
+    "buat", "tentang", "soal", "mengenai", "buku", "bukunya", "banget", "sekali",
+    "the", "and", "for", "with", "about", "book", "books", "please", "find", "me",
+    "a", "an", "of", "to", "in", "is", "are", "cari", "carikan", "cariin", "libra",
+    "halo", "hai", "hello", "hi", "apa", "aja", "saja", "gak", "nggak", "enggak",
+    "ga", "tak", "belum", "punya", "rekomendasi", "rekomendasiin", "rekomendasikan",
+    "kasih", "tahu", "tau", "mana", "dimana", "rak", "raknya", "lampu", "lampunya",
+    "warna", "nyalain", "nyalakan", "hidupkan", "hidupin", "tunjukkan", "tunjukin",
+    "arahkan", "terus", "lalu", "sama", "dong", "kok", "kan", "yaa", "kah", "apakah",
+    "siapa", "berapa", "jumlah", "daftar", "list", "semua", "seluruh", "koleksi",
+    "katalog", "perpustakaan", "perpus", "sini", "disini", "tersedia", "dipinjam",
+    "pinjam", "status", "lokasi", "letak", "tempat", "penulis", "pengarang", "karya",
+    "karangan", "sinopsis", "ringkasan", "isi", "isinya", "cerita", "ceritain",
+    "jelaskan", "jelasin", "detail", "info", "informasi", "saran", "sarankan",
+    "pilihkan", "pilihin", "bacaan", "baca", "membaca", "judul", "judulnya", "tersebut",
+    "itu", "ini", "tadi", "sekarang", "saat", "pakai", "gunakan", "bagaimana", "gimana",
+}
+
+# Kata yang tidak boleh dianggap sebagai nama buku/topik yang dicari saat ekstrak subjek
+QUERY_FILLER_WORDS = STOPWORDS | {
+    "pelangi", "rainbow", "rgb", "biru", "blue", "cyan", "kuning", "yellow",
+    "emas", "gold", "amber", "oren", "oranye", "orange", "ungu", "purple",
+    "violet", "lavender", "pink", "magenta", "rose", "hijau", "green", "mint",
+    "emerald", "putih", "white", "netral", "terang", "merah", "muda", "gerak",
+    "bergerak", "disko", "keren", "matikan", "matiin", "padamkan", "batal",
+    "stop", "ambil", "fokus", "sorot", "cek", "lihat", "liat", "tampilkan",
+    "tampilin", "sebutkan", "sebutin", "tanya", "nanya", "minta", "butuh",
+    "perlu", "pengen", "ingin", "yuk", "mas", "mbak", "kak", "min",
+    "bot", "ai", "asisten", "pustakawan", "yg", "dg", "dgn", "utk", "tdk",
+    "ngga", "engga", "blm", "udah", "sudah", "masih", "bukan",
+    "assalamualaikum", "assalamu", "alaikum", "selamat", "pagi", "siang",
+    "sore", "malam", "permisi", "tes", "test", "terima", "makasih", "makasi",
+    "thanks", "thank", "you", "thx", "oke", "ok", "siap", "mantap", "sip",
+    "cara", "meminjam", "kembalikan", "mengembalikan", "balikin", "menggunakan",
+    "bantuan", "help", "panduan", "tutorial", "fitur", "ngapain", "nama",
+    "penulisnya", "pengarangnya", "sinopsisnya", "ringkasannya", "letaknya",
+    "lokasinya", "statusnya", "kategorinya", "penerbitnya", "tahunnya",
+    "kalo", "kalau", "misal", "misalnya", "punya", "memiliki", "disimpan",
+    "ditaruh", "ditaro", "taruh", "letak", "tempatnya", "posisinya",
 }
 
 # Ekspansi semantik Bahasa Indonesia (menjembatani bahasa sehari-hari -> metadata buku)
 SEMANTIC_SYNONYMS: Dict[str, List[str]] = {
     "stres": ["cemas", "stoik", "stoikisme", "filsafat", "tenang", "emosi", "pengembangan", "diri", "psikologi", "hidup"],
+    "stress": ["cemas", "stoik", "stoikisme", "filsafat", "tenang", "emosi", "pengembangan", "diri", "psikologi", "hidup"],
     "cemas": ["stres", "overthinking", "stoik", "filsafat", "tenang", "emosi", "pengembangan", "diri"],
-    "overthinking": ["cemas", "stres", "stoik", "filsafat", "emosi", "pengembangan", "diri", "psikologi"],
+    "overthinking": ["cemas", "stres", "stoik", "filsafat", "tenang", "emosi", "pengembangan", "diri", "psikologi"],
     "capek": ["tenang", "motivasi", "semangat", "pengembangan", "diri", "hidup", "novel", "ringan"],
+    "lelah": ["tenang", "motivasi", "semangat", "pengembangan", "diri", "hidup", "novel", "ringan"],
     "galau": ["cinta", "novel", "emosi", "psikologi", "filsafat", "kehidupan", "persahabatan"],
     "motivasi": ["semangat", "kebiasaan", "pengembangan", "diri", "sukses", "perjuangan", "hidup", "menghadapi"],
     "semangat": ["motivasi", "perjuangan", "pengembangan", "diri", "harapan", "mimpi"],
     "pengembangan": ["diri", "kebiasaan", "motivasi", "stoik", "hidup", "menghadapi", "mental"],
-    "coding": ["algoritma", "pemrograman", "clean", "code", "komputer", "perangkat", "lunak", "teknologi"],
-    "program": ["algoritma", "pemrograman", "clean", "code", "komputer", "teknologi"],
-    "mikrokontroler": ["mikroprosesor", "embedded", "iot", "hardware", "antarmuka", "elektronika", "teknik", "digital"],
-    "arduino": ["mikroprosesor", "embedded", "iot", "sensor", "teknik", "digital"],
-    "iot": ["internet", "things", "mqtt", "sensor", "embedded", "mikroprosesor", "teknologi"],
+    "coding": ["python", "algoritma", "pemrograman", "clean", "code", "komputer", "perangkat", "lunak", "teknologi"],
+    "ngoding": ["python", "algoritma", "pemrograman", "clean", "code", "komputer", "teknologi"],
+    "pemrograman": ["python", "algoritma", "coding", "code", "komputer", "teknologi"],
+    "program": ["python", "algoritma", "pemrograman", "clean", "code", "komputer", "teknologi"],
+    "mikrokontroler": ["arduino", "mikro", "micro", "mikroprosesor", "embedded", "iot", "hardware", "antarmuka", "elektronika", "teknik", "digital"],
+    "mikroprosesor": ["arduino", "mikro", "micro", "mikrokontroler", "embedded", "iot", "hardware", "antarmuka", "teknik"],
+    "arduino": ["mikro", "micro", "mikroprosesor", "mikrokontroler", "embedded", "iot", "sensor", "teknik", "digital", "teknologi"],
+    "iot": ["arduino", "internet", "things", "mqtt", "sensor", "embedded", "mikroprosesor", "teknologi"],
+    "elektronika": ["arduino", "mikro", "micro", "mikrokontroler", "sensor", "teknik", "hardware"],
+    "hardware": ["arduino", "mikro", "micro", "mikrokontroler", "sensor", "teknik"],
     "jaringan": ["internet", "things", "teknologi", "komunikasi", "data"],
     "novel": ["cerita", "kisah", "sastra", "fiksi", "persahabatan", "cinta", "perjuangan"],
-    "cerita": ["novel", "kisah", "menceritakan", "sastra", "sejarah"],
     "sejarah": ["masa", "kolonial", "manusia", "sapiens", "nusantara", "bangsa"],
     "filsafat": ["stoikisme", "pemikiran", "pancasila", "hidup", "cemas"],
-    "ekonomi": ["bisnis", "uang", "pasar", "inflasi", "keuangan"],
+    "ekonomi": ["bisnis", "uang", "pasar", "inflasi", "keuangan", "saham", "investasi"],
     "sains": ["fisika", "kimia", "matematika", "kalkulus", "alam"],
     "bangunan": ["arsitektur", "desain", "kayu", "tropis", "nusantara"],
 }
 
 # Pemetaan warna lampu dari ucapan / teks natural
 COLOR_KEYWORDS: List[Tuple[List[str], str, str]] = [
-    (["pelangi", "rainbow", "rgb", "warna-warni", "warna warni", "gerak", "bergerak", "disko", "keren"], "RAINBOW", "RGB Bergerak (Pelangi)"),
+    (["pelangi", "rainbow", "rgb", "warna-warni", "warna warni", "gerak", "bergerak", "disko"], "RAINBOW", "RGB Bergerak (Pelangi)"),
     (["biru", "blue", "cyan", "langit", "laut"], "#0EA5E9", "Biru Langit"),
     (["kuning", "yellow", "emas", "gold", "amber", "oren", "oranye", "orange"], "#F59E0B", "Kuning Hangat"),
     (["ungu", "purple", "violet", "lavender"], "#A855F7", "Ungu Lavender"),
@@ -101,19 +142,19 @@ MOOD_PROFILES: Dict[str, Dict[str, Any]] = {
         "triggers": ["bosan", "gabut", "kreatif", "seru", "unik", "penasaran", "kejutan", "random"],
         "color": "RAINBOW",
         "color_name": "RGB Bergerak (Pelangi)",
-        "empathy": "Saatnya eksplorasi bacaan seru! Saya pilihkan yang menarik untukmu.",
+        "empathy": "Saatnya eksplorasi bacaan seru!",
     },
     "santai": {
-        "triggers": ["santai", "ringan", "hiburan", "novel", "sore", "istirahat", "healing"],
+        "triggers": ["santai", "ringan", "hiburan", "sore", "istirahat", "healing"],
         "color": "#10B981",
         "color_name": "Hijau Mint",
-        "empathy": "Pas sekali untuk waktu santai—ini rekomendasi bacaan yang nyaman dinikmati.",
+        "empathy": "Pas sekali untuk waktu santai.",
     },
 }
 
 # Kata kunci kategori untuk klasifikasi otomatis saat Scan Sampul AI
 CATEGORY_KEYWORDS: Dict[str, List[str]] = {
-    "Teknologi": ["algoritma", "pemrograman", "code", "coding", "python", "java", "web", "data", "iot", "internet", "ai", "komputer", "software", "jaringan"],
+    "Teknologi": ["algoritma", "pemrograman", "code", "coding", "python", "java", "web", "data", "iot", "internet", "ai", "komputer", "software", "jaringan", "arduino", "micro", "mikro"],
     "Teknik": ["mikroprosesor", "mikrokontroler", "embedded", "digital", "elektro", "rangkaian", "robot", "sensor", "sistem", "mesin", "arsitektur"],
     "Pengembangan Diri": ["habit", "kebiasaan", "sukses", "mengerti", "hidup", "menit", "mental", "motivasi", "produktif", "mindset", "leadership", "diri", "berani"],
     "Filsafat": ["filsafat", "filosofi", "stoik", "teras", "logika", "etika", "pemikiran"],
@@ -123,6 +164,32 @@ CATEGORY_KEYWORDS: Dict[str, List[str]] = {
     "Ekonomi": ["ekonomi", "bisnis", "investasi", "keuangan", "saham", "manajemen", "marketing"],
     "Psikologi": ["psikologi", "emosi", "jiwa", "perilaku", "sosial", "pikiran"],
 }
+
+# Memori percakapan ringan per client_id (agar follow-up seperti "penulisnya siapa?" nyambung)
+_CHAT_MEMORY: Dict[str, Dict[str, Any]] = {}
+_MEMORY_TTL_SEC = 900.0
+
+
+def _get_memory(client_id: str) -> Dict[str, Any]:
+    now = time.time()
+    mem = _CHAT_MEMORY.get(client_id)
+    if not mem or (now - mem.get("ts", 0)) > _MEMORY_TTL_SEC:
+        return {}
+    return mem
+
+
+def _set_memory(client_id: str, **kwargs: Any) -> None:
+    if not client_id:
+        return
+    mem = _get_memory(client_id)
+    mem.update(kwargs)
+    mem["ts"] = time.time()
+    _CHAT_MEMORY[client_id] = mem
+    # Batasi ukuran memori agar hemat RAM di Raspberry Pi
+    if len(_CHAT_MEMORY) > 200:
+        oldest = sorted(_CHAT_MEMORY.items(), key=lambda kv: kv[1].get("ts", 0))[:50]
+        for k, _ in oldest:
+            _CHAT_MEMORY.pop(k, None)
 
 
 def _stem_id(word: str) -> str:
@@ -149,7 +216,7 @@ def tokenize(text: str, expand_synonyms: bool = False) -> List[str]:
             continue
         tokens.append(w)
         st = _stem_id(w)
-        if st != w and len(st) >= 3:
+        if st != w and len(st) >= 3 and st not in STOPWORDS:
             tokens.append(st)
         if expand_synonyms:
             for key in (w, st):
@@ -158,8 +225,36 @@ def tokenize(text: str, expand_synonyms: bool = False) -> List[str]:
     return tokens
 
 
+def _extract_shelf_codes(text: str) -> List[str]:
+    """Ekstrak kode rak seperti 'RAK-A1', 'rak a2', 'A1', 'B3' dari kalimat user."""
+    msg = (text or "").lower()
+    found: List[str] = []
+    # 1. Eksplisit menyebut 'rak <kode>'
+    for m in re.finditer(r"\brak[\s\-_]*([a-z]\d{1,2})\b", msg):
+        code = m.group(1).upper()
+        if code not in found:
+            found.append(code)
+    # 2. Standalone kode rak umum (A1..F9) jika berdiri sendiri sebagai kata
+    for m in re.finditer(r"\b([a-f]\d)\b", msg):
+        code = m.group(1).upper()
+        if code not in found:
+            found.append(code)
+    return found
+
+
+def _extract_search_subject(message: str, shelf_codes: List[str]) -> str:
+    """Ambil frasa inti yang sebenarnya dicari/ditanyakan user (untuk jawaban yang jujur & spesifik)."""
+    s = (message or "").strip()
+    # Hapus kode rak yang sudah diparsing terpisah
+    for sc in shelf_codes:
+        s = re.sub(rf"\b(?:rak[\s\-_]*)?{re.escape(sc)}\b", " ", s, flags=re.IGNORECASE)
+    # Hapus tanda baca selain spasi & tanda hubung
+    words = re.findall(r"[a-zA-Z0-9]+", s)
+    meaningful = [w for w in words if w.lower() not in QUERY_FILLER_WORDS and len(w) >= 2]
+    return " ".join(meaningful).strip()
+
+
 def _book_corpus_text(book: Dict[str, Any]) -> str:
-    # Bobot lebih tinggi pada judul & kategori lewat pengulangan terkontrol
     title = book.get("title") or ""
     author = book.get("author") or ""
     cat = book.get("cat") or ""
@@ -167,8 +262,7 @@ def _book_corpus_text(book: Dict[str, Any]) -> str:
     syn = book.get("synopsis") or ""
     p1t = book.get("page1_title") or ""
     p1 = book.get("page1_text") or ""
-    comp = f"rak {book.get('comp', '')} {book.get('comp', '')}"
-    return f"{title} {title} {author} {author} {cat} {cat} {pub} {syn} {p1t} {p1} {comp}"
+    return f"{title} {title} {author} {author} {cat} {cat} {pub} {syn} {p1t} {p1}"
 
 
 def _build_tfidf(docs_tokens: List[List[str]]) -> Tuple[List[Dict[str, float]], Dict[str, float]]:
@@ -202,65 +296,130 @@ def _cosine_sim(v1: Dict[str, float], v2: Dict[str, float]) -> float:
     return dot / (n1 * n2)
 
 
+def _fuzzy_word_match(q_word: str, target_words: List[str]) -> float:
+    """Kecocokan fuzzy untuk typo ringan (mis. 'pyton' -> 'python', 'arduno' -> 'arduino')."""
+    if len(q_word) < 4 or not target_words:
+        return 0.0
+    best = 0.0
+    for tw in target_words:
+        if len(tw) < 3:
+            continue
+        if q_word == tw:
+            return 1.0
+        if len(q_word) >= 4 and (q_word in tw or tw in q_word):
+            best = max(best, 0.88)
+            continue
+        # Hindari perbandingan kata yang panjangnya terlalu jauh berbeda
+        if abs(len(q_word) - len(tw)) > 2:
+            continue
+        ratio = difflib.SequenceMatcher(None, q_word, tw).ratio()
+        if ratio >= 0.78:
+            best = max(best, ratio)
+    return best
+
+
 def semantic_search_books(
     query: str,
     books: List[Dict[str, Any]],
     top_k: int = 4,
     only_available: bool = False,
+    allow_synonym_only: bool = True,
 ) -> List[Dict[str, Any]]:
-    """Cari buku paling relevan menggunakan TF-IDF + Cosine Similarity + Fuzzy Title Boost."""
+    """Cari buku relevan menggunakan TF-IDF + Cosine Similarity + Fuzzy Title/Author Boost.
+    Hanya mengembalikan buku yang benar-benar cocok (tidak pernah mengarang hasil acak).
+    """
     if not books:
         return []
 
     q_lower = (query or "").strip().lower()
+    raw_q_words = [
+        w for w in re.findall(r"[a-z0-9]+", q_lower)
+        if len(w) >= 2 and w not in QUERY_FILLER_WORDS
+    ]
+    if not raw_q_words:
+        return []
+
     docs_tokens = [tokenize(_book_corpus_text(b), expand_synonyms=False) for b in books]
     vectors, idf = _build_tfidf(docs_tokens)
 
-    q_tokens = tokenize(q_lower, expand_synonyms=True)
-    q_tf = Counter(q_tokens)
-    q_total = max(len(q_tokens), 1)
+    q_tokens_raw = tokenize(" ".join(raw_q_words), expand_synonyms=False)
+    q_tokens_exp = tokenize(" ".join(raw_q_words), expand_synonyms=allow_synonym_only)
+    if not q_tokens_exp:
+        return []
+
+    q_tf = Counter(q_tokens_exp)
+    q_total = max(len(q_tokens_exp), 1)
     q_vec = {t: (cnt / q_total) * idf.get(t, 1.4) for t, cnt in q_tf.items()}
 
-    scored: List[Tuple[float, Dict[str, Any]]] = []
+    scored: List[Tuple[float, bool, Dict[str, Any]]] = []
     for b, b_vec in zip(books, vectors):
         if only_available and b.get("borrowed"):
             continue
-        sim = _cosine_sim(q_vec, b_vec)
 
-        # Bonus kecocokan langsung pada judul / pengarang / kode rak
+        sim = _cosine_sim(q_vec, b_vec)
         title_l = (b.get("title") or "").lower()
         author_l = (b.get("author") or "").lower()
-        comp_l = (b.get("comp") or "").lower()
-        boost = 0.0
-        if title_l and title_l in q_lower:
-            boost += 0.75
-        elif any(len(w) >= 4 and w in title_l for w in re.findall(r"[a-z0-9]+", q_lower) if w not in STOPWORDS):
-            boost += 0.35
-        if author_l and any(len(w) >= 4 and w in author_l for w in re.findall(r"[a-z0-9]+", q_lower) if w not in STOPWORDS):
-            boost += 0.25
-        if comp_l and (f"rak {comp_l}" in q_lower or f"rak-{comp_l}" in q_lower or f" {comp_l}" in f" {q_lower}"):
-            boost += 0.20
+        cat_l = (b.get("cat") or "").lower()
+        syn_l = (b.get("synopsis") or "").lower()
 
-        # Bonus cakupan kata kunci asli/sinonim yang cocok
+        title_words = [w for w in re.findall(r"[a-z0-9]+", title_l) if len(w) >= 2 and w not in STOPWORDS]
+        author_words = [w for w in re.findall(r"[a-z0-9]+", author_l) if len(w) >= 2]
+        cat_words = [w for w in re.findall(r"[a-z0-9]+", cat_l) if len(w) >= 2]
+        meta_words = title_words + author_words + cat_words
+
+        direct_boost = 0.0
+        has_direct_hit = False
+
+        # 1. Kecocokan frasa penuh judul atau penulis
+        if title_l and len(title_l) >= 4 and title_l in q_lower:
+            direct_boost += 0.85
+            has_direct_hit = True
+        if author_l and len(author_l) >= 4 and author_l in q_lower:
+            direct_boost += 0.55
+            has_direct_hit = True
+
+        # 2. Kecocokan per kata (eksak + fuzzy typo) terhadap judul, penulis, kategori
+        matched_q = 0.0
+        for qw in raw_q_words:
+            ft = _fuzzy_word_match(qw, title_words)
+            fa = _fuzzy_word_match(qw, author_words)
+            fc = _fuzzy_word_match(qw, cat_words)
+            best_m = max(ft, fa * 0.92, fc * 0.85)
+            if best_m >= 0.78:
+                matched_q += best_m
+                has_direct_hit = True
+            elif len(qw) >= 4 and qw in syn_l:
+                matched_q += 0.65
+                has_direct_hit = True
+
+        if raw_q_words and matched_q > 0:
+            coverage = matched_q / len(raw_q_words)
+            direct_boost += 0.55 * min(1.0, coverage)
+
+        # 3. Kecocokan ekspansi semantik (sinonim / mood -> metadata buku)
         b_tok_set = set(b_vec.keys())
-        raw_q_toks = set(tokenize(q_lower, expand_synonyms=False))
-        syn_hits = len(set(q_tokens) & b_tok_set)
-        cov_boost = 0.0
-        if raw_q_toks:
-            cov_boost = 0.45 * (len(raw_q_toks & b_tok_set) / len(raw_q_toks))
-        if syn_hits > 0:
-            cov_boost += min(0.32, syn_hits * 0.11)
+        syn_only_tokens = set(q_tokens_exp) - set(q_tokens_raw)
+        syn_hits = len(syn_only_tokens & b_tok_set)
+        sem_boost = min(0.38, syn_hits * 0.14) if (allow_synonym_only and syn_hits > 0) else 0.0
 
-        final_score = min(0.99, sim * 1.4 + boost + cov_boost)
-        if final_score > 0.06:
-            scored.append((final_score, b))
+        # Jika tidak ada kecocokan langsung DAN tidak ada kecocokan sinonim/TF-IDF yang berarti -> lewati
+        if not has_direct_hit and sim < 0.08 and syn_hits == 0:
+            continue
 
-    scored.sort(key=lambda x: (-x[0], x[1].get("borrowed", 0), x[1].get("id", 0)))
+        # Jika user menanyakan frasa multi-kata spesifik (mis. "harry potter", "fisika kuantum")
+        # dan HANYA cocok kata generik lemah dari sinonim tanpa kecocokan langsung -> perketat
+        final_score = min(0.99, sim * 1.35 + direct_boost + sem_boost)
+        min_threshold = 0.16 if has_direct_hit else 0.24
+        if final_score >= min_threshold:
+            scored.append((final_score, has_direct_hit, b))
+
+    scored.sort(key=lambda x: (-int(x[1]), -x[0], x[2].get("borrowed", 0), x[2].get("id", 0)))
     results = []
-    for sc, b in scored[:top_k]:
+    for sc, direct, b in scored[:top_k]:
         results.append({
             **b,
-            "ai_score": int(round(min(99, max(35, sc * 100)))),
+            "ai_score": int(round(min(99, max(42, sc * 100)))),
+            "direct_match": direct,
         })
     return results
 
@@ -292,33 +451,37 @@ def recommend_similar_books(book_id: int, books: List[Dict[str, Any]], top_k: in
     return [{**b, "ai_score": pct} for _, pct, b in scored[:top_k]]
 
 
+def _has_phrase(msg: str, phrases: List[str]) -> bool:
+    for p in phrases:
+        if " " in p:
+            if p in msg:
+                return True
+        else:
+            if re.search(rf"\b{re.escape(p)}\b", msg):
+                return True
+    return False
+
+
 def parse_user_intent(message: str) -> Dict[str, Any]:
-    """Ekstrak niat (locate/cancel/recommend), warna lampu, dan mood dari kalimat natural."""
+    """Ekstrak niat, detail pertanyaan, kode rak, warna lampu, mood, & subjek pencarian."""
     msg = (message or "").strip().lower()
+    shelf_codes = _extract_shelf_codes(msg)
+    subject = _extract_search_subject(message, shelf_codes)
 
-    # 1. Cek perintah batal/matikan lampu
-    is_cancel = any(k in msg for k in ["matikan lampu", "padamkan", "batal cari", "batal antre", "matiin lampu", "stop lampu"])
-
-    # 2. Cek perintah aktifkan lampu / tunjukkan rak
-    wants_locate = any(k in msg for k in [
-        "nyalain", "nyalakan", "hidupkan", "hidupin", "cariin", "carikan",
-        "tunjukkan", "tunjukin", "arahkan", "ambil", "fokus", "sorot", "lampu",
-    ])
-
-    # 3. Cek warna lampu spesifik
+    # 1. Warna lampu spesifik
     chosen_color: Optional[str] = None
     chosen_color_name: Optional[str] = None
     for kws, col_val, col_name in COLOR_KEYWORDS:
-        if any(kw in msg for kw in kws):
+        if _has_phrase(msg, kws):
             chosen_color = col_val
             chosen_color_name = col_name
             break
 
-    # 4. Cek mood pengunjung
+    # 2. Mood pengunjung
     detected_mood: Optional[str] = None
     mood_info: Optional[Dict[str, Any]] = None
     for m_key, m_cfg in MOOD_PROFILES.items():
-        if any(tr in msg for tr in m_cfg["triggers"]):
+        if _has_phrase(msg, m_cfg["triggers"]):
             detected_mood = m_key
             mood_info = m_cfg
             if chosen_color is None:
@@ -326,29 +489,191 @@ def parse_user_intent(message: str) -> Dict[str, Any]:
                 chosen_color_name = m_cfg["color_name"]
             break
 
+    # 3. Cek cancel / matikan lampu
+    if _has_phrase(msg, ["matikan lampu", "matiin lampu", "padamkan", "batal cari", "batal antre", "stop lampu", "matikan semua lampu"]):
+        action = "cancel"
+        sub_intent = "cancel"
+    # 4. Cek sapaan murni (tanpa pertanyaan/topik buku)
+    elif (
+        _has_phrase(msg, ["halo", "hai", "hello", "hi", "selamat pagi", "selamat siang", "selamat sore", "selamat malam", "assalamualaikum", "assalamu'alaikum", "permisi", "pagi", "siang", "sore", "malam", "tes", "test"])
+        and not subject
+        and not shelf_codes
+        and not _has_phrase(msg, ["buku", "rak", "lampu", "rekomendasi", "pinjam", "cari"])
+    ):
+        action = "chat"
+        sub_intent = "greeting"
+    # 5. Cek ucapan terima kasih / penutup murni
+    elif (
+        _has_phrase(msg, ["terima kasih", "makasih", "makasi", "thanks", "thank you", "thx", "oke makasih", "siap makasih", "mantap", "keren banget", "bagus banget"])
+        and not subject
+        and not shelf_codes
+        and not _has_phrase(msg, ["cari", "buku", "rak", "lampu", "nyalain", "nyalakan"])
+    ):
+        action = "chat"
+        sub_intent = "thanks"
+    # 6. Cek pertanyaan bantuan / identitas / cara pakai sistem LIBRA-TWIN
+    elif _has_phrase(msg, [
+        "siapa kamu", "kamu siapa", "nama kamu", "kamu bisa apa", "bisa ngapain",
+        "cara pakai", "cara menggunakan", "cara pinjam", "cara meminjam",
+        "cara kembalikan", "cara mengembalikan", "cara balikin", "gimana cara",
+        "bagaimana cara", "bantuan", "help", "fitur apa", "panduan", "tutorial",
+    ]) and not subject:
+        action = "chat"
+        sub_intent = "help"
+    # 7. Cek perintah nyalakan lampu / arahkan ke rak
+    elif _has_phrase(msg, ["nyalain", "nyalakan", "hidupkan", "hidupin", "sorot", "arahkan", "tunjukkan rak", "tunjukin rak", "nyala lampu", "ganti warna lampu", "ubah warna lampu"]) or (
+        "lampu" in msg and _has_phrase(msg, ["cari", "buku", "rak", "warna", "pelangi", "biru", "kuning", "hijau", "ungu", "pink", "putih", "oranye", "oren"])
+    ):
+        action = "locate"
+        sub_intent = "locate"
+    # 8. Cek pertanyaan katalog / daftar semua buku / jumlah / status tersedia atau dipinjam
+    elif (
+        not subject
+        and not shelf_codes
+        and (
+            _has_phrase(msg, [
+                "buku apa aja", "buku apa saja", "ada buku apa", "daftar buku",
+                "list buku", "semua buku", "seluruh buku", "katalog", "koleksi buku",
+                "berapa buku", "berapa jumlah", "jumlah buku", "total buku",
+                "yang tersedia", "buku tersedia", "sedang dipinjam", "yang dipinjam",
+                "buku dipinjam", "rak apa aja", "rak apa saja", "ada rak apa",
+            ])
+        )
+    ):
+        action = "info"
+        if _has_phrase(msg, ["sedang dipinjam", "yang dipinjam", "buku dipinjam"]):
+            sub_intent = "list_borrowed"
+        elif _has_phrase(msg, ["yang tersedia", "buku tersedia"]):
+            sub_intent = "list_available"
+        elif _has_phrase(msg, ["berapa", "jumlah", "total"]):
+            sub_intent = "count_catalog"
+        elif _has_phrase(msg, ["rak apa aja", "rak apa saja", "ada rak apa"]):
+            sub_intent = "list_shelves"
+        else:
+            sub_intent = "list_all"
+    # 9. Cek pertanyaan isi rak tertentu (tanpa judul/topik buku lain)
+    elif shelf_codes and not subject and not _has_phrase(msg, ["nyalain", "nyalakan", "hidupkan"]):
+        action = "info"
+        sub_intent = "shelf_query"
+    # 10. Cek pertanyaan detail tentang buku tertentu (penulis / lokasi / ketersediaan / sinopsis)
+    elif _has_phrase(msg, ["siapa penulis", "siapa pengarang", "penulisnya", "pengarangnya", "karya siapa", "ditulis siapa", "yang nulis"]):
+        action = "info"
+        sub_intent = "ask_author"
+    elif _has_phrase(msg, ["sinopsis", "sinopsisnya", "ringkasan", "ringkasannya", "isinya apa", "isinya", "tentang apa", "bahas apa", "ceritain", "ceritakan", "menceritakan apa", "jelasin isi", "jelaskan isi"]):
+        action = "info"
+        sub_intent = "ask_synopsis"
+    elif _has_phrase(msg, ["di rak mana", "rak mana", "ada di rak", "lokasi", "letaknya", "dimana", "di mana"]) and (subject or _has_phrase(msg, ["bukunya", "buku itu", "buku tersebut", "buku ini", "nya"])):
+        action = "info"
+        sub_intent = "ask_location"
+    elif _has_phrase(msg, ["tersedia", "dipinjam", "kosong", "ready", "masih ada", "ada gak", "ada nggak", "ada ga", "ada tidak", "punya buku", "apakah ada"]) and (subject or shelf_codes):
+        action = "info"
+        sub_intent = "ask_availability"
+    # 11. Cek permintaan rekomendasi umum / berdasarkan mood
+    elif (
+        _has_phrase(msg, ["rekomendasi", "rekomendasiin", "rekomendasikan", "saran bacaan", "saran buku", "sarankan", "bingung mau baca", "baca apa ya", "kasih saran", "pilihin buku", "pilihkan buku"])
+        or (detected_mood is not None and (not subject or all(w in (mood_info or {}).get("triggers", []) for w in subject.lower().split())))
+    ):
+        action = "recommend"
+        sub_intent = "mood_or_recommend"
+    # 12. Pencarian buku/topik spesifik atau pertanyaan bebas
+    else:
+        action = "search"
+        sub_intent = "search_book"
+
+    # Deteksi apakah kalimat menyebut kata rujukan ke buku sebelumnya ("bukunya", "penulisnya", "lampunya", "itu")
+    refers_previous = (not subject) and _has_phrase(msg, [
+        "bukunya", "buku itu", "buku tersebut", "buku ini", "buku tadi",
+        "lampunya", "raknya", "penulisnya", "pengarangnya", "sinopsisnya",
+        "isinya", "letaknya", "lokasinya", "statusnya", "yang tadi", "itu",
+    ])
+
     return {
-        "action": "cancel" if is_cancel else ("locate" if wants_locate else "recommend"),
+        "action": action,
+        "sub_intent": sub_intent,
         "color": chosen_color,
         "color_name": chosen_color_name,
         "mood": detected_mood,
         "mood_info": mood_info,
+        "shelf_codes": shelf_codes,
+        "subject": subject,
+        "refers_previous": refers_previous,
     }
 
 
-def _try_ollama_reply(user_message: str, matches: List[Dict[str, Any]], mood_empathy: str) -> Optional[str]:
-    """Hook opsional ke Ollama lokal di Raspberry Pi 5 (jika OLLAMA_MODEL di-set & service aktif)."""
+def _format_card(b: Dict[str, Any], score: Optional[int] = None, badge: Optional[str] = None) -> Dict[str, Any]:
+    return {
+        "id": b["id"],
+        "title": b["title"],
+        "author": b["author"],
+        "comp": b["comp"],
+        "cat": b.get("cat", ""),
+        "borrowed": b.get("borrowed", 0),
+        "color": b.get("color", "#973311"),
+        "ai_score": score,
+        "badge": badge,
+    }
+
+
+def _catalog_summary_text(books: List[Dict[str, Any]]) -> str:
+    if not books:
+        return "Saat ini belum ada buku yang terdaftar di katalog."
+    items = [
+        f"“{b['title']}” ({b['author']}, RAK-{b['comp']}, {'Dipinjam' if b.get('borrowed') else 'Tersedia'})"
+        for b in books[:6]
+    ]
+    more = f", dan {len(books) - 6} buku lainnya" if len(books) > 6 else ""
+    return "; ".join(items) + more
+
+
+def _active_shelves_text(books: List[Dict[str, Any]]) -> str:
+    shelves = sorted({str(b.get("comp", "")).upper() for b in books if b.get("comp")})
+    if not shelves:
+        return "belum ada rak yang terisi"
+    return ", ".join(f"RAK-{s}" for s in shelves)
+
+
+def _looks_library_related(message: str, intent: Dict[str, Any]) -> bool:
+    msg = (message or "").lower()
+    if intent["shelf_codes"] or intent["mood"] or intent["color"]:
+        return True
+    lib_hints = [
+        "buku", "novel", "komik", "majalah", "jurnal", "skripsi", "modul", "katalog",
+        "rak", "perpus", "perpustakaan", "baca", "bacaan", "pinjam", "kembalikan",
+        "penulis", "pengarang", "karya", "judul", "sinopsis", "lampu", "led", "rfid",
+        "cari", "carikan", "cariin", "rekomendasi", "saran", "tersedia", "ada",
+        "punya", "python", "arduino", "mikro", "teknologi", "sains", "sejarah",
+        "filsafat", "ekonomi", "psikologi", "matematika", "fisika", "kimia", "biologi",
+        "coding", "program", "iot", "antre", "antrean",
+    ]
+    return _has_phrase(msg, lib_hints)
+
+
+def _try_ollama_reply(
+    user_message: str,
+    books: List[Dict[str, Any]],
+    matches: List[Dict[str, Any]],
+    intent: Dict[str, Any],
+) -> Optional[str]:
+    """Hook opsional ke Ollama lokal di Raspberry Pi 5 (jika LIBRA_OLLAMA_URL di-set & aktif)."""
     ollama_url = os.getenv("LIBRA_OLLAMA_URL", "").strip()
     ollama_model = os.getenv("LIBRA_OLLAMA_MODEL", "qwen2.5:1.5b").strip()
     if not ollama_url:
         return None
-    ctx = "\n".join(
-        f"- {b['title']} oleh {b['author']} (RAK-{b['comp']}, {'Dipinjam' if b['borrowed'] else 'Tersedia'}): {b.get('synopsis', '')[:120]}"
-        for b in matches[:3]
-    ) or "(Belum ada buku cocok persis)"
+    full_catalog = "\n".join(
+        f"- {b['title']} | Penulis: {b['author']} | Kategori: {b.get('cat','-')} | RAK-{b['comp']} | "
+        f"{'Sedang Dipinjam' if b.get('borrowed') else 'Tersedia'} | Sinopsis: {(b.get('synopsis') or '-')[:120]}"
+        for b in books[:20]
+    ) or "(Katalog kosong)"
+    matched_txt = ", ".join(f"“{b['title']}” (RAK-{b['comp']})" for b in matches[:3]) or "TIDAK ADA YANG COCOK"
     prompt = (
-        "Kamu adalah Libra, asisten pustakawan AI ramah di LIBRA-TWIN (Telkom University Surabaya). "
-        "Jawab singkat (maksimal 2 kalimat Bahasa Indonesia santai-sopan) berdasarkan data buku berikut:\n"
-        f"{ctx}\nPertanyaan pengunjung: {user_message}\nJawaban:"
+        "Kamu adalah Libra, asisten pustakawan AI ramah di LIBRA-TWIN (Telkom University Surabaya).\n"
+        "ATURAN WAJIB:\n"
+        "1. Jawab langsung apa yang ditanyakan/diinputkan pengguna dalam 1-3 kalimat Bahasa Indonesia natural.\n"
+        "2. HANYA gunakan data katalog di bawah ini. JANGAN mengarang buku.\n"
+        "3. Jika buku/topik/rak yang diminta pengguna TIDAK ADA di katalog, katakan dengan jujur terlebih dahulu bahwa buku/topik tersebut belum ada di katalog, baru boleh sebutkan singkat koleksi yang tersedia.\n"
+        f"\nKATALOG SAAT INI ({len(books)} buku):\n{full_catalog}\n"
+        f"Hasil pencocokan untuk pertanyaan ini: {matched_txt}\n"
+        f"Pertanyaan pengunjung: {user_message}\nJawaban:"
     )
     payload = json.dumps({"model": ollama_model, "prompt": prompt, "stream": False}).encode("utf-8")
     req = urllib.request.Request(
@@ -370,90 +695,434 @@ def build_ai_chat_response(
     message: str,
     books: List[Dict[str, Any]],
     active_sessions: Dict[str, Any],
+    client_id: str = "default",
 ) -> Dict[str, Any]:
-    """Otak utama Jarvis Pustakawan AI (NLP + RAG + Action Trigger)."""
+    """Otak utama Jarvis Pustakawan AI (Multi-Intent NLU + Context Memory + Honest RAG + Action Trigger)."""
     t0 = time.perf_counter()
-    intent = parse_user_intent(message)
-    matches = semantic_search_books(message, books, top_k=3)
+    msg_clean = (message or "").strip()
+    intent = parse_user_intent(msg_clean)
+    sub = intent["sub_intent"]
+    shelf_codes: List[str] = intent["shelf_codes"]
+    subject: str = intent["subject"]
+    mem = _get_memory(client_id)
 
-    # Jika tidak ada kecocokan kata tapi user curhat/minta rekomendasi umum -> sarankan buku tersedia
-    if not matches and books:
-        avail_books = [b for b in books if not b.get("borrowed")] or books
-        matches = [{**b, "ai_score": 72} for b in avail_books[:3]]
-
-    mood_info = intent.get("mood_info")
-    empathy = (mood_info["empathy"] + " ") if mood_info else ""
-    top_book = matches[0] if matches else None
-
-    if intent["action"] == "cancel":
-        reply = "Baik, lampu panduan dan antrean pencarian Anda sudah saya padamkan."
+    def _resp(
+        reply: str,
+        cards: List[Dict[str, Any]],
+        target_book: Optional[Dict[str, Any]] = None,
+        action_override: Optional[str] = None,
+        engine: str = "libra-nlu-rag",
+    ) -> Dict[str, Any]:
         return {
             "reply": reply,
-            "intent": intent,
-            "matches": [],
-            "target_book": None,
+            "intent": {
+                "action": action_override or intent["action"],
+                "sub_intent": sub,
+                "color": intent["color"],
+                "color_name": intent["color_name"],
+                "mood": intent["mood"],
+            },
+            "matches": cards,
+            "target_book": target_book,
             "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
-            "engine": "libra-nlp-rag",
+            "engine": engine,
         }
 
-    # Coba Ollama jika diaktifkan, jika tidak langsung pakai RAG responder instan
-    llm_reply = _try_ollama_reply(message, matches, empathy)
-    if llm_reply:
-        reply = llm_reply
-        engine = "ollama-local-rag"
-    elif not top_book:
-        reply = "Maaf, saat ini belum ada buku yang terdaftar di katalog perpustakaan."
-        engine = "libra-nlp-rag"
-    else:
-        status_txt = "sedang dipinjam" if top_book.get("borrowed") else f"tersedia di RAK-{top_book['comp']}"
+    # --- 1. BATAL / MATIKAN LAMPU ---
+    if intent["action"] == "cancel":
+        return _resp("Baik, lampu panduan dan antrean pencarian Anda sudah saya padamkan.", [], action_override="cancel")
+
+    # --- 2. SAPAAN / TERIMA KASIH / BANTUAN ---
+    if sub == "greeting":
+        avail_cnt = sum(1 for b in books if not b.get("borrowed"))
+        is_salam = "assalam" in msg_clean.lower()
+        open_txt = "Waalaikumsalam!" if is_salam else "Halo!"
+        reply = (
+            f"{open_txt} Saya Libra AI, asisten perpustakaan LIBRA-TWIN. "
+            f"Saat ini ada {len(books)} buku di katalog ({avail_cnt} tersedia di {_active_shelves_text(books)}). "
+            f"Kamu bisa tanya daftar buku, cek lokasi rak, minta rekomendasi, atau langsung bilang “nyalain lampu buku ...”!"
+        )
+        return _resp(reply, [])
+
+    if sub == "thanks":
+        return _resp("Sama-sama! Kalau butuh cari buku lain, cek rak, atau menyalakan lampu panduan, tinggal tanya lagi ya.", [])
+
+    if sub == "help":
+        ml = msg_clean.lower()
+        if any(k in ml for k in ["pinjam", "meminjam"]):
+            reply = (
+                "Cara meminjam buku di LIBRA-TWIN:\n"
+                "1. Cari buku di katalog atau lewat Libra AI, lalu nyalakan lampu panduan rak.\n"
+                "2. Ambil buku di kompartemen rak yang menyala.\n"
+                "3. Tempelkan stiker RFID buku ke pembaca RFID di sisi rak — LED akan berkedip dan status buku otomatis berubah menjadi Dipinjam."
+            )
+        elif any(k in ml for k in ["kembalikan", "mengembalikan", "balikin"]):
+            reply = (
+                "Cara mengembalikan buku:\n"
+                "Letakkan buku kembali ke rak lalu tempelkan stiker RFID buku ke pembaca RFID di rak tujuan. "
+                "Lampu LED akan menyala hijau dan status di web otomatis kembali Tersedia (bahkan jika diletakkan di rak berbeda, lokasinya otomatis diperbarui!)."
+            )
+        else:
+            reply = (
+                "Saya Libra AI, asisten pustakawan digital LIBRA-TWIN. Ini yang bisa saya bantu:\n"
+                "• Cek daftar buku, isi rak tertentu (mis. “di rak A1 ada buku apa?”), atau jumlah koleksi.\n"
+                "• Cek lokasi, penulis, sinopsis, dan ketersediaan buku tertentu.\n"
+                "• Rekomendasi buku sesuai topik atau mood.\n"
+                "• Nyalakan / padamkan lampu LED rak (mis. “nyalain lampu buku Python warna pelangi”)."
+            )
+        return _resp(reply, [])
+
+    # Jika katalog kosong sama sekali
+    if not books:
+        return _resp("Maaf, saat ini belum ada buku yang terdaftar di database perpustakaan.", [])
+
+    # --- 3. INFORMASI KATALOG & RAK ---
+    if sub in ("list_all", "list_available", "list_borrowed", "count_catalog", "list_shelves"):
+        avail = [b for b in books if not b.get("borrowed")]
+        borrowed = [b for b in books if b.get("borrowed")]
+
+        if sub == "list_borrowed":
+            if not borrowed:
+                return _resp(
+                    f"Saat ini tidak ada buku yang sedang dipinjam. Seluruh {len(books)} buku dalam katalog berstatus Tersedia.",
+                    [],
+                )
+            lines = "\n".join(f"• {b['title']} ({b['author']}) — RAK-{b['comp']}" for b in borrowed)
+            return _resp(
+                f"Ada {len(borrowed)} buku yang sedang dipinjam saat ini:\n{lines}",
+                [_format_card(b, score=None, badge="Dipinjam") for b in borrowed],
+            )
+
+        if sub == "list_available":
+            if not avail:
+                return _resp(f"Saat ini seluruh {len(books)} buku di katalog sedang dipinjam.", [])
+            lines = "\n".join(f"• {b['title']} ({b['author']}) — RAK-{b['comp']}" for b in avail)
+            return _resp(
+                f"Saat ini ada {len(avail)} buku yang tersedia di rak:\n{lines}",
+                [_format_card(b, score=None, badge="Tersedia") for b in avail],
+            )
+
+        if sub == "count_catalog":
+            reply = (
+                f"Saat ini terdapat total {len(books)} buku di katalog LIBRA-TWIN: "
+                f"{len(avail)} buku Tersedia dan {len(borrowed)} buku sedang Dipinjam, "
+                f"tersebar di {_active_shelves_text(books)}."
+            )
+            return _resp(reply, [_format_card(b, score=None, badge=f"RAK-{b['comp']}") for b in books[:6]])
+
+        if sub == "list_shelves":
+            by_shelf: Dict[str, List[Dict[str, Any]]] = {}
+            for b in books:
+                by_shelf.setdefault(str(b.get("comp", "")).upper(), []).append(b)
+            lines = "\n".join(
+                f"• RAK-{s}: {len(bs)} buku ({', '.join(x['title'] for x in bs)})"
+                for s, bs in sorted(by_shelf.items())
+            )
+            return _resp(f"Rak yang saat ini berisi koleksi adalah:\n{lines}", [])
+
+        # list_all
+        lines = "\n".join(
+            f"• {b['title']} — {b['author']} (RAK-{b['comp']}, {'Dipinjam' if b.get('borrowed') else 'Tersedia'})"
+            for b in books
+        )
+        return _resp(
+            f"Saat ini ada {len(books)} buku di katalog perpustakaan ({len(avail)} tersedia, {len(borrowed)} dipinjam):\n{lines}",
+            [_format_card(b, score=None, badge=f"RAK-{b['comp']}") for b in books],
+        )
+
+    # --- 4. PERTANYAAN ISI RAK TERTENTU (mis. "di rak A1 ada buku apa?" / "isi rak B2") ---
+    if sub == "shelf_query":
+        sc = shelf_codes[0]
+        shelf_books = [b for b in books if str(b.get("comp", "")).upper() == sc]
+        if not shelf_books:
+            return _resp(
+                f"Di RAK-{sc} saat ini belum ada buku yang terdaftar di database. "
+                f"Rak yang memiliki koleksi saat ini adalah {_active_shelves_text(books)}.",
+                [],
+            )
+        _set_memory(client_id, last_book_id=shelf_books[0]["id"], last_shelf=sc)
+        lines = "\n".join(
+            f"• {b['title']} ({b['author']}) — {'Sedang Dipinjam' if b.get('borrowed') else 'Tersedia'}"
+            for b in shelf_books
+        )
+        return _resp(
+            f"Di RAK-{sc} terdapat {len(shelf_books)} buku:\n{lines}",
+            [_format_card(b, score=None, badge=f"RAK-{sc}") for b in shelf_books],
+        )
+
+    # --- 5. RESOLUSI BUKU TARGET (pencarian + dukungan konteks buku sebelumnya) ---
+    # Cek apakah user merujuk ke buku yang baru dibahas sebelumnya
+    context_book: Optional[Dict[str, Any]] = None
+    if intent["refers_previous"] and mem.get("last_book_id") is not None:
+        context_book = next((b for b in books if b["id"] == mem["last_book_id"]), None)
+
+    search_query = subject if subject else msg_clean
+    allow_syn = (sub == "mood_or_recommend") or (len(subject.split()) <= 3)
+    matches = semantic_search_books(search_query, books, top_k=4, allow_synonym_only=allow_syn)
+
+    # Jika user menyebut rak spesifik saat mencari/menyalakan lampu tanpa judul buku (mis. "nyalain lampu rak A1")
+    if intent["action"] == "locate" and shelf_codes and not subject:
+        sc = shelf_codes[0]
+        shelf_books = [b for b in books if str(b.get("comp", "")).upper() == sc]
+        if not shelf_books:
+            return _resp(
+                f"Maaf, tidak ada buku di RAK-{sc} sehingga lampu tidak bisa dinyalakan. "
+                f"Rak yang tersedia saat ini adalah {_active_shelves_text(books)}.",
+                [],
+                action_override="info",
+            )
+        avail_on_shelf = [b for b in shelf_books if not b.get("borrowed")]
+        if not avail_on_shelf:
+            return _resp(
+                f"Semua buku di RAK-{sc} saat ini sedang dipinjam, jadi lampu panduan tidak dinyalakan.",
+                [_format_card(b, score=None, badge="Dipinjam") for b in shelf_books],
+                action_override="info",
+            )
+        tb = avail_on_shelf[0]
+        _set_memory(client_id, last_book_id=tb["id"], last_shelf=sc)
         col_txt = f" dengan warna {intent['color_name']}" if intent.get("color_name") else ""
-        if intent["action"] == "locate" and not top_book.get("borrowed"):
-            occ = active_sessions.get(top_book["comp"])
-            if occ:
+        occ = active_sessions.get(tb["comp"])
+        if occ:
+            reply = (
+                f"RAK-{sc} (buku “{tb['title']}”) sedang dipakai pengunjung lain, "
+                f"jadi Anda saya masukkan ke antrean otomatis{col_txt}."
+            )
+        else:
+            reply = f"Siap! Lampu RAK-{sc} langsung saya nyalakan{col_txt} (koleksi di rak ini: “{tb['title']}”)."
+        return _resp(reply, [_format_card(b, score=None, badge=f"RAK-{sc}") for b in shelf_books], target_book=tb)
+
+    # Jika pakai rujukan ke buku sebelumnya dan tidak ada subjek baru
+    if not matches and context_book is not None:
+        matches = [{**context_book, "ai_score": 100, "direct_match": True}]
+
+    top_book = matches[0] if matches else None
+
+    # --- 6. PERTANYAAN DETAIL TENTANG BUKU (penulis / lokasi / ketersediaan / sinopsis) ---
+    if sub in ("ask_author", "ask_location", "ask_availability", "ask_synopsis"):
+        if not top_book:
+            asked = f"“{subject}”" if subject else "yang Anda maksud"
+            if shelf_codes and subject:
+                sc = shelf_codes[0]
                 reply = (
-                    f"{empathy}Saya menemukan “{top_book['title']}” karya {top_book['author']} di RAK-{top_book['comp']} "
-                    f"(kecocokan {top_book['ai_score']}%). Karena RAK-{top_book['comp']} sedang dipakai pengunjung lain, "
-                    f"saya masukkan Anda ke antrean otomatis{col_txt}."
+                    f"Maaf, buku {asked} tidak ditemukan di RAK-{sc} maupun di seluruh katalog perpustakaan saat ini. "
+                    f"Koleksi yang ada di database saat ini ({len(books)} buku): {_catalog_summary_text(books)}."
                 )
             else:
                 reply = (
-                    f"{empathy}Saya menemukan “{top_book['title']}” karya {top_book['author']} di RAK-{top_book['comp']} "
-                    f"(kecocokan {top_book['ai_score']}%). Lampu RAK-{top_book['comp']} langsung saya nyalakan{col_txt}!"
+                    f"Maaf, saya tidak menemukan buku {asked} di katalog perpustakaan saat ini. "
+                    f"Koleksi yang tersedia saat ini ({len(books)} buku): {_catalog_summary_text(books)}."
                 )
-        else:
-            extra = f" Ada juga {len(matches) - 1} pilihan lain di bawah ini." if len(matches) > 1 else ""
-            reply = (
-                f"{empathy}Saya merekomendasikan “{top_book['title']}” karya {top_book['author']} "
-                f"(kecocokan {top_book['ai_score']}%, {status_txt}).{extra} "
-                f"Klik tombol Nyalakan Lampu jika ingin langsung diarahkan ke raknya!"
-            )
-        engine = "libra-nlp-rag"
+            return _resp(reply, [])
 
-    return {
-        "reply": reply,
-        "intent": {
-            "action": intent["action"],
-            "color": intent["color"],
-            "color_name": intent["color_name"],
-            "mood": intent["mood"],
-        },
-        "matches": [
-            {
-                "id": b["id"],
-                "title": b["title"],
-                "author": b["author"],
-                "comp": b["comp"],
-                "cat": b.get("cat", ""),
-                "borrowed": b.get("borrowed", 0),
-                "color": b.get("color", "#973311"),
-                "ai_score": b.get("ai_score", 80),
-            }
-            for b in matches
-        ],
-        "target_book": top_book if (intent["action"] == "locate" and top_book and not top_book.get("borrowed")) else None,
-        "latency_ms": round((time.perf_counter() - t0) * 1000, 1),
-        "engine": engine,
-    }
+        _set_memory(client_id, last_book_id=top_book["id"], last_shelf=top_book["comp"])
+        status_txt = "sedang dipinjam" if top_book.get("borrowed") else "tersedia"
+        card = [_format_card(top_book, score=top_book.get("ai_score"))]
+
+        # Kasus khusus: user bertanya apakah buku X ada di RAK-Y (cek silang rak!)
+        if shelf_codes and sub in ("ask_location", "ask_availability"):
+            asked_sc = shelf_codes[0]
+            actual_sc = str(top_book.get("comp", "")).upper()
+            if asked_sc != actual_sc:
+                reply = (
+                    f"Buku “{top_book['title']}” (karya {top_book['author']}) tidak berada di RAK-{asked_sc}, "
+                    f"melainkan ada di RAK-{actual_sc} dengan status {status_txt}."
+                )
+            else:
+                reply = (
+                    f"Ya, buku “{top_book['title']}” (karya {top_book['author']}) memang berada di RAK-{actual_sc} "
+                    f"dan saat ini berstatus {status_txt}."
+                )
+            return _resp(reply, card)
+
+        if sub == "ask_author":
+            reply = (
+                f"Penulis buku “{top_book['title']}” adalah {top_book['author']} "
+                f"(kategori {top_book.get('cat') or 'Umum'}, lokasi RAK-{top_book['comp']}, status {status_txt})."
+            )
+            return _resp(reply, card)
+
+        if sub == "ask_location":
+            reply = (
+                f"Buku “{top_book['title']}” karya {top_book['author']} berada di RAK-{top_book['comp']} "
+                f"dan saat ini {status_txt}."
+                + ("" if top_book.get("borrowed") else " Klik tombol Lampu jika ingin langsung menyalakan panduan LED raknya.")
+            )
+            return _resp(reply, card)
+
+        if sub == "ask_availability":
+            if top_book.get("borrowed"):
+                reply = (
+                    f"Buku “{top_book['title']}” (karya {top_book['author']}) ada di katalog pada RAK-{top_book['comp']}, "
+                    f"tetapi saat ini sedang dipinjam."
+                )
+            else:
+                reply = (
+                    f"Ya, buku “{top_book['title']}” (karya {top_book['author']}) tersedia di RAK-{top_book['comp']}. "
+                    f"Kamu bisa langsung klik tombol Lampu untuk menyalakan panduan LED di raknya!"
+                )
+            return _resp(reply, card)
+
+        if sub == "ask_synopsis":
+            syn = (top_book.get("synopsis") or "").strip()
+            p1 = (top_book.get("page1_text") or "").strip()
+            desc = syn or (p1[:220] + ("..." if len(p1) > 220 else "")) or "Belum ada sinopsis tercatat di database."
+            reply = (
+                f"“{top_book['title']}” (karya {top_book['author']}, kategori {top_book.get('cat') or 'Umum'}, RAK-{top_book['comp']}):\n"
+                f"{desc}"
+            )
+            return _resp(reply, card)
+
+    # --- 7. PERINTAH LOCATE / NYALAKAN LAMPU ---
+    if intent["action"] == "locate":
+        if not top_book:
+            if subject:
+                reply = (
+                    f"Maaf, buku “{subject}” tidak ditemukan di database perpustakaan, "
+                    f"sehingga lampu rak tidak saya nyalakan. "
+                    f"Buku yang tersedia saat ini: {_catalog_summary_text(books)}."
+                )
+            else:
+                reply = (
+                    f"Buku mana yang ingin dinyalakan lampunya? Sebutkan judul buku atau kode raknya "
+                    f"(mis. “nyalain lampu buku {books[0]['title']}” atau “nyalain lampu rak {books[0]['comp']}”)."
+                )
+            return _resp(reply, [], target_book=None, action_override="info")
+
+        _set_memory(client_id, last_book_id=top_book["id"], last_shelf=top_book["comp"])
+        if top_book.get("borrowed"):
+            reply = (
+                f"Saya menemukan “{top_book['title']}” (karya {top_book['author']}) di katalog RAK-{top_book['comp']}, "
+                f"tetapi buku ini sedang dipinjam sehingga lampu rak tidak saya nyalakan."
+            )
+            return _resp(reply, [_format_card(top_book, score=top_book.get("ai_score"))], target_book=None, action_override="info")
+
+        # Jika user juga menyebut rak tertentu tapi bukunya ada di rak lain, beri tahu jelas
+        col_txt = f" dengan warna {intent['color_name']}" if intent.get("color_name") else ""
+        shelf_note = ""
+        if shelf_codes and shelf_codes[0] != str(top_book["comp"]).upper():
+            shelf_note = f" (Catatan: buku ini berada di RAK-{top_book['comp']}, bukan RAK-{shelf_codes[0]}.) "
+
+        occ = active_sessions.get(top_book["comp"])
+        if occ:
+            reply = (
+                f"Saya menemukan “{top_book['title']}” karya {top_book['author']} di RAK-{top_book['comp']}.{shelf_note} "
+                f"Karena RAK-{top_book['comp']} sedang dipakai pengunjung lain, Anda saya masukkan ke antrean otomatis{col_txt}."
+            )
+        else:
+            reply = (
+                f"Saya menemukan “{top_book['title']}” karya {top_book['author']} di RAK-{top_book['comp']}.{shelf_note} "
+                f"Lampu RAK-{top_book['comp']} langsung saya nyalakan{col_txt}!"
+            )
+        return _resp(
+            reply,
+            [_format_card(b, score=b.get("ai_score")) for b in matches[:3]],
+            target_book=top_book,
+        )
+
+    # --- 8. REKOMENDASI UMUM / BERDASARKAN MOOD ---
+    if sub == "mood_or_recommend":
+        mood_info = intent.get("mood_info")
+        empathy = (mood_info["empathy"] + " ") if mood_info else ""
+        avail_books = [b for b in books if not b.get("borrowed")] or books
+
+        # Coba Ollama dulu jika diaktifkan
+        llm_reply = _try_ollama_reply(msg_clean, books, matches, intent)
+        if llm_reply:
+            cards = (
+                [_format_card(b, score=b.get("ai_score")) for b in matches[:3]]
+                if matches
+                else [_format_card(b, score=None, badge="Tersedia") for b in avail_books[:3]]
+            )
+            return _resp(llm_reply, cards, engine="ollama-local-rag")
+
+        if matches:
+            _set_memory(client_id, last_book_id=matches[0]["id"], last_shelf=matches[0]["comp"])
+            tb = matches[0]
+            status_txt = "sedang dipinjam" if tb.get("borrowed") else f"tersedia di RAK-{tb['comp']}"
+            extra = f" Ada juga {len(matches) - 1} pilihan lain di bawah." if len(matches) > 1 else ""
+            reply = (
+                f"{empathy}Saya merekomendasikan “{tb['title']}” karya {tb['author']} "
+                f"(kecocokan {tb['ai_score']}%, {status_txt}).{extra}"
+            )
+            return _resp(reply, [_format_card(b, score=b.get("ai_score")) for b in matches[:3]])
+
+        # Jika user minta rekomendasi topik spesifik (mis. "rekomendasi buku masak") tapi tidak ada di katalog
+        non_mood_subject = subject
+        if mood_info and non_mood_subject:
+            rem_words = [w for w in non_mood_subject.split() if w.lower() not in mood_info["triggers"]]
+            non_mood_subject = " ".join(rem_words).strip()
+
+        if non_mood_subject:
+            reply = (
+                f"Maaf, saat ini belum ada buku bertopik “{non_mood_subject}” di katalog perpustakaan kami. "
+                f"Sebagai alternatif, berikut koleksi yang sedang tersedia ({len(avail_books)} buku):"
+            )
+            return _resp(reply, [_format_card(b, score=None, badge="Tersedia") for b in avail_books[:3]])
+
+        # Permintaan rekomendasi umum / mood tanpa topik spesifik -> tampilkan koleksi tersedia secara jujur (tanpa skor palsu!)
+        reply = (
+            f"{empathy}Dari {len(avail_books)} koleksi yang tersedia saat ini, kamu bisa mencoba "
+            f"“{avail_books[0]['title']}” (RAK-{avail_books[0]['comp']}) atau pilih dari daftar di bawah:"
+        )
+        _set_memory(client_id, last_book_id=avail_books[0]["id"], last_shelf=avail_books[0]["comp"])
+        return _resp(reply, [_format_card(b, score=None, badge="Tersedia") for b in avail_books[:3]])
+
+    # --- 9. PENCARIAN BUKU / TOPIK SPESIFIK ATAU INPUT BEBAS ---
+    llm_reply = _try_ollama_reply(msg_clean, books, matches, intent)
+    if matches:
+        _set_memory(client_id, last_book_id=matches[0]["id"], last_shelf=matches[0]["comp"])
+        tb = matches[0]
+        status_txt = "sedang dipinjam" if tb.get("borrowed") else f"tersedia di RAK-{tb['comp']}"
+        if llm_reply:
+            return _resp(llm_reply, [_format_card(b, score=b.get("ai_score")) for b in matches[:3]], engine="ollama-local-rag")
+
+        if shelf_codes and shelf_codes[0] != str(tb["comp"]).upper():
+            reply = (
+                f"Saya menemukan “{tb['title']}” karya {tb['author']}, tetapi lokasinya berada di RAK-{tb['comp']} "
+                f"(bukan RAK-{shelf_codes[0]}), status: {status_txt}."
+            )
+        elif len(matches) == 1:
+            reply = (
+                f"Saya menemukan 1 buku yang cocok: “{tb['title']}” karya {tb['author']} "
+                f"(kategori {tb.get('cat') or 'Umum'}, {status_txt}). "
+                + ("" if tb.get("borrowed") else "Klik tombol Lampu untuk menyalakan panduan LED di raknya.")
+            )
+        else:
+            reply = (
+                f"Saya menemukan {len(matches)} buku yang cocok. Yang paling relevan adalah "
+                f"“{tb['title']}” karya {tb['author']} (kecocokan {tb['ai_score']}%, {status_txt})."
+            )
+        return _resp(reply, [_format_card(b, score=b.get("ai_score")) for b in matches[:3]])
+
+    # Tidak ada buku cocok sama sekali! Bedakan antara pencarian buku/topik yang belum ada vs obrolan di luar perpustakaan
+    if llm_reply:
+        return _resp(llm_reply, [], engine="ollama-local-rag")
+
+    if _looks_library_related(msg_clean, intent):
+        if shelf_codes and subject:
+            reply = (
+                f"Maaf, buku atau topik “{subject}” tidak ditemukan di RAK-{shelf_codes[0]} maupun di katalog perpustakaan saat ini. "
+                f"Saat ini katalog berisi {len(books)} buku di {_active_shelves_text(books)}."
+            )
+        elif subject:
+            reply = (
+                f"Maaf, buku atau topik “{subject}” belum ada di database perpustakaan saat ini. "
+                f"Koleksi yang tersedia saat ini adalah: {_catalog_summary_text(books)}."
+            )
+        else:
+            reply = (
+                f"Maaf, saya belum menangkap judul buku atau topik yang dicari. "
+                f"Kamu bisa tanya mis. “ada buku apa aja?”, “isi rak A1”, atau sebutkan judul buku yang dicari."
+            )
+        return _resp(reply, [])
+
+    # Pertanyaan/input di luar konteks perpustakaan -> jawab jujur, JANGAN paksa rekomendasi!
+    reply = (
+        f"Maaf, sebagai asisten khusus perpustakaan LIBRA-TWIN saya belum bisa menjawab “{msg_clean[:70]}”. "
+        f"Saya bisa membantu cek daftar buku ({len(books)} koleksi), lokasi & status rak, penulis/sinopsis, "
+        f"rekomendasi bacaan, serta menyalakan lampu panduan rak!"
+    )
+    return _resp(reply, [])
 
 
 # =============================================================================
@@ -480,7 +1149,6 @@ def extract_dominant_color_kmeans(img: "Image.Image", k: int = 4) -> str:
     """Ekstraksi warna dominan sampul buku menggunakan K-Means Clustering (Pillow + Python)."""
     small = img.convert("RGB").resize((48, 64))
     pixels = list(small.getdata())
-    # Saring piksel terlalu putih (kertas/latar) atau terlalu hitam agar warna sampul akurat
     vivid = [
         p for p in pixels
         if not (p[0] > 235 and p[1] > 235 and p[2] > 235)
@@ -488,7 +1156,6 @@ def extract_dominant_color_kmeans(img: "Image.Image", k: int = 4) -> str:
     ]
     sample = vivid if len(vivid) >= 40 else pixels
 
-    # Inisialisasi centroid deterministik merata
     step = max(1, len(sample) // k)
     centroids = [list(sample[(i * step) % len(sample)]) for i in range(k)]
 
@@ -512,7 +1179,6 @@ def extract_dominant_color_kmeans(img: "Image.Image", k: int = 4) -> str:
                     sum(p[2] for p in clusters[ci]) / n,
                 ]
 
-    # Pilih cluster terbesar dengan preferensi sedikit lebih tinggi pada warna tersaturasi
     def cluster_score(idx: int) -> float:
         c = centroids[idx]
         sat = max(c) - min(c)
@@ -547,7 +1213,6 @@ def parse_ocr_book_fields(ocr_text: str) -> Dict[str, str]:
     title = ""
     author = ""
     if clean_lines:
-        # Baris teratas / terpanjang yang bukan penerbit biasanya judul
         title = clean_lines[0][:90]
         if len(clean_lines) >= 2:
             if len(title) < 12 and len(clean_lines) >= 3:
@@ -584,7 +1249,6 @@ def analyze_cover_image(
 
             if save_dir:
                 os.makedirs(save_dir, exist_ok=True)
-                # Resize proporsional (maks lebar 420px) agar ringan di Pi 5 & tajam di Modal 3D
                 img.thumbnail((420, 600), Image.LANCZOS)
                 fname = f"cover_{int(time.time() * 1000)}.jpg"
                 out_path = os.path.join(save_dir, fname)
@@ -617,7 +1281,6 @@ def vision_find_books(
     for b in books:
         t_sim = text_hits.get(b["id"], 0.0)
         c_sim = color_similarity(dom_col, b.get("color", "#973311"))
-        # Jika ada teks OCR, bobot 75% teks + 25% warna; jika tanpa teks, 100% warna visual
         combined = (0.75 * t_sim + 0.25 * c_sim) if text_hits else c_sim
         scored.append((combined, b))
 

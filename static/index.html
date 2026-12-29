@@ -2768,11 +2768,16 @@ dialog.book-modal::backdrop{
     div.className = `ai-bubble ${role}`;
     let inner = `<div>${html}</div>`;
     if (cards && cards.length) {
-      inner += `<div class="ai-cards">` + cards.map(c => `
+      inner += `<div class="ai-cards">` + cards.map(c => {
+        const badgeTxt = (c.ai_score !== null && c.ai_score !== undefined)
+          ? `${c.ai_score}%`
+          : (c.badge ? esc(c.badge) : '');
+        const badgeHtml = badgeTxt ? ` <span class="ai-score">${badgeTxt}</span>` : '';
+        return `
         <div class="ai-card">
           <i class="ai-card-bar" style="background:${esc(c.color || '#973311')}"></i>
           <div class="ai-card-info">
-            <b>${esc(c.title)} <span class="ai-score">${c.ai_score}%</span></b>
+            <b>${esc(c.title)}${badgeHtml}</b>
             <small>${esc(c.author)} · RAK-${esc(c.comp)} · ${c.borrowed ? 'Dipinjam' : 'Tersedia'}</small>
           </div>
           <div style="display:flex;gap:4px;flex:none">
@@ -2780,7 +2785,8 @@ dialog.book-modal::backdrop{
             ${c.borrowed ? '' : `<button type="button" class="btn sm pri" data-ai-loc="${c.id}" style="padding:4px 8px">Lampu</button>`}
           </div>
         </div>
-      `).join('') + `</div>`;
+      `;
+      }).join('') + `</div>`;
     }
     if (metaText) inner += `<span class="ai-meta-tag">${esc(metaText)}</span>`;
     div.innerHTML = inner;
@@ -2826,7 +2832,7 @@ dialog.book-modal::backdrop{
 
       const tag = `${d.engine || 'libra-nlp'} · ${d.latency_ms ?? 0} ms` +
         (d.intent && d.intent.mood ? ` · mood: ${d.intent.mood}` : '');
-      appendAiMsg('bot', esc(d.reply), d.matches || [], tag);
+      appendAiMsg('bot', esc(d.reply).replace(/\n/g, '<br>'), d.matches || [], tag);
       speakAi(d.reply);
 
       if (d.locate_result && d.locate_result.comp) {
