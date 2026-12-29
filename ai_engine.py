@@ -84,16 +84,27 @@ QUERY_FILLER_WORDS = STOPWORDS | {
 
 # Ekspansi semantik Bahasa Indonesia (menjembatani bahasa sehari-hari -> metadata buku)
 SEMANTIC_SYNONYMS: Dict[str, List[str]] = {
-    "stres": ["cemas", "stoik", "stoikisme", "filsafat", "tenang", "emosi", "pengembangan", "diri", "psikologi", "hidup"],
-    "stress": ["cemas", "stoik", "stoikisme", "filsafat", "tenang", "emosi", "pengembangan", "diri", "psikologi", "hidup"],
-    "cemas": ["stres", "overthinking", "stoik", "filsafat", "tenang", "emosi", "pengembangan", "diri"],
-    "overthinking": ["cemas", "stres", "stoik", "filsafat", "tenang", "emosi", "pengembangan", "diri", "psikologi"],
-    "capek": ["tenang", "motivasi", "semangat", "pengembangan", "diri", "hidup", "novel", "ringan"],
-    "lelah": ["tenang", "motivasi", "semangat", "pengembangan", "diri", "hidup", "novel", "ringan"],
-    "galau": ["cinta", "novel", "emosi", "psikologi", "filsafat", "kehidupan", "persahabatan"],
-    "motivasi": ["semangat", "kebiasaan", "pengembangan", "diri", "sukses", "perjuangan", "hidup", "menghadapi"],
-    "semangat": ["motivasi", "perjuangan", "pengembangan", "diri", "harapan", "mimpi"],
-    "pengembangan": ["diri", "kebiasaan", "motivasi", "stoik", "hidup", "menghadapi", "mental"],
+    "stres": ["happy", "cemas", "stoik", "stoikisme", "filsafat", "tenang", "emosi", "pengembangan", "diri", "psikologi", "hidup"],
+    "stress": ["happy", "cemas", "stoik", "stoikisme", "filsafat", "tenang", "emosi", "pengembangan", "diri", "psikologi", "hidup"],
+    "cemas": ["happy", "stres", "overthinking", "stoik", "filsafat", "tenang", "emosi", "pengembangan", "diri"],
+    "overthinking": ["happy", "cemas", "stres", "stoik", "filsafat", "tenang", "emosi", "pengembangan", "diri", "psikologi"],
+    "capek": ["happy", "tenang", "motivasi", "semangat", "pengembangan", "diri", "hidup", "novel", "ringan"],
+    "lelah": ["happy", "tenang", "motivasi", "semangat", "pengembangan", "diri", "hidup", "novel", "ringan"],
+    "galau": ["happy", "cinta", "novel", "emosi", "psikologi", "filsafat", "kehidupan", "persahabatan", "pengembangan", "diri"],
+    "sedih": ["happy", "bahagia", "senang", "motivasi", "pengembangan", "diri", "tenang", "hiburan"],
+    "bete": ["happy", "bahagia", "senang", "hiburan", "pengembangan", "diri", "motivasi", "ringan"],
+    "badmood": ["happy", "bahagia", "senang", "hiburan", "pengembangan", "diri", "motivasi", "tenang"],
+    "kesel": ["happy", "tenang", "pengembangan", "diri", "emosi", "filsafat", "motivasi"],
+    "kesal": ["happy", "tenang", "pengembangan", "diri", "emosi", "filsafat", "motivasi"],
+    "marah": ["happy", "tenang", "pengembangan", "diri", "emosi", "filsafat", "psikologi"],
+    "down": ["happy", "motivasi", "semangat", "pengembangan", "diri", "bahagia"],
+    "murung": ["happy", "bahagia", "motivasi", "pengembangan", "diri", "senang"],
+    "happy": ["happy", "bahagia", "senang", "pengembangan", "diri", "motivasi"],
+    "bahagia": ["happy", "senang", "pengembangan", "diri", "motivasi", "hidup"],
+    "senang": ["happy", "bahagia", "pengembangan", "diri", "motivasi"],
+    "motivasi": ["semangat", "kebiasaan", "pengembangan", "diri", "sukses", "perjuangan", "hidup", "menghadapi", "happy"],
+    "semangat": ["motivasi", "perjuangan", "pengembangan", "diri", "harapan", "mimpi", "happy"],
+    "pengembangan": ["diri", "kebiasaan", "motivasi", "stoik", "hidup", "menghadapi", "mental", "mengerti"],
     "coding": ["python", "algoritma", "pemrograman", "clean", "code", "komputer", "perangkat", "lunak", "teknologi"],
     "ngoding": ["python", "algoritma", "pemrograman", "clean", "code", "komputer", "teknologi"],
     "pemrograman": ["python", "algoritma", "coding", "code", "komputer", "teknologi"],
@@ -108,7 +119,17 @@ SEMANTIC_SYNONYMS: Dict[str, List[str]] = {
     "novel": ["cerita", "kisah", "sastra", "fiksi", "persahabatan", "cinta", "perjuangan"],
     "sejarah": ["masa", "kolonial", "manusia", "sapiens", "nusantara", "bangsa"],
     "filsafat": ["stoikisme", "pemikiran", "pancasila", "hidup", "cemas"],
-    "ekonomi": ["bisnis", "uang", "pasar", "inflasi", "keuangan", "saham", "investasi"],
+    "ekonomi": ["bisnis", "uang", "duit", "pasar", "inflasi", "keuangan", "saham", "investasi", "ternak"],
+    "uang": ["duit", "saham", "investasi", "ekonomi", "keuangan", "bisnis", "ternak"],
+    "duit": ["uang", "saham", "investasi", "ekonomi", "keuangan", "bisnis", "ternak"],
+    "saham": ["investasi", "duit", "uang", "ternak", "keuangan", "ekonomi", "bisnis"],
+    "investasi": ["saham", "duit", "uang", "ternak", "keuangan", "ekonomi", "bisnis"],
+    "keuangan": ["saham", "investasi", "duit", "uang", "ekonomi", "bisnis"],
+    "cuan": ["saham", "investasi", "duit", "uang", "bisnis", "ternak"],
+    "inggris": ["english", "basic", "bahasa", "teacher"],
+    "english": ["inggris", "basic", "bahasa", "teacher"],
+    "bahasa": ["english", "basic", "inggris", "teacher"],
+    "tekkom": ["doksli", "komputer", "teknologi", "arduino", "python"],
     "sains": ["fisika", "kimia", "matematika", "kalkulus", "alam"],
     "bangunan": ["arsitektur", "desain", "kayu", "tropis", "nusantara"],
 }
@@ -124,32 +145,58 @@ COLOR_KEYWORDS: List[Tuple[List[str], str, str]] = [
     (["putih", "white", "netral", "terang"], "#FFE8B3", "Putih Hangat"),
 ]
 
-# Deteksi mood pengunjung -> warna lampu psikologis + sapaan empatik
+# Deteksi mood pengunjung -> warna lampu psikologis + sapaan empatik + kata kunci semantik
 MOOD_PROFILES: Dict[str, Dict[str, Any]] = {
+    "badmood": {
+        "triggers": [
+            "mood jelek", "mood buruk", "mood turun", "mood hancur", "mood rusak",
+            "mood kurang", "mood gak enak", "mood nggak enak", "mood ga enak",
+            "bad mood", "badmood", "bete", "bt", "kesel", "kesal", "marah",
+            "jengkel", "murung", "down", "sedih", "galau", "kecewa", "frustrasi",
+            "lagi jelek", "lagi gak enak", "lagi nggak enak", "suasana hati jelek",
+        ],
+        "color": "#0EA5E9",
+        "color_name": "Biru Langit",
+        "empathy": "Wah, semoga suasana hatimu cepat membaik ya! Saya pilihkan bacaan yang cocok untuk mengangkat mood-mu.",
+        "semantic_query": "happy bahagia senang pengembangan diri motivasi tenang",
+    },
     "tenang": {
-        "triggers": ["stres", "stress", "cemas", "overthinking", "capek", "lelah", "pusing", "penat", "burnout", "sedih", "galau"],
+        "triggers": ["stres", "stress", "cemas", "overthinking", "capek", "lelah", "pusing", "penat", "burnout", "tertekan", "mumet", "jenuh"],
         "color": "#0EA5E9",
         "color_name": "Biru Langit",
         "empathy": "Sepertinya kamu sedang butuh bacaan yang menenangkan pikiran.",
+        "semantic_query": "happy tenang pengembangan diri motivasi filsafat psikologi",
     },
     "semangat": {
-        "triggers": ["semangat", "motivasi", "produktif", "sukses", "bangkit", "fokus", "rajin", "juang"],
+        "triggers": ["mood bagus", "mood baik", "good mood", "senang", "bahagia", "happy", "gembira", "semangat", "motivasi", "produktif", "sukses", "bangkit", "fokus", "rajin", "juang"],
         "color": "#F59E0B",
         "color_name": "Kuning Hangat",
-        "empathy": "Keren! Energi positifmu cocok dengan bacaan yang memicu semangat.",
+        "empathy": "Keren! Energi positifmu cocok dengan bacaan yang memicu semangat dan wawasan baru.",
+        "semantic_query": "pengembangan diri motivasi happy teknologi python arduino investasi",
     },
     "eksplorasi": {
-        "triggers": ["bosan", "gabut", "kreatif", "seru", "unik", "penasaran", "kejutan", "random"],
+        "triggers": ["bosan", "bosen", "gabut", "kreatif", "seru", "unik", "penasaran", "kejutan", "random", "acak"],
         "color": "RAINBOW",
         "color_name": "RGB Bergerak (Pelangi)",
         "empathy": "Saatnya eksplorasi bacaan seru!",
+        "semantic_query": "happy teknologi python arduino investasi saham pengembangan diri",
     },
     "santai": {
-        "triggers": ["santai", "ringan", "hiburan", "sore", "istirahat", "healing"],
+        "triggers": ["santai", "ringan", "hiburan", "sore", "istirahat", "healing", "rebahan", "refreshing"],
         "color": "#10B981",
         "color_name": "Hijau Mint",
         "empathy": "Pas sekali untuk waktu santai.",
+        "semantic_query": "happy pengembangan diri ringan english hiburan",
     },
+}
+
+# Kata pengiring mood / pujian generik yang BUKAN nama topik buku spesifik
+MOOD_AND_GENERIC_WORDS = {
+    "mood", "suasana", "hati", "perasaan", "rasanya", "merasa", "jelek", "buruk",
+    "hancur", "rusak", "turun", "kurang", "enak", "bad", "good", "bagus", "baik",
+    "menarik", "seru", "keren", "favorit", "populer", "terbaik", "best", "rekomen",
+    "recommended", "pilihan", "cocok", "pas", "hari", "malam", "pagi", "siang",
+    "sore", "terserah", "bebas", "random", "acak",
 }
 
 # Kata kunci kategori untuk klasifikasi otomatis saat Scan Sampul AI
@@ -477,17 +524,24 @@ def parse_user_intent(message: str) -> Dict[str, Any]:
             chosen_color_name = col_name
             break
 
-    # 2. Mood pengunjung
+    # 2. Mood pengunjung (cek trigger frasa/kata + pola fleksibel "mood ... jelek/buruk/bagus")
     detected_mood: Optional[str] = None
     mood_info: Optional[Dict[str, Any]] = None
     for m_key, m_cfg in MOOD_PROFILES.items():
         if _has_phrase(msg, m_cfg["triggers"]):
             detected_mood = m_key
             mood_info = m_cfg
-            if chosen_color is None:
-                chosen_color = m_cfg["color"]
-                chosen_color_name = m_cfg["color_name"]
             break
+    if detected_mood is None and _has_phrase(msg, ["mood", "suasana hati", "perasaan"]):
+        if _has_phrase(msg, ["jelek", "buruk", "turun", "hancur", "rusak", "kurang", "gak enak", "nggak enak", "ga enak", "tidak enak", "anjlok", "kacau"]):
+            detected_mood = "badmood"
+            mood_info = MOOD_PROFILES["badmood"]
+        elif _has_phrase(msg, ["bagus", "baik", "enak", "oke", "mantap", "cerah"]):
+            detected_mood = "semangat"
+            mood_info = MOOD_PROFILES["semangat"]
+    if mood_info and chosen_color is None:
+        chosen_color = mood_info["color"]
+        chosen_color_name = mood_info["color_name"]
 
     # 3. Cek cancel / matikan lampu
     if _has_phrase(msg, ["matikan lampu", "matiin lampu", "padamkan", "batal cari", "batal antre", "stop lampu", "matikan semua lampu"]):
@@ -568,10 +622,11 @@ def parse_user_intent(message: str) -> Dict[str, Any]:
     elif _has_phrase(msg, ["tersedia", "dipinjam", "kosong", "ready", "masih ada", "ada gak", "ada nggak", "ada ga", "ada tidak", "punya buku", "apakah ada"]) and (subject or shelf_codes):
         action = "info"
         sub_intent = "ask_availability"
-    # 11. Cek permintaan rekomendasi umum / berdasarkan mood
+    # 11. Cek permintaan rekomendasi umum / berdasarkan mood / pujian generik ("ada buku bagus gak?")
     elif (
-        _has_phrase(msg, ["rekomendasi", "rekomendasiin", "rekomendasikan", "saran bacaan", "saran buku", "sarankan", "bingung mau baca", "baca apa ya", "kasih saran", "pilihin buku", "pilihkan buku"])
-        or (detected_mood is not None and (not subject or all(w in (mood_info or {}).get("triggers", []) for w in subject.lower().split())))
+        _has_phrase(msg, ["rekomendasi", "rekomendasiin", "rekomendasikan", "rekomen", "saran bacaan", "saran buku", "sarankan", "bingung mau baca", "baca apa ya", "kasih saran", "pilihin buku", "pilihkan buku"])
+        or (detected_mood is not None and not _has_phrase(msg, ["nyalain", "nyalakan", "hidupkan"]))
+        or (bool(subject) and all(w.lower() in MOOD_AND_GENERIC_WORDS for w in subject.split()) and _has_phrase(msg, ["buku", "bacaan", "baca"]))
     ):
         action = "recommend"
         sub_intent = "mood_or_recommend"
@@ -1025,39 +1080,59 @@ def build_ai_chat_response(
         empathy = (mood_info["empathy"] + " ") if mood_info else ""
         avail_books = [b for b in books if not b.get("borrowed")] or books
 
+        # Pisahkan kata mood/generik dari topik buku spesifik (mis. "mood jelek" -> bukan topik buku,
+        # sedangkan "rekomendasi buku masak" -> topik spesifik "masak")
+        mood_trigger_words = set()
+        if mood_info:
+            for tr in mood_info.get("triggers", []):
+                mood_trigger_words.update(tr.split())
+        rem_words = [
+            w for w in subject.split()
+            if w.lower() not in mood_trigger_words and w.lower() not in MOOD_AND_GENERIC_WORDS
+        ]
+        non_mood_subject = " ".join(rem_words).strip()
+
+        # Jika ada topik spesifik (mis. "rekomendasi buku python" vs "rekomendasi buku masak"), cari khusus topik itu dulu
+        if non_mood_subject:
+            topic_matches = semantic_search_books(non_mood_subject, books, top_k=3, allow_synonym_only=True)
+        elif mood_info and mood_info.get("semantic_query"):
+            # Gunakan profil semantik mood agar buku yang relevan (mis. bertema happy / pengembangan diri) naik ke atas
+            topic_matches = semantic_search_books(mood_info["semantic_query"], books, top_k=3, only_available=True, allow_synonym_only=True)
+        else:
+            topic_matches = matches
+
         # Coba Ollama dulu jika diaktifkan
-        llm_reply = _try_ollama_reply(msg_clean, books, matches, intent)
+        llm_reply = _try_ollama_reply(msg_clean, books, topic_matches, intent)
         if llm_reply:
             cards = (
-                [_format_card(b, score=b.get("ai_score")) for b in matches[:3]]
-                if matches
+                [_format_card(b, score=b.get("ai_score")) for b in topic_matches[:3]]
+                if topic_matches
                 else [_format_card(b, score=None, badge="Tersedia") for b in avail_books[:3]]
             )
             return _resp(llm_reply, cards, engine="ollama-local-rag")
 
-        if matches:
-            _set_memory(client_id, last_book_id=matches[0]["id"], last_shelf=matches[0]["comp"])
-            tb = matches[0]
-            status_txt = "sedang dipinjam" if tb.get("borrowed") else f"tersedia di RAK-{tb['comp']}"
-            extra = f" Ada juga {len(matches) - 1} pilihan lain di bawah." if len(matches) > 1 else ""
-            reply = (
-                f"{empathy}Saya merekomendasikan “{tb['title']}” karya {tb['author']} "
-                f"(kecocokan {tb['ai_score']}%, {status_txt}).{extra}"
-            )
-            return _resp(reply, [_format_card(b, score=b.get("ai_score")) for b in matches[:3]])
-
-        # Jika user minta rekomendasi topik spesifik (mis. "rekomendasi buku masak") tapi tidak ada di katalog
-        non_mood_subject = subject
-        if mood_info and non_mood_subject:
-            rem_words = [w for w in non_mood_subject.split() if w.lower() not in mood_info["triggers"]]
-            non_mood_subject = " ".join(rem_words).strip()
-
-        if non_mood_subject:
+        if non_mood_subject and not topic_matches:
             reply = (
                 f"Maaf, saat ini belum ada buku bertopik “{non_mood_subject}” di katalog perpustakaan kami. "
                 f"Sebagai alternatif, berikut koleksi yang sedang tersedia ({len(avail_books)} buku):"
             )
             return _resp(reply, [_format_card(b, score=None, badge="Tersedia") for b in avail_books[:3]])
+
+        if topic_matches:
+            _set_memory(client_id, last_book_id=topic_matches[0]["id"], last_shelf=topic_matches[0]["comp"])
+            tb = topic_matches[0]
+            status_txt = "sedang dipinjam" if tb.get("borrowed") else f"tersedia di RAK-{tb['comp']}"
+            extra = f" Ada juga {len(topic_matches) - 1} pilihan lain di bawah." if len(topic_matches) > 1 else ""
+            score_note = f"kecocokan {tb['ai_score']}%, " if non_mood_subject else ""
+            reply = (
+                f"{empathy}Saya merekomendasikan “{tb['title']}” karya {tb['author']} "
+                f"({score_note}{status_txt}).{extra}"
+            )
+            cards = [
+                _format_card(b, score=b.get("ai_score") if non_mood_subject else None, badge=None if non_mood_subject else f"RAK-{b['comp']}")
+                for b in topic_matches[:3]
+            ]
+            return _resp(reply, cards)
 
         # Permintaan rekomendasi umum / mood tanpa topik spesifik -> tampilkan koleksi tersedia secara jujur (tanpa skor palsu!)
         reply = (

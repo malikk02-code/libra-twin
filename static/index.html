@@ -804,8 +804,9 @@ dialog.book-modal::backdrop{
   min-height:220px;background:var(--bg);
 }
 .ai-bubble{
-  max-width:90%;padding:9px 12px;border-radius:12px;
+  max-width:92%;padding:9px 12px;border-radius:12px;
   font:400 13px/1.5 var(--font-body);
+  box-sizing:border-box;min-width:0;overflow-wrap:anywhere;
 }
 .ai-bubble.user{
   align-self:flex-end;background:var(--pri);color:var(--on-pri);
@@ -814,19 +815,25 @@ dialog.book-modal::backdrop{
 .ai-bubble.bot{
   align-self:flex-start;background:var(--surf);color:var(--ink);
   border:1px solid var(--line);border-bottom-left-radius:4px;
+  max-width:98%;width:100%;
 }
 .ai-meta-tag{
   display:inline-block;margin-top:5px;font:500 10px var(--font-mono);color:var(--mut);
 }
-.ai-cards{display:grid;gap:7px;margin-top:8px}
+.ai-cards{display:flex;flex-direction:column;gap:7px;margin-top:8px;min-width:0}
 .ai-card{
-  display:flex;align-items:center;gap:9px;padding:8px 9px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 9px;
   border-radius:9px;background:var(--surf-low);border:1px solid var(--line);
+  min-width:0;box-sizing:border-box;
 }
-.ai-card-bar{width:6px;height:38px;border-radius:3px;flex:none}
-.ai-card-info{min-width:0;flex:1}
-.ai-card-info b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ai-card-info small{display:block;font:500 10.5px var(--font-mono);color:var(--mut)}
+.ai-card-bar{width:5px;align-self:stretch;min-height:34px;border-radius:3px;flex:none}
+.ai-card-info{min-width:130px;flex:1 1 150px}
+.ai-card-info b{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:12.5px;line-height:1.3}
+.ai-card-info small{display:block;font:500 10.5px var(--font-mono);color:var(--mut);margin-top:2px}
+.ai-card-acts{display:flex;gap:5px;flex:none;margin-left:auto}
+@media (max-width:480px){
+  .ai-panel{right:10px;left:10px;width:auto}
+}
 .ai-score{
   display:inline-block;padding:1px 6px;border-radius:99px;
   background:var(--sec-soft);color:var(--on-sec-soft);font:600 10px var(--font-mono);margin-left:4px;
@@ -2780,9 +2787,9 @@ dialog.book-modal::backdrop{
             <b>${esc(c.title)}${badgeHtml}</b>
             <small>${esc(c.author)} · RAK-${esc(c.comp)} · ${c.borrowed ? 'Dipinjam' : 'Tersedia'}</small>
           </div>
-          <div style="display:flex;gap:4px;flex:none">
-            <button type="button" class="btn sm soft" data-ai-3d="${c.id}" style="padding:4px 7px">3D</button>
-            ${c.borrowed ? '' : `<button type="button" class="btn sm pri" data-ai-loc="${c.id}" style="padding:4px 8px">Lampu</button>`}
+          <div class="ai-card-acts">
+            <button type="button" class="btn sm soft" data-ai-3d="${c.id}" style="padding:4px 8px">3D</button>
+            ${c.borrowed ? '' : `<button type="button" class="btn sm pri" data-ai-loc="${c.id}" style="padding:4px 9px">Lampu</button>`}
           </div>
         </div>
       `;
